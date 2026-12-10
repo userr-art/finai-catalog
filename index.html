@@ -691,16 +691,11 @@ function adminBack(){
   const detail=c.kind==='node'&&c.n.mod?'Изменено '+c.n.mod:'';
   return '<button type="button" class="back" data-a="back">'+ic('chevL',16)+'<span class="tx"><span class="nm">'+esc(c.kind==='none'?c.label:c.n.name)+'</span>'+(detail?'<span class="sub">'+esc(detail)+'</span>':'')+'</span></button>';
 }
-const folderDrills=n=>n.type==='folder'&&n.children.some(child=>child.type==='folder');
+const folderDrills=n=>n.type==='folder'&&n.children.length>0;
 function openFolder(id){
-  const f=find(S.tab,id);if(!f||!f.n.children.length)return;
-  if(folderDrills(f.n)){
-    reveal(id);S.nav.push({kind:'node',n:f.n});S.q='';S.more={};
-  }else{
-    if(S.q.trim()){reveal(id);S.q='';S.open.add(id);}
-    else if(S.open.has(id))S.open.delete(id);else S.open.add(id);
-  }
-  render();
+  const f=find(S.tab,id);if(!f||!folderDrills(f.n))return;
+  reveal(id);S.nav.push({kind:'node',n:f.n});S.q='';S.more={};
+  render();panel.querySelector('.list')?.scrollTo(0,0);
 }
 function levelView(){
   const c=ctxNode();const tab=DATA[S.tab];let h='';
@@ -745,10 +740,8 @@ function itemRow(n,depth,q,where,includeForm=true){
   const W=where&&n.type!=='report'?`<span class="sub" data-tip="${esc(where)}">${esc(trunc(where,46))}</span>`:'';
   const pad=8+depth*24;
   if(n.type==='folder'){
-    const hasItems=n.children.length>0,drill=folderDrills(n),op=!q&&!drill&&hasItems&&S.open.has(n.id);
-    let h=`<div class="row${hasItems?'':' empty-folder'}" data-a="folder"${hasItems?' tabindex="0"':''} data-id="${n.id}"${hasItems&&!drill?' aria-expanded="'+op+'"':''} style="padding-left:${pad}px"><span class="chev tog">${hasItems&&!drill?ic(op?'chevD':'chevR',16):''}</span><span class="ri">${ic('folder',20)}</span><span class="tx">${nameEl(n,q)}${W}</span>${kb(n)}${drill?'<span class="chev">'+ic('chevR',16)+'</span>':''}</div>`;
-    if(op)h+=sortArr(n.children).map(c=>itemRow(c,depth+1)).join('');
-    return h;
+    const hasItems=folderDrills(n);
+    return `<div class="row${hasItems?'':' empty-folder'}" data-a="folder"${hasItems?' tabindex="0"':''} data-id="${n.id}" style="padding-left:${pad}px"><span class="ri">${ic('folder',20)}</span><span class="tx">${nameEl(n,q)}${W}</span>${kb(n)}${hasItems?'<span class="chev">'+ic('chevR',16)+'</span>':''}</div>`;
   }
   if(S.tab==='reports'){
     const left=depth?depth*24+12:8;
@@ -1461,7 +1454,6 @@ function reveal(id){
   }
   ctx.forEach((ancestor,index)=>{
     if(ancestor.type==='area'||ancestor.type==='proj'||folderDrills(ancestor))S.nav.push({kind:'node',n:ancestor});
-    else if(ancestor.type==='folder')S.open.add(ancestor.id);
     const next=ctx[index+1]||n;
     if(ancestor.type==='area'&&ancestor.loose.includes(next))S.nav.push(unassigned(ancestor));
   });
@@ -1498,7 +1490,7 @@ function dropTarget(x,y){
   if(a==='none'){const own=row.dataset.own?find(S.tab,row.dataset.own).n:null;const arr=own?own.loose:DATA[S.tab].loose;
     return {el:row,ok:src.type==='report'&&!arr.includes(src),arr,label:row.dataset.label+(own?' · '+own.name:'')};}
   if(a==='folder'){const f=find(S.tab,row.dataset.id).n;const ok=src.id!==f.id&&!(src.type==='folder'&&isInside(src,f.id))&&!f.children.includes(src);
-    return {el:row,ok,arr:f.children,label:f.name,open:f.id,spring:folderDrills(f)?'drill:'+f.id:S.open.has(f.id)?null:'open:'+f.id};}
+    return {el:row,ok,arr:f.children,label:f.name,open:f.id,spring:folderDrills(f)?'drill:'+f.id:null};}
   if(a==='drill'){const n=find(S.tab,row.dataset.id).n;
     if(n.type==='proj'){const arr=src.type==='report'?n.loose:n.children;return {el:row,ok:!arr.includes(src),arr,label:n.name+(src.type==='report'?' · без папки':''),spring:'drill:'+n.id};}
     if(n.type==='area')return {el:row,ok:src.type==='report'&&!n.loose.includes(src),arr:n.loose,label:n.name+' · без проектной области',spring:'drill:'+n.id};}
@@ -1508,10 +1500,9 @@ function dropTarget(x,y){
 let springT=null,springKey=null,scrollT=null,lastXY=[0,0];
 function setSpring(t){const k=t&&t.spring;if(k===springKey)return;springKey=k;clearTimeout(springT);if(!k)return;
   springT=setTimeout(()=>{if(!drag)return;const [kind,id]=k.split(':');
-    if(kind==='open')S.open.add(id);
     if(kind==='drill'){const f=find(S.tab,id);reveal(id);S.nav.push({kind:'node',n:f.n});S.q='';}
     if(kind==='up')S.nav.pop();
-    springKey=null;render();markSrc();hover(...lastXY);},k.startsWith('open')?650:900);}
+    springKey=null;render();markSrc();hover(...lastXY);},900);}
 function markSrc(){const source=drag.favorites?reportEntry(drag.id):panel.querySelector(`.row[data-id="${drag.id}"]`);source?.classList.add('dragsrc');}
 function hover(x,y){document.querySelectorAll('.drag-over').forEach(r=>r.classList.remove('drag-over'));
   const t=dropTarget(x,y);drag.t=t;if(t&&(t.ok||t.spring==='up'))t.el.classList.add('drag-over');setSpring(t);
