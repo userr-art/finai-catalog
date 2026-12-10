@@ -395,16 +395,17 @@ button.report-back{border:0;text-align:left;font:inherit;color:var(--ink)}
 .original-view-row.sel{background:var(--accent-soft)}
 .tbtn{position:relative}
 .settings-indicator{position:absolute;top:-3px;right:-3px;width:10px;height:10px;background:#e8202f;border:2px solid white;border-radius:50%}
-.catalog-settings{position:fixed;z-index:110;width:400px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line2);border-radius:16px;box-shadow:0 12px 42px #13283b26;padding:20px}
-.settings-header{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-bottom:0}
+.catalog-settings{--settings-padding:20px;position:fixed;z-index:110;width:400px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line2);border-radius:16px;box-shadow:0 12px 42px #13283b26;padding:var(--settings-padding)}
+.settings-header{position:absolute;top:var(--settings-padding);right:var(--settings-padding);display:flex;align-items:center;gap:4px;margin:0}
 .catalog-settings:focus{outline:none}
 .settings-body h4{font-size:15px;font-weight:600;margin:12px 0 14px}
+.settings-body h4:first-child{display:flex;align-items:center;min-height:32px;margin:0 76px 14px 0}
 .settings-radio-field{border:0;padding:0;margin:0 0 20px}
 .settings-radio-field legend{color:var(--ink2);font-size:13px;margin-bottom:10px}
 .settings-radios{display:flex;gap:24px}.settings-radios label{display:flex;align-items:center;gap:8px}
 .catalog-settings input{accent-color:var(--accent);width:16px;height:16px;flex:none}
 .settings-field{display:flex;flex-direction:column;gap:8px;position:relative;margin-bottom:18px;color:var(--ink2);font-size:13px}
-.settings-field select{width:100%;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font:inherit;font-size:14px}
+.settings-field select{appearance:none;-webkit-appearance:none;width:100%;height:40px;padding:0 40px 0 12px;border:1px solid var(--line);border-radius:8px;background-color:white;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23485056' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;color:var(--ink);font:inherit;font-size:14px}
 .settings-object-checkboxes{border:0;padding:0;margin:0 0 18px}
 .settings-object-checkboxes legend{font-size:13px;color:var(--ink2);margin-bottom:8px}
 .settings-object-checkboxes label{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:14px;color:var(--ink);cursor:pointer}
@@ -416,7 +417,7 @@ button.report-back{border:0;text-align:left;font:inherit;color:var(--ink)}
 .catalog-settings input.settings-switch:checked{background:var(--accent)}.settings-switch:checked:after{transform:translateX(14px)}
 .settings-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
 .catalog-settings button:focus-visible,.catalog-settings select:focus-visible,.catalog-settings input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(max-width:760px){.original-report-pin{margin-bottom:3px}.catalog-settings{padding:16px}}
+@media(max-width:760px){.original-report-pin{margin-bottom:3px}.catalog-settings{--settings-padding:16px}}
 </style>
 </head>
 <body>
@@ -616,7 +617,7 @@ Object.assign(S,{recommendationVariant:'list',recommendationReport:null});
 const insideReports=()=>S.role==='biz'&&S.recommendationVariant==='report';
 const activeRecommendationReport=()=>!isViews()&&S.recommendationReport?find('reports',S.recommendationReport.id)?.n:null;
 const T={tab:{reports:'Отчёты',vitr:'Витрины',views:'Ракурсы'}};
-const catalogSettingsActive=()=>S.sortDirection!==null||S.objectTypes.length!==2||S.viewFilter!=='all'||S.hideUnused;
+const catalogSettingsActive=()=>S.sortDirection!==null||S.objectTypes.length!==2||S.viewFilter!=='all'||S.hideUnused||S.showCode!==(S.role==='admin');
 const compareNames=(a,b)=>(S.sortDirection==='desc'?-1:1)*a.localeCompare(b,'ru');
 let reportUsage={};try{reportUsage=JSON.parse(localStorage.getItem('finai-catalog-usage-v1')||'{}')}catch{}
 function lastOpenedReport(code){
@@ -890,7 +891,7 @@ function studyRow(n,{view=null,q='',sub='',shortcut=false,pinned=false,recommend
   const menu=catalogMenu?'<button type="button" class="ab study-kebab" data-a="breport-menu" data-id="'+esc(n.id)+'" aria-label="Действия с отчётом" aria-haspopup="menu" aria-expanded="false" data-tip="Действия с отчётом">'+ic('kebab',17)+'</button>':'';
   const drill=!view&&S.tab==='reports';
   const appliedMark=recommendation&&active?'<span class="view-applied" role="img" aria-label="Ракурс применён">'+ic('check',17)+'</span>':'';
-  const details=(!viewRow?technicalName(n,q):'')+(viewRow&&sub?'<span class="sub">'+hl(sub,q)+'</span>':'')+(shortcut&&chip?studyViewChip(chip,n.id,false):'');
+  const details=technicalName(viewRow?{code:view.technicalName||view.id}:n,q)+(viewRow&&sub?'<span class="sub">'+hl(sub,q)+'</span>':'')+(shortcut&&chip?studyViewChip(chip,n.id,false):'');
   const hit='<button style="padding-left:'+left+'px" class="row-hit'+(shortcut&&chip?' shortcut-hit':'')+'" data-a="'+(view?'bview':S.tab==='reports'?'view-report-open':'breport')+'" data-id="'+esc(id)+'" data-rep="'+esc(n.id)+'"'+(shortcut?' data-shortcut="true"':'')+(picked?' aria-current="true"':'')+(recommendation?' aria-pressed="'+active+'"':'')+(drill?' aria-label="'+esc(n.name)+' · Открыть ракурсы отчёта'+'"':'')+'><span class="ri">'+entityIcon(view?.certified?'shield':viewRow?'bookmark':'doc',viewRow&&!view?.certified?18:20)+'</span><span class="tx"><span class="nm" data-clamp>'+hl(viewRow?view.name:n.name,q)+'</span>'+details+'</span>'+(drill?'<span class="report-drill">'+ic('chevR',16)+'</span>':'')+'</button>';
   return '<div class="row study-row'+(viewRow?' view':'')+(picked?' sel':'')+(reportMatch?' report-match':'')+(drill?' drill-row':'')+(chip?' has-view':'')+'" data-entry="'+esc(entry)+'">'+
     (chip&&!shortcut?'<div class="study-row-main">'+hit+studyViewChip(chip,n.id,true)+'</div>':hit)+
@@ -1259,7 +1260,7 @@ function businessReportMenu(btn){
 }
 
 let settingsPanel=null,settingsAnchor=null,settingsDraft=null;
-const defaultCatalogSettings=()=>({sortDirection:null,objectTypes:['reports','forms'],viewFilter:'all',hideUnused:false});
+const defaultCatalogSettings=()=>({sortDirection:null,objectTypes:['reports','forms'],viewFilter:'all',hideUnused:false,showCode:S.role==='admin'});
 function closeCatalogSettings(restoreFocus=true){
   settingsPanel?.remove();settingsPanel=null;settingsDraft=null;
   document.querySelector('[data-a="filter"]')?.setAttribute('aria-expanded','false');
@@ -1268,7 +1269,7 @@ function closeCatalogSettings(restoreFocus=true){
 function openCatalogSettings(anchor){
   if(settingsPanel){closeCatalogSettings();return;}
   closeMenu();tipEl?.remove();tipEl=null;settingsAnchor=anchor;
-  settingsDraft={sortDirection:S.sortDirection,objectTypes:[...S.objectTypes],viewFilter:S.viewFilter,hideUnused:S.hideUnused};
+  settingsDraft={sortDirection:S.sortDirection,objectTypes:[...S.objectTypes],viewFilter:S.viewFilter,hideUnused:S.hideUnused,showCode:S.showCode};
   settingsPanel=document.createElement('section');settingsPanel.className='catalog-settings';settingsPanel.setAttribute('role','dialog');settingsPanel.setAttribute('aria-label','Сортировка и фильтры');settingsPanel.tabIndex=-1;
   document.body.appendChild(settingsPanel);anchor.setAttribute('aria-expanded','true');
   drawCatalogSettings();
@@ -1290,6 +1291,7 @@ function openCatalogSettings(anchor){
     if(input.name==='sort-direction')settingsDraft.sortDirection=input.value;
     if(input.name==='view-filter')settingsDraft.viewFilter=input.value;
     if(input.name==='hide-unused')settingsDraft.hideUnused=input.checked;
+    if(input.name==='show-code')settingsDraft.showCode=input.checked;
     if(input.name==='object-type'){
       settingsDraft.objectTypes=input.checked?[...new Set([...settingsDraft.objectTypes,input.value])]:settingsDraft.objectTypes.filter(v=>v!==input.value);
 
@@ -1303,6 +1305,7 @@ function drawCatalogSettings(){
     '<div class="settings-body"><h4>Сортировка</h4><fieldset class="settings-radio-field"><legend>По названию</legend><div class="settings-radios">'+[['asc','А–Я'],['desc','Я–А']].map(([value,label])=>'<label><input type="radio" name="sort-direction" value="'+value+'"'+(d.sortDirection===value?' checked':'')+'>'+label+'</label>').join('')+'</div></fieldset>'+
     '<h4>Фильтры</h4><fieldset class="settings-object-checkboxes"><legend>Показывать объекты</legend>'+objects.map(([value,label])=>'<label><input name="object-type" type="checkbox" value="'+value+'"'+(d.objectTypes.includes(value)?' checked':'')+'>'+label+'</label>').join('')+'</fieldset>'+
     '<label class="settings-field"><span>Показать ракурсы</span><select name="view-filter">'+[['all','Всё'],['mine','Мои'],['colleagues','От коллег'],['certified','Рекомендовано приложением']].map(([value,label])=>'<option value="'+value+'"'+(d.viewFilter===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
+    '<label class="settings-switch-row"><span><strong>Показать технические имена</strong></span><input class="settings-switch" type="checkbox" role="switch" name="show-code"'+(d.showCode?' checked':'')+'></label>'+
     '<label class="settings-switch-row"><span><strong>Скрыть неиспользуемые отчёты</strong><small>Если отчёт не открывается более 30 дней его можно убрать из общего списка.</small></span><input class="settings-switch" type="checkbox" role="switch" name="hide-unused"'+(d.hideUnused?' checked':'')+'></label></div>'+
     '<footer class="settings-footer"><button type="button" class="btn" data-settings="cancel">Отменить</button><button type="button" class="btn pri" data-settings="apply">Применить</button></footer>';
 }
