@@ -667,8 +667,8 @@ function render(){
   <div class="tools"><label class="search">${ic('search')}<input id="q" aria-label="Поиск по открытому разделу" placeholder="${isViews()?'Поиск внутри отчета':'Поиск'}" value="${esc(S.q)}" autocomplete="off">${S.q?`<button class="ib" style="width:24px;height:24px" data-a="clearq" aria-label="Очистить">${ic('x',16)}</button>`:''}</label>
    ${recommendationReport?'':`<button class="tbtn" data-a="filter" data-tip="Сортировка и вид">${ic('sliders')}${catalogSettingsActive()?'<span class="settings-indicator" aria-label="Применены настройки"></span>':''}</button>`}
    ${S.role==='biz'||isViews()?'':`<button class="tbtn dark" data-a="add" data-tip="Создать">${ic('plus')}</button>`}</div>
+  ${pinnedTree()}
   ${viewReport?viewReportBack(viewReport):recommendationReport?'<button type="button" class="back report-back" data-a="recommendation-back" aria-label="Назад к отчётам">'+ic('chevL',16)+'<span class="tx"><span class="nm">'+esc(recommendationReport.name)+'</span></span></button>':!isViews()&&!S.formsOnly&&!S.q.trim()?adminBack():''}
-  ${!viewReport&&(S.q.trim()||S.formsOnly&&S.tab==='reports'&&!isViews())?'':pinnedTree()}
   ${viewReport?originalReportButton(viewReport):''}
   <div class="lwrap"><div class="list" id="list">${viewReport?viewReportContents(viewReport,S.q.trim()):recommendationReport?recommendedForReport(recommendationReport,S.q.trim()):S.q.trim()?searchView():S.role==='biz'||S.formsOnly?bizView():levelView()}</div><div class="fade"></div></div>
   
