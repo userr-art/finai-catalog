@@ -699,14 +699,14 @@ const formsByCode=new Map([
 Object.assign(S,{form:false,formsOnly:false,viewFilter:'all',viewSort:'name'});
 const isViews=()=>!!S.viewReportPage;
 const RECOMMENDATION_PAGE=4;
-Object.assign(S,{viewReportPage:null,sortDirection:null,objectTypes:['reports','forms'],hideUnused:false});
+Object.assign(S,{viewReportPage:null,sortDirection:'asc',objectTypes:['reports','forms'],hideUnused:false});
 const activeViewReport=()=>S.viewReportPage?find('reports',S.viewReportPage.id)?.n:null;
 const roleSwitch=document.getElementById('role-switch');
 Object.assign(S,{recommendationVariant:'list',recommendationReport:null});
 const insideReports=()=>S.role==='biz'&&S.recommendationVariant==='report';
 const activeRecommendationReport=()=>!isViews()&&S.recommendationReport?find('reports',S.recommendationReport.id)?.n:null;
 const T={tab:{reports:'Отчёты',vitr:'Витрины',views:'Ракурсы'}};
-const catalogSettingsActive=()=>S.sortDirection!==null||S.objectTypes.length!==2||S.viewFilter!=='all'||S.hideUnused||S.showCode!==(S.role==='admin');
+const catalogSettingsActive=()=>S.sortDirection!=='asc'||S.objectTypes.length!==2||S.viewFilter!=='all'||S.hideUnused||S.showCode!==(S.role==='admin');
 const compareNames=(a,b)=>(S.sortDirection==='desc'?-1:1)*a.localeCompare(b,'ru');
 let reportUsage={};try{reportUsage=JSON.parse(localStorage.getItem('finai-catalog-usage-v1')||'{}')}catch{}
 function lastOpenedReport(code){
@@ -1349,7 +1349,7 @@ function businessReportMenu(btn){
 }
 
 let settingsPanel=null,settingsAnchor=null,settingsDraft=null;
-const defaultCatalogSettings=()=>({sortDirection:null,objectTypes:['reports','forms'],viewFilter:'all',hideUnused:false,showCode:S.role==='admin'});
+const defaultCatalogSettings=()=>({sortDirection:'asc',objectTypes:['reports','forms'],viewFilter:'all',hideUnused:false,showCode:S.role==='admin'});
 function applyCatalogSettings(){
   Object.assign(S,{...settingsDraft,objectTypes:[...settingsDraft.objectTypes],formsOnly:false,sort:settingsDraft.sortDirection?'name':S.role==='admin'?'name':'catalog'});
   S.more={};render();panel.querySelector('.list')?.scrollTo(0,0);
@@ -1795,7 +1795,7 @@ function setCatalogRole(role){
   DATA=admin?adminCatalog:businessCatalog;
   Object.assign(S,{role,tab:'reports',studyTab:'reports',view:null,sel:null,selectedEntry:null,
     q:'',more:{},nav:[],open:new Set(),favOpen:false,form:false,collapsed:false,editId:null,
-    sort:admin?'name':'catalog',sortDirection:null,objectTypes:['reports','forms'],hideUnused:false,showCode:admin,viewScope:null,formsOnly:false,viewFilter:'all',recommendationReport:null,viewReportPage:null});
+    sort:'name',sortDirection:'asc',objectTypes:['reports','forms'],hideUnused:false,showCode:admin,viewScope:null,formsOnly:false,viewFilter:'all',recommendationReport:null,viewReportPage:null});
   openInitialView=false;
   if(insideReports())S.studyTab='reports';
   if(openInitialView&&VIEWS.length)chooseInitialView();
