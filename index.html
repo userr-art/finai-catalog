@@ -408,6 +408,7 @@ button.report-back{border:0;text-align:left;font:inherit;color:var(--ink)}
 .settings-field select{appearance:none;-webkit-appearance:none;width:100%;height:40px;padding:0 40px 0 12px;border:1px solid var(--line);border-radius:8px;background-color:white;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23485056' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;color:var(--ink);font:inherit;font-size:14px}
 .settings-object-checkboxes{border:0;padding:0;margin:0 0 18px}
 .settings-object-checkboxes legend{font-size:13px;color:var(--ink2);margin-bottom:8px}
+.settings-object-options{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .settings-object-checkboxes label{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:14px;color:var(--ink);cursor:pointer}
 .settings-switch-row{display:flex;align-items:center;gap:18px;padding:12px;border-radius:10px;background:var(--hover);margin-top:8px;cursor:pointer}
 .settings-switch-row>span{flex:1}.settings-switch-row strong{display:block;font-size:13px;font-weight:500;line-height:1.4;color:var(--ink)}
@@ -709,13 +710,28 @@ const T={tab:{reports:'Отчёты',vitr:'Витрины',views:'Ракурсы
 const catalogSettingsActive=()=>S.sortDirection!=='asc'||S.objectTypes.length!==2||S.viewFilter!=='all'||S.hideUnused||S.showCode!==(S.role==='admin');
 const compareNames=(a,b)=>(S.sortDirection==='desc'?-1:1)*a.localeCompare(b,'ru');
 let reportUsage={};try{reportUsage=JSON.parse(localStorage.getItem('finai-catalog-usage-v1')||'{}')}catch{}
+let objectOpenCounts={};try{objectOpenCounts=JSON.parse(localStorage.getItem('finai-catalog-open-counts-v1')||'{}')}catch{}
+function objectUseCount(key){
+  if(Number.isFinite(objectOpenCounts[key]))return objectOpenCounts[key];
+  return [...String(key)].reduce((sum,c,i)=>sum+c.charCodeAt(0)*(i+1),0)%40;
+}
+function catalogUseCount(n){
+  if(n.type==='report')return objectUseCount(n.code);
+  return [...(n.children||[]),...(n.loose||[])].reduce((sum,child)=>sum+catalogUseCount(child),0);
+}
+const compareCatalogItems=(a,b)=>(S.sortDirection==='frequent'?catalogUseCount(b)-catalogUseCount(a):0)||compareNames(a.name,b.name);
+const compareViewItems=(a,b)=>(S.sortDirection==='frequent'?objectUseCount(b.id)-objectUseCount(a.id):0)||compareNames(a.name,b.name);
 function lastOpenedReport(code){
   if(reportUsage[code])return reportUsage[code];
   // Stable demo history: some reports were opened recently and some over a month ago.
   const index=[...code].reduce((n,c)=>n+c.charCodeAt(0),0)%4;
   return Date.now()-[7,14,45,90][index]*86400000;
 }
-function markReportOpened(code){reportUsage[code]=Date.now();try{localStorage.setItem('finai-catalog-usage-v1',JSON.stringify(reportUsage))}catch{}}
+function markReportOpened(code,viewId=null){
+  reportUsage[code]=Date.now();objectOpenCounts[code]=objectUseCount(code)+1;
+  if(viewId)objectOpenCounts[viewId]=objectUseCount(viewId)+1;
+  try{localStorage.setItem('finai-catalog-usage-v1',JSON.stringify(reportUsage));localStorage.setItem('finai-catalog-open-counts-v1',JSON.stringify(objectOpenCounts))}catch{}
+}
 const matchesViewFilter=v=>S.viewFilter==='all'||S.viewFilter==='mine'&&v.mine&&!v.certified||S.viewFilter==='colleagues'&&!v.mine&&!v.certified||S.viewFilter==='certified'&&v.certified;
 function reportVisible(n){
   if(S.hideUnused&&Date.now()-lastOpenedReport(n.code)>30*86400000)return false;
@@ -729,7 +745,7 @@ function branchVisible(n){
 }
 const sortArr=a=>{
   const x=a.filter(branchVisible);
-  if(S.sortDirection||S.sort==='name')return x.sort((p,q)=>Number(q.type==='folder')-Number(p.type==='folder')||compareNames(p.name,q.name));
+  if(S.sortDirection||S.sort==='name')return x.sort((p,q)=>Number(q.type==='folder')-Number(p.type==='folder')||compareCatalogItems(p,q));
   return S.sort==='mod'?x.sort((p,q)=>(q.mod||'').localeCompare(p.mod||'')):x;
 };
 const ctxNode=()=>S.nav.length?S.nav[S.nav.length-1]:null;
@@ -1006,8 +1022,8 @@ function visibleViews(all,q){
   ).sort((a,b)=>(S.viewSort==='report'?byName(a,b):0)||a.v.name.localeCompare(b.v.name,'ru'));
 }
 function ownershipSections(items,q='',showReport=true){
-  const mine=items.filter(({v})=>v.mine&&!v.certified).sort((a,b)=>compareNames(a.v.name,b.v.name));
-  const colleagues=items.filter(({v})=>!v.mine||v.certified).sort((a,b)=>Number(b.v.certified)-Number(a.v.certified)||compareNames(a.v.name,b.v.name));
+  const mine=items.filter(({v})=>v.mine&&!v.certified).sort((a,b)=>compareViewItems(a.v,b.v));
+  const colleagues=items.filter(({v})=>!v.mine||v.certified).sort((a,b)=>Number(b.v.certified)-Number(a.v.certified)||compareViewItems(a.v,b.v));
   const group=(label,rows)=>rows.length?'<section class="application-ownership"><h4 class="application-ownership-title">'+label+'</h4>'+studyViewRows(rows,q,showReport)+'</section>':'';
   return group('Мои ракурсы',mine)+group('От коллег',colleagues);
 }
@@ -1023,7 +1039,7 @@ function viewReportContents(report,q){
   const items=viewsOf(report.code).map(v=>({n:report,v})).filter(({v})=>
     matchesViewFilter(v)&&
     (!q||[v.name,v.mine?'Мои Вы':v.owner].some(t=>match(t||'',q))))
-    .sort((a,b)=>compareNames(a.v.name,b.v.name));
+    .sort((a,b)=>compareViewItems(a.v,b.v));
   return (ownershipSections(items,q,false)||studyEmpty(q||S.viewFilter!=='all'?'Ракурсов по этим условиям нет.':'У этого отчёта пока нет ракурсов.'));
 }
 function openViewReport(reportId,{view=null,entry=null,reapply=false}={}){
@@ -1089,7 +1105,7 @@ function formMenu(btn){
 function bizView(){
   if(ctxNode()?.kind==='none'&&ctxNode().lvl==='area')return outsideCatalogView();
   const q=S.q.trim(),reports=bizReports().filter(({n})=>reportVisible(n));
-  if(S.sortDirection||S.sort==='name')reports.sort((a,b)=>compareNames(a.n.name,b.n.name));
+  if(S.sortDirection||S.sort==='name')reports.sort((a,b)=>compareCatalogItems(a.n,b.n));
   const rows=list=>list.map(({n})=>(S.objectTypes.includes('reports')?studyRow(n,{q}):'')+(S.objectTypes.includes('forms')?formRow(n,q):'')).join('');
   const loose=DATA.reports.loose.filter(reportVisible);
   const additional=S.role==='biz'?(loose.length?outsideCatalogView(loose):''):(loose.length?noneRow('area','Без прикладной области',loose.length):'');
@@ -1255,7 +1271,7 @@ function openStudyReport(id,{cmd=null,actionView=null,view,reapply=false,entry}=
     if(entry)S.selectedEntry=entry;
     else if(S.sel!==id||S.view!==view)S.selectedEntry=view||id;
   }
-  const opened=find('reports',id)?.n;if(opened)markReportOpened(opened.code);
+  const opened=find('reports',id)?.n;if(opened)markReportOpened(opened.code,view);
   S.sel=id;S.view=view;S.form=inputForm;
   pendingAction=cmd||reapply?{cmd,actionView,reapply}:null;
   render();
@@ -1393,8 +1409,8 @@ function drawCatalogSettings(){
   const d=settingsDraft;
   const objects=[['forms','Формы ввода'],['reports','Отчёты']];
   settingsPanel.innerHTML='<header class="settings-header"><button type="button" class="ib" data-settings="reset" aria-label="Сбросить настройки" data-tip="Сбросить настройки">'+ic('undo',18)+'</button><button type="button" class="ib" data-settings="close" aria-label="Закрыть">'+ic('x',18)+'</button></header>'+
-    '<div class="settings-body"><h4>Сортировка</h4><fieldset class="settings-radio-field"><legend>По названию</legend><div class="settings-radios">'+[['asc','А–Я'],['desc','Я–А']].map(([value,label])=>'<label><input type="radio" name="sort-direction" value="'+value+'"'+(d.sortDirection===value?' checked':'')+'>'+label+'</label>').join('')+'</div></fieldset>'+
-    '<h4>Фильтры</h4><fieldset class="settings-object-checkboxes"><legend>Показывать объекты</legend>'+objects.map(([value,label])=>'<label><input name="object-type" type="checkbox" value="'+value+'"'+(d.objectTypes.includes(value)?' checked':'')+'>'+label+'</label>').join('')+'</fieldset>'+
+    '<div class="settings-body"><h4>Сортировка</h4><label class="settings-field"><select name="sort-direction" aria-label="Сортировка">'+[['asc','По названию (А–Я)'],['desc','По названию (Я–А)'],['frequent','Часто используемые']].map(([value,label])=>'<option value="'+value+'"'+(d.sortDirection===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
+    '<h4>Фильтры</h4><fieldset class="settings-object-checkboxes"><legend>Показывать объекты</legend><div class="settings-object-options">'+objects.map(([value,label])=>'<label><input name="object-type" type="checkbox" value="'+value+'"'+(d.objectTypes.includes(value)?' checked':'')+'>'+label+'</label>').join('')+'</div></fieldset>'+
     '<label class="settings-field"><span>Показать ракурсы</span><select name="view-filter">'+[['all','Всё'],['mine','Мои'],['colleagues','От коллег'],['certified','Рекомендовано приложением']].map(([value,label])=>'<option value="'+value+'"'+(d.viewFilter===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
     '<label class="settings-switch-row"><span><strong>Показать технические имена</strong></span><input class="settings-switch" type="checkbox" role="switch" name="show-code"'+(d.showCode?' checked':'')+'></label>'+
     '<label class="settings-switch-row"><span><strong>Скрыть неиспользуемые отчёты</strong><small>Если отчёт не открывается более 30 дней его можно убрать из общего списка.</small></span><input class="settings-switch" type="checkbox" role="switch" name="hide-unused"'+(d.hideUnused?' checked':'')+'></label></div>';
