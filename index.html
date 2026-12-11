@@ -845,7 +845,7 @@ function setViewStar(id,starred){
   const subject=S.study==='report'?'Отчёт с ракурсом':'Ракурс';
   toast(subject+(starred?' добавлен в избранное':' убран из избранного'));render();
 }
-function bizReports(){const out=[];walkAll('reports',(n,ctx)=>{if(n.type==='report')out.push({n,area:ctx[0]?.name||(S.role==='biz'?'Вне приложений':'Без прикладной области'),path:ctx.map(x=>x.name).join(' / ')})});return out;}
+function bizReports(){const out=[];walkAll('reports',(n,ctx)=>{if(n.type==='report')out.push({n,area:ctx[0]?.name||(S.role==='biz'?n.catalogSection||'Другие отчёты':'Без прикладной области'),path:ctx.map(x=>x.name).join(' / ')})});return out;}
 const byName=(a,b)=>a.n.name.localeCompare(b.n.name,'ru');
 const viewsOf=code=>VIEWS.filter(v=>v.code===code);
 function repByCode(code){return bizReports().find(r=>r.n.code===code)?.n;}
@@ -1003,7 +1003,8 @@ function bizView(){
   if(S.sortDirection||S.sort==='name')reports.sort((a,b)=>compareNames(a.n.name,b.n.name));
   const rows=list=>list.map(({n})=>(S.objectTypes.includes('reports')?studyRow(n,{q}):'')+(S.objectTypes.includes('forms')?formRow(n,q):'')).join('');
   const loose=DATA.reports.loose.filter(reportVisible);
-  return (loose.length?noneRow('area','Вне приложений',loose.length):'')+categoryReports(reports,rows,q)||studyEmpty('Отчёты не найдены.');
+  const additional=S.role==='biz'?(loose.length?outsideCatalogView(loose):''):(loose.length?noneRow('area','Без прикладной области',loose.length):'');
+  return categoryReports(reports,rows,q)+additional||studyEmpty('Отчёты не найдены.');
 }
 function pinnedTree(){
   const entries=[];
@@ -4451,3 +4452,4 @@ ReactDOM.createRoot(document.getElementById('root')).render(html`<${Root}/>`);
 </body></html></script>
 </body>
 </html>
+
