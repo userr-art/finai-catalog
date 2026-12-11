@@ -576,7 +576,8 @@ for(const catalog of [adminCatalog.reports,adminCatalog.vitr]){
 uid=Math.max(uid,300);
 const outsideCatalogRows=[["Аллокация и OPEX", "OPEX и CAPEX: прямая стоимость", "RPT_EXT_OPX_DIRECT"], ["Аллокация и OPEX", "OPEX с результатами аллокации", "RPT_EXT_OPX_ALLOC"], ["Аллокация и OPEX", "OPEX с аллокацией до СПК", "RPT_EXT_OPX_SPK"], ["Аллокация и OPEX", "Сбои расчётов результативности", "RPT_EXT_OPX_FAILURE"], ["Аллокация и OPEX", "Отчёт: расчёт мотивации по B2C", "RPT_EXT_OPX_B2C"], ["Управление активами ПО", "Отчёт: Импортозамещение (год)", "RPT_EXT_SOFT_YEAR"], ["Управление активами ПО", "Отчёт: Импортозамещение (квартал)", "RPT_EXT_SOFT_QUARTER"], ["Управление активами ПО", "Отчёт: Классы программного обеспечения", "RPT_EXT_SOFT_CLASS"], ["Управление активами ПО", "Отчёт: Радиоэлектронная продукция", "RPT_EXT_SOFT_RADIO"], ["Управление активами ПО", "Отчёт: Доля импортозамещения", "RPT_EXT_SOFT_SHARE"], ["Дашбординг в навигаторе", "Отчёт: Численность по подразделениям", "RPT_EXT_DASH_HC"], ["Строительство", "УПС строительства", "RPT_EXT_BUILD_UPS"]];
 const outsideReports=outsideCatalogRows.filter(([section])=>section!=='Строительство').map(([catalogSection,name,code])=>({...R(name.replace(/^Отч[её]т[:\s]*/i,''),code),catalogSection}));
-businessCatalog.reports.loose=outsideReports.map(n=>({...n}));
+businessCatalog.reports.loose=outsideReports.filter(n=>n.catalogSection!=='Аллокация и OPEX').map(n=>({...n}));
+businessCatalog.reports.areas.find(area=>area.name==='Аллокация и свод OPEX').loose.push(...outsideReports.filter(n=>n.catalogSection==='Аллокация и OPEX').map(n=>({...n,catalogSection:'Аллокация и свод OPEX'})));
 for(const area of businessCatalog.reports.areas){(function clean(n){if(n.type==='report')n.name=n.name.replace(/^Отч[её]т[:\s]*/i,'');(n.children||[]).forEach(clean);(n.loose||[]).forEach(clean)})(area);}
 const FAV=new Set();
 (()=>{const all=[];walkAll('reports',(n)=>{if(n.type==='report')all.push(n)});['RPT_INI_CSC_04','RPT_INI_BUD_03'].forEach(code=>{const r=all.find(x=>x.code===code);if(r)FAV.add(r.id)});})();
@@ -4452,4 +4453,5 @@ ReactDOM.createRoot(document.getElementById('root')).render(html`<${Root}/>`);
 </body></html></script>
 </body>
 </html>
+
 
