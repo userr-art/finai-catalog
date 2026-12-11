@@ -419,6 +419,9 @@ button.report-back{border:0;text-align:left;font:inherit;color:var(--ink)}
 .catalog-settings button:focus-visible,.catalog-settings select:focus-visible,.catalog-settings input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:760px){.original-report-pin{margin-bottom:3px}.catalog-settings{--settings-padding:16px}}
 .entry-screen{display:none;flex:1;min-height:0;padding:28px 30px 24px;flex-direction:column;gap:18px}
+.report-views-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:36px 16px;gap:10px;color:var(--ink3)}
+.report-views-empty h3{font-size:14px;line-height:1.45;font-weight:500;color:var(--ink2)}
+.report-views-empty p{font-size:12px;line-height:1.5;max-width:250px}
 .logo{text-decoration:none;color:inherit;border-radius:8px}.logo:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
 body.entry-active .entry-screen{display:flex}
 body.entry-active .app>.ptitle,body.entry-active .app>.main{display:none}
@@ -735,7 +738,6 @@ function markReportOpened(code,viewId=null){
 const matchesViewFilter=v=>S.viewFilter==='all'||S.viewFilter==='mine'&&v.mine&&!v.certified||S.viewFilter==='colleagues'&&!v.mine&&!v.certified||S.viewFilter==='certified'&&v.certified;
 function reportVisible(n){
   if(S.hideUnused&&Date.now()-lastOpenedReport(n.code)>30*86400000)return false;
-  if(S.viewFilter!=='all'&&!viewsOf(n.code).some(matchesViewFilter))return false;
   return S.objectTypes.includes('reports')||S.objectTypes.includes('forms')&&formsByCode.has(n.code);
 }
 function branchVisible(n){
@@ -1040,7 +1042,16 @@ function viewReportContents(report,q){
     matchesViewFilter(v)&&
     (!q||[v.name,v.mine?'Мои Вы':v.owner].some(t=>match(t||'',q))))
     .sort((a,b)=>compareViewItems(a.v,b.v));
-  return (ownershipSections(items,q,false)||studyEmpty(q||S.viewFilter!=='all'?'Ракурсов по этим условиям нет.':'У этого отчёта пока нет ракурсов.'));
+  return ownershipSections(items,q,false)||emptyReportViews(q);
+}
+function emptyReportViews(q){
+  const [title,description]=q?['Ракурсы не найдены','Попробуйте изменить поисковый запрос.']:{
+    mine:['Моих ракурсов пока нет','В этом отчёте нет созданных вами ракурсов.'],
+    colleagues:['Нет ракурсов от коллег','В этом отчёте пока нет ракурсов от коллег.'],
+    certified:['Нет рекомендованных ракурсов','Для этого отчёта пока нет ракурсов, рекомендованных приложением.'],
+    all:['Ракурсов пока нет','Откройте исходный вид отчёта.']
+  }[S.viewFilter];
+  return '<div class="report-views-empty" role="status">'+ic('bookmark',28)+'<h3>'+esc(title)+'</h3><p>'+esc(description)+'</p></div>';
 }
 function openViewReport(reportId,{view=null,entry=null,reapply=false}={}){
   const report=find('reports',reportId)?.n;if(!report)return;
