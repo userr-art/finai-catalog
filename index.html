@@ -1098,7 +1098,7 @@ function formRow(n,q='',left=10,pinned=false){
       <span class="ri">${entityIcon('form')}</span><span class="tx"><span class="nm">${hl(name,q)}</span>${technicalName({code:formTechnicalCode(n)},q)}</span>
     </button>
     <span class="study-actions">
-      ${pinned&&starred?'<button type="button" class="ab on" data-a="form-star" data-id="'+esc(n.id)+'" aria-label="Удалить из избранного" data-tip="Удалить из избранного">'+ic('star',17)+'</button>':!starred?'<button type="button" class="ab" data-a="form-star" data-id="'+esc(n.id)+'" aria-label="Добавить в избранное" data-tip="Добавить в избранное">'+ic('starO',17)+'</button>':''}
+      ${starred?'<button type="button" class="ab on" data-a="form-star" data-id="'+esc(n.id)+'" aria-label="Удалить из избранного" data-tip="Удалить из избранного">'+ic('star',17)+'</button>':!starred?'<button type="button" class="ab" data-a="form-star" data-id="'+esc(n.id)+'" aria-label="Добавить в избранное" data-tip="Добавить в избранное">'+ic('starO',17)+'</button>':''}
     </span>
   </div>`;
 }
