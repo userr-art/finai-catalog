@@ -81,7 +81,11 @@ svg{flex:none}
 .row:hover{background:var(--hover)}
 .row.sel{background:var(--sel)}
 .row.drag-over,.back.drag-over{box-shadow:inset 0 0 0 1.5px var(--accent);background:var(--accent-soft)}
-.row.dragsrc{opacity:.4}
+.row.dragsrc{opacity:.35}
+.row.catalog-reorderable{touch-action:pan-y}
+.catalog-insert-line{position:fixed;height:3px;background:#13181b;border-radius:2px;z-index:95;pointer-events:none}
+.ghost{border:1px solid var(--line)}
+.study-actions .ab[data-a="bstar"],.study-actions .ab[data-a="form-star"]{color:var(--ink3)}
 body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .ghost{position:fixed;z-index:90;pointer-events:none;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(19,24,27,.2);padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:13.5px;max-width:300px;transform:translate(14px,10px)}
 .ghost span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -150,7 +154,7 @@ mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}
 .menu .ck{margin-left:auto;color:var(--accent)}
 .menu hr{border:0;border-top:1px solid var(--line2);margin:4px 6px}
 /* tooltip */
-.tip{position:fixed;z-index:60;background:#13181b;color:#fff;font-size:12px;line-height:1.4;padding:6px 9px;border-radius:7px;max-width:280px;pointer-events:none}
+.tip{position:fixed;z-index:140;background:#13181b;color:#fff;font-size:12px;line-height:1.4;padding:6px 9px;border-radius:7px;max-width:280px;pointer-events:none}
 /* modal */
 .scrim{position:fixed;inset:0;background:rgba(19,24,27,.32);z-index:70;display:grid;place-items:center}
 .modal{width:476px;max-width:calc(100vw - 32px);background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.2)}
@@ -672,7 +676,7 @@ businessCatalog.reports.loose=outsideReports.filter(n=>n.catalogSection!=='Ал�
 businessCatalog.reports.areas.find(area=>area.name==='Аллокация и свод OPEX').loose.push(...outsideReports.filter(n=>n.catalogSection==='Аллокация и OPEX').map(n=>({...n,catalogSection:'Аллокация и свод OPEX'})));
 for(const area of businessCatalog.reports.areas){(function clean(n){if(n.type==='report')n.name=n.name.replace(/^Отч[её]т[:\s]*/i,'');(n.children||[]).forEach(clean);(n.loose||[]).forEach(clean)})(area);}
 const FAV=new Set();
-(()=>{const all=[];walkAll('reports',(n)=>{if(n.type==='report')all.push(n)});['RPT_INI_CSC_04','RPT_INI_BUD_03'].forEach(code=>{const r=all.find(x=>x.code===code);if(r)FAV.add(r.id)});})();
+
 
 function walkAll(tab,fn){const W=(n,ctx)=>{fn(n,ctx);(n.children||[]).forEach(c=>W(c,ctx.concat(n)));(n.loose||[]).forEach(c=>W(c,ctx.concat(n)));};
   DATA[tab].areas.forEach(a=>W(a,[]));DATA[tab].loose.forEach(r=>fn(r,[]));}
@@ -735,7 +739,7 @@ function markReportOpened(code,viewId=null){
   if(viewId)objectOpenCounts[viewId]=objectUseCount(viewId)+1;
   try{localStorage.setItem('finai-catalog-usage-v1',JSON.stringify(reportUsage));localStorage.setItem('finai-catalog-open-counts-v1',JSON.stringify(objectOpenCounts))}catch{}
 }
-const matchesViewFilter=v=>S.viewFilter==='all'||S.viewFilter==='mine'&&v.mine&&!v.certified||S.viewFilter==='colleagues'&&!v.mine&&!v.certified||S.viewFilter==='certified'&&v.certified;
+const matchesViewFilter=v=>S.viewFilter==='all'||S.viewFilter==='mine'&&v.mine&&!v.certified||S.viewFilter==='colleagues'&&(!v.mine||v.certified)||S.viewFilter==='certified'&&v.certified;
 function reportVisible(n){
   if(S.hideUnused&&Date.now()-lastOpenedReport(n.code)>30*86400000)return false;
   return S.objectTypes.includes('reports')||S.objectTypes.includes('forms')&&formsByCode.has(n.code);
@@ -780,6 +784,7 @@ function render(){
   <div class="lwrap"><div class="list" id="list">${viewReport?viewReportContents(viewReport,S.q.trim()):recommendationReport?recommendedForReport(recommendationReport,S.q.trim()):S.q.trim()?searchView():S.role==='biz'||S.formsOnly?bizView():levelView()}</div><div class="fade"></div></div>
   
   <div class="rsz" id="rsz" data-tip="Потяните, чтобы изменить ширину" data-tp="r"></div>`;
+  prepareCatalogOrder();
   panel.querySelector('.list').scrollTop=sc;fadeUpd();
   if(S.role==='biz'&&S.studyPopup){
     drawStudyPopup();positionStudyPopup();
@@ -933,12 +938,13 @@ function rememberStudyView(id,view){
 const STARS_KEY='final-catalog-participant-stars-v1';
 function readStars(){try{return JSON.parse(localStorage.getItem(STARS_KEY))}catch(e){return null}}
 const storedStars=readStars();
-const FAVF=new Set(storedStars?.forms||[]);
-const FAVV=new Set(storedStars?.views||[]);
-const TABLE_FAVV=new Set(storedStars?.tableViews||[]);
+const FAVF=new Set(storedStars?.reportSeed===3?storedStars.forms||[]:[]);
+const FAVV=new Set(storedStars?.reportSeed===3?storedStars.views||[]:[]);
+const TABLE_FAVV=new Set(storedStars?.reportSeed===3?storedStars.tableViews||[]:[]);
 function viewFavorites(){return S.study==='table'?TABLE_FAVV:FAVV;}
-if(storedStars?.reportSeed===2&&Array.isArray(storedStars.reports)){FAV.clear();storedStars.reports.forEach(id=>FAV.add(id))}
-function saveStars(){try{localStorage.setItem(STARS_KEY,JSON.stringify({reportSeed:2,reports:[...FAV],forms:[...FAVF],views:[...FAVV],tableViews:[...TABLE_FAVV]}))}catch(e){}}
+if(storedStars?.reportSeed===3&&Array.isArray(storedStars.reports)){FAV.clear();storedStars.reports.forEach(id=>FAV.add(id))}
+function saveStars(){try{localStorage.setItem(STARS_KEY,JSON.stringify({reportSeed:3,reports:[...FAV],forms:[...FAVF],views:[...FAVV],tableViews:[...TABLE_FAVV]}))}catch(e){}}
+if(storedStars?.reportSeed!==3)saveStars();
 function publishViewStars(){if(vReady)viewer.contentWindow.postMessage({type:'finai-stars',ids:[...viewFavorites()]},'*');}
 function setViewStar(id,starred){
   if(!VIEWS.some(v=>v.id===id))return;
@@ -985,10 +991,10 @@ function studyRow(n,{view=null,q='',sub='',shortcut=false,pinned=false,recommend
   const control=(a,icon,label,on=false,actionId=id)=>'<button type="button" class="ab'+(on?' on':'')+'" data-a="'+a+'" data-id="'+esc(actionId)+'" data-rep="'+esc(n.id)+'" data-tip="'+label+'" aria-label="'+label+'">'+ic(icon,17)+'</button>';
   const star=control(favoriteView?(fav?'vunfav':'vstar'):(fav?'unfav':'bstar'),fav?'star':'starO',
     fav?'Убрать '+starName+' из избранного':'Добавить '+starName+' в избранное',fav,favoriteView?.id||n.id);
-  const actions=(fav?star:'')+(viewRow?control('vmenu','kebab','Действия с ракурсом'):control(S.role==='admin'?'kebab':'breport-menu','kebab','Действия с отчётом'));
+  const actions=viewRow?(fav?star:'')+control('vmenu','kebab','Действия с ракурсом'):(pinned?(fav?star:''):(fav?'':control('bstar','starO','Добавить в избранное')));
   const count=catalogMenu?viewsOf(n.code).length:0;
   const marker=count?'<button type="button" class="study-badge" data-a="report-views" data-id="'+esc(n.id)+'" aria-haspopup="dialog" aria-expanded="'+(S.studyPopup===n.id)+'" aria-label="Ракурсы отчёта «'+esc(n.name)+'», '+count+'" data-tip="Ракурсы отчёта">'+ic('bookmark',14)+'<span>'+count+'</span></button>':'';
-  const menu=catalogMenu?'<button type="button" class="ab study-kebab" data-a="breport-menu" data-id="'+esc(n.id)+'" aria-label="Действия с отчётом" aria-haspopup="menu" aria-expanded="false" data-tip="Действия с отчётом">'+ic('kebab',17)+'</button>':'';
+  const menu='';
   const drill=!view&&S.tab==='reports';
   const appliedMark=recommendation&&active?'<span class="view-applied" role="img" aria-label="Ракурс применён">'+ic('check',17)+'</span>':'';
   const details=technicalName(viewRow?{code:view.technicalName||view.id}:n,q)+(viewRow&&sub?'<span class="sub">'+hl(sub,q)+'</span>':'')+(shortcut&&chip?studyViewChip(chip,n.id,false):'');
@@ -1027,15 +1033,15 @@ function ownershipSections(items,q='',showReport=true){
   const mine=items.filter(({v})=>v.mine&&!v.certified).sort((a,b)=>compareViewItems(a.v,b.v));
   const colleagues=items.filter(({v})=>!v.mine||v.certified).sort((a,b)=>Number(b.v.certified)-Number(a.v.certified)||compareViewItems(a.v,b.v));
   const group=(label,rows)=>rows.length?'<section class="application-ownership"><h4 class="application-ownership-title">'+label+'</h4>'+studyViewRows(rows,q,showReport)+'</section>':'';
-  return group('Мои ракурсы',mine)+group('От коллег',colleagues);
+  return group('Мои ракурсы',mine)+group('Общие ракурсы',colleagues);
 }
 function viewReportBack(report){
   return '<button type="button" class="back report-back" data-a="view-report-back" aria-label="Назад к каталогу">'+ic('chevL',16)+'<span class="tx"><span class="nm">'+esc(report.name)+'</span></span></button>';
 }
 function originalReportButton(report){
-  const selected=S.sel===report.id&&!S.view&&!S.form;
+  const selected=S.sel===report.id&&!S.view&&!S.form&&!S.tableChanged;
   return '<div class="original-report-pin"><div class="row study-row original-view-row'+(selected?' sel':'')+'"><button class="row-hit" type="button" data-a="view-report-original" data-id="'+esc(report.id)+'" aria-pressed="'+selected+'">'+
-    '<span class="ri">'+entityIcon('doc',20)+'</span><span class="tx"><span class="nm">Исходный вид</span></span></button></div></div>';
+    '<span class="ri">'+entityIcon('doc',20)+'</span><span class="tx"><span class="nm">Вид по умолчанию</span></span></button></div></div>';
 }
 function viewReportContents(report,q){
   const items=viewsOf(report.code).map(v=>({n:report,v})).filter(({v})=>
@@ -1047,7 +1053,7 @@ function viewReportContents(report,q){
 function emptyReportViews(q){
   const [title,description]=q?['Ракурсы не найдены','Попробуйте изменить поисковый запрос.']:{
     mine:['Моих ракурсов пока нет','В этом отчёте нет созданных вами ракурсов.'],
-    colleagues:['Нет ракурсов от коллег','В этом отчёте пока нет ракурсов от коллег.'],
+    colleagues:['Общих ракурсов пока нет','В этом отчёте пока нет общих ракурсов.'],
     certified:['Нет рекомендованных ракурсов','Для этого отчёта пока нет ракурсов, рекомендованных приложением.'],
     all:['Ракурсов пока нет','Откройте исходный вид отчёта.']
   }[S.viewFilter];
@@ -1092,8 +1098,7 @@ function formRow(n,q='',left=10,pinned=false){
       <span class="ri">${entityIcon('form')}</span><span class="tx"><span class="nm">${hl(name,q)}</span>${technicalName({code:formTechnicalCode(n)},q)}</span>
     </button>
     <span class="study-actions">
-      ${starred?'<button type="button" class="ab on" data-a="form-star" data-id="'+esc(n.id)+'" aria-label="Удалить из избранного" data-tip="Удалить из избранного">'+ic('star',17)+'</button>':''}
-      <button type="button" class="ab" data-a="form-menu" data-id="${esc(n.id)}" aria-label="Действия с формой ввода" aria-haspopup="menu" aria-expanded="false" data-tip="Действия с формой ввода">${ic('kebab',17)}</button>
+      ${pinned&&starred?'<button type="button" class="ab on" data-a="form-star" data-id="'+esc(n.id)+'" aria-label="Удалить из избранного" data-tip="Удалить из избранного">'+ic('star',17)+'</button>':!starred?'<button type="button" class="ab" data-a="form-star" data-id="'+esc(n.id)+'" aria-label="Добавить в избранное" data-tip="Добавить в избранное">'+ic('starO',17)+'</button>':''}
     </span>
   </div>`;
 }
@@ -1103,16 +1108,11 @@ function toggleFormStar(n){
   saveStars();toast(starred?'Форма ввода удалена из избранного':'Форма ввода добавлена в избранное');render();
 }
 function formMenu(btn){
-  const n=find('reports',btn.dataset.id)?.n;
-  if(!n)return;
+  const n=find('reports',btn.dataset.id)?.n;if(!n)return;
   const starred=FAVF.has(n.code);
-  openMenu(btn,'<button data-m="fav">'+ic(starred?'starOff':'starO')+(starred?'Удалить из избранного':'Добавить в избранное')+'</button>'+
-    '<button data-m="createview">'+ic('bookmark')+'Сохранить ракурс</button>',action=>{
-      if(action==='fav'){toggleFormStar(n);return;}
-      const entry=btn.closest('[data-entry]')?.dataset.entry||'form-'+n.id;
-      openStudyReport(n.id,{cmd:'createview',view:null,entry});
-    });
+  openMenu(btn,'<button data-m="fav">'+ic(starred?'starOff':'starO')+(starred?'Удалить из избранного':'Добавить в избранное')+'</button>',()=>toggleFormStar(n));
 }
+
 function bizView(){
   if(ctxNode()?.kind==='none'&&ctxNode().lvl==='area')return outsideCatalogView();
   const q=S.q.trim(),reports=bizReports().filter(({n})=>reportVisible(n));
@@ -1172,7 +1172,7 @@ function drawStudyPopup(){
   if(!n||S.study!=='report')return;
   const views=viewsOf(n.code).map(v=>({n,v})).sort(sortStudyViews);
   const group=(label,items)=>items.length?'<section class="study-popup-section"><h4>'+label+'</h4>'+studyViewRows(items,'',false)+'</section>':'';
-  const groups=group('Мои ракурсы',views.filter(({v})=>v.mine))+group('От коллег',views.filter(({v})=>!v.mine));
+  const groups=group('Мои ракурсы',views.filter(({v})=>v.mine))+group('Общие ракурсы',views.filter(({v})=>!v.mine));
   const popup=document.createElement('section');
   popup.className='study-popup';popup.setAttribute('role','dialog');popup.setAttribute('aria-labelledby','study-popup-title');popup.tabIndex=-1;
   popup.innerHTML='<div class="study-popup-head"><div><h3 id="study-popup-title">Ракурсы отчёта</h3><p>'+esc(n.name)+'</p></div><button class="ib" type="button" data-a="close-study-popup" aria-label="Закрыть">'+ic('x',16)+'</button></div>'
@@ -1245,7 +1245,9 @@ function onViewerMsg(d){
   if(d.type==='finai-state'){
     const r=repByCode(d.code);if(!r||S.sel!==r.id||d.revision!==vRevision)return;
     const view=d.view||null;
-    if(S.view===view)return;
+    const changed=!!d.changed;
+    if(S.view===view&&S.tableChanged===changed)return;
+    S.tableChanged=changed;
     rememberStudyView(r.id,view);
     if(S.study==='catalog')S.selectedEntry=view||r.id;
     S.view=view;vLast=r.id+'|'+r.name+'|'+(view||'');render();
@@ -1283,7 +1285,7 @@ function openStudyReport(id,{cmd=null,actionView=null,view,reapply=false,entry}=
     else if(S.sel!==id||S.view!==view)S.selectedEntry=view||id;
   }
   const opened=find('reports',id)?.n;if(opened)markReportOpened(opened.code,view);
-  S.sel=id;S.view=view;S.form=inputForm;
+  S.sel=id;S.view=view;S.form=inputForm;S.tableChanged=false;
   pendingAction=cmd||reapply?{cmd,actionView,reapply}:null;
   render();
   if(origin)panel.querySelector('.list')?.scrollTo(0,origin.scroll);
@@ -1361,18 +1363,12 @@ function showBusinessViewDialog({code,revision,editing,summary,sharing}){
 }
 
 function businessReportMenu(btn){
-  const n=find('reports',btn.dataset.id)?.n;
-  if(!n)return;
+  const n=find('reports',btn.dataset.id)?.n;if(!n)return;
   const starred=FAV.has(n.id);
-  const favorite=starred?'Убрать из избранного':'Добавить в избранное';
-  openMenu(btn,'<button data-m="fav">'+ic(starred?'starOff':'starO')+favorite+'</button>'+
-    '<button data-m="builder">'+ic('pencil')+'Настроить таблицу</button>'+
-    '<button data-m="createview">'+ic('bookmark')+'Сохранить ракурс</button>',action=>{
-      if(action==='fav'){
-        if(starred)FAV.delete(n.id);else FAV.add(n.id);
-        saveStars();toast(starred?'Отчёт убран из избранного':'Отчёт добавлен в избранное');render();
-      }else openStudyReport(n.id,{cmd:action,view:null});
-    });
+  openMenu(btn,'<button data-m="fav">'+ic(starred?'starOff':'starO')+(starred?'Удалить из избранного':'Добавить в избранное')+'</button>',()=>{
+    if(starred)FAV.delete(n.id);else FAV.add(n.id);
+    saveStars();render();
+  });
 }
 
 let settingsPanel=null,settingsAnchor=null,settingsDraft=null;
@@ -1402,11 +1398,11 @@ function openCatalogSettings(anchor){
   settingsPanel.addEventListener('click',e=>{
     const action=e.target.closest('[data-settings]')?.dataset.settings;
     if(action==='close'){closeCatalogSettings();return;}
-    if(action==='reset'){settingsDraft=defaultCatalogSettings();applyCatalogSettings();drawCatalogSettings();settingsPanel.querySelector('[data-settings="reset"]')?.focus({preventScroll:true});return;}
+    if(action==='reset'){clearCatalogOrder();settingsDraft=defaultCatalogSettings();applyCatalogSettings();drawCatalogSettings();settingsPanel.querySelector('[data-settings="reset"]')?.focus({preventScroll:true});return;}
   });
   settingsPanel.addEventListener('change',e=>{
     const input=e.target;
-    if(input.name==='sort-direction')settingsDraft.sortDirection=input.value;
+    if(input.name==='sort-direction'){settingsDraft.sortDirection=input.value;clearCatalogOrder();}
     if(input.name==='view-filter')settingsDraft.viewFilter=input.value;
     if(input.name==='hide-unused')settingsDraft.hideUnused=input.checked;
     if(input.name==='show-code')settingsDraft.showCode=input.checked;
@@ -1420,9 +1416,9 @@ function drawCatalogSettings(){
   const d=settingsDraft;
   const objects=[['forms','Формы ввода'],['reports','Отчёты']];
   settingsPanel.innerHTML='<header class="settings-header"><button type="button" class="ib" data-settings="reset" aria-label="Сбросить настройки" data-tip="Сбросить настройки">'+ic('undo',18)+'</button><button type="button" class="ib" data-settings="close" aria-label="Закрыть">'+ic('x',18)+'</button></header>'+
-    '<div class="settings-body"><h4>Сортировка</h4><label class="settings-field"><select name="sort-direction" aria-label="Сортировка">'+[['asc','По названию (А–Я)'],['desc','По названию (Я–А)'],['frequent','Часто используемые']].map(([value,label])=>'<option value="'+value+'"'+(d.sortDirection===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
+    '<div class="settings-body"><h4>Сортировка</h4><label class="settings-field"><select name="sort-direction" aria-label="Сортировка">'+[['asc','По названию (А–Я)'],['desc','По названию (Я–А)']].map(([value,label])=>'<option value="'+value+'"'+(d.sortDirection===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
     '<h4>Фильтры</h4><fieldset class="settings-object-checkboxes"><legend>Показывать объекты</legend><div class="settings-object-options">'+objects.map(([value,label])=>'<label><input name="object-type" type="checkbox" value="'+value+'"'+(d.objectTypes.includes(value)?' checked':'')+'>'+label+'</label>').join('')+'</div></fieldset>'+
-    '<label class="settings-field"><span>Показать ракурсы</span><select name="view-filter">'+[['all','Всё'],['mine','Мои'],['colleagues','От коллег'],['certified','Рекомендовано приложением']].map(([value,label])=>'<option value="'+value+'"'+(d.viewFilter===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
+    '<label class="settings-field"><span>Показать ракурсы</span><select name="view-filter">'+[['all','Все'],['mine','Мои'],['colleagues','Общие'],['certified','Рекомендовано приложением']].map(([value,label])=>'<option value="'+value+'"'+(d.viewFilter===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
     '<label class="settings-switch-row"><span><strong>Показать технические имена</strong></span><input class="settings-switch" type="checkbox" role="switch" name="show-code"'+(d.showCode?' checked':'')+'></label>'+
     '<label class="settings-switch-row"><span><strong>Скрыть неиспользуемые отчёты</strong><small>Если отчёт не открывается более 30 дней его можно убрать из общего списка.</small></span><input class="settings-switch" type="checkbox" role="switch" name="hide-unused"'+(d.hideUnused?' checked':'')+'></label></div>';
 }
@@ -1599,71 +1595,109 @@ function moveDlg(n){
     if(k==='f')S.open.add(dest.id);s.remove();render();toast(`Перемещено в «${dest.name}»`);};
 }
 
-/* ───────── drag & drop: отчёты и папки ───────── */
-let drag=null,suppressClick=false;
-function isInside(folder,id){let r=false;(function W(x){if(x.id===id)r=true;(x.children||[]).forEach(W)})(folder);return r;}
-function dropTarget(x,y){
-  const el=document.elementFromPoint(x,y);if(!el||!panel.contains(el))return null;
-  if(drag.favorites){
-    const target=el.closest('[data-fav-drop]');
-    return target?{el:target,ok:!FAV.has(drag.id),fav:true}:null;
+/* ───────── Reorder within the current catalog group ───────── */
+const CATALOG_ORDER_KEY='finai-catalog-order-v1';
+let catalogOrder={};try{catalogOrder=JSON.parse(localStorage.getItem(CATALOG_ORDER_KEY)||'{}')||{}}catch{}
+function saveCatalogOrder(){try{localStorage.setItem(CATALOG_ORDER_KEY,JSON.stringify(catalogOrder))}catch{}}
+function clearCatalogOrder(){const prefix=S.role+':'+S.tab+':';for(const key of Object.keys(catalogOrder))if(key.startsWith(prefix))delete catalogOrder[key];saveCatalogOrder();}
+function prepareCatalogOrder(){
+  if(isViews()||S.q.trim())return;
+  const groups=new Map();
+  for(const row of panel.querySelectorAll('#list .row')){
+    const hit=row.querySelector('.row-hit[data-a="view-report-open"],.row-hit[data-a="input-form"]');
+    const id=hit?.dataset.id||row.dataset.id;
+    const n=id&&find(S.tab,id)?.n;
+    if(!n||row.querySelector('.edit'))continue;
+    const form=hit?.dataset.a==='input-form';
+    if(!hit&&!['folder','report','drill'].includes(row.dataset.a))continue;
+    const category=row.closest('.study-category');
+    const owner=S.role==='biz'?'group:'+(category?.querySelector('.study-group')?.textContent||n.catalogSection||'Другие отчёты'):'parent:'+(parentList(S.tab,n.id)?.[1]?.id||'root');
+    const scope=S.role+':'+S.tab+':'+owner;
+    row.dataset.orderScope=scope;
+    row.dataset.orderId=(form?'form:':n.type+':')+(n.code||n.id);
+    row.dataset.orderName=form?formsByCode.get(n.code):n.name;
+    row.dataset.orderKind=form?'form':n.type;
+    row.classList.add('catalog-reorderable');
+    if(!groups.has(scope))groups.set(scope,[]);
+    groups.get(scope).push(row);
   }
-  const back=el.closest('.back');if(back)return {el:back,spring:'up',ok:false};
-  const row=el.closest('.row');if(!row)return null;const a=row.dataset.a,src=find(S.tab,drag.id).n;
-  if(a==='fav-toggle')return {el:row,ok:src.type==='report'&&!FAV.has(src.id),fav:true,label:'Избранное'};
-  if(a==='none'){const own=row.dataset.own?find(S.tab,row.dataset.own).n:null;const arr=own?own.loose:DATA[S.tab].loose;
-    return {el:row,ok:src.type==='report'&&!arr.includes(src),arr,label:row.dataset.label+(own?' · '+own.name:'')};}
-  if(a==='folder'){const f=find(S.tab,row.dataset.id).n;const ok=src.id!==f.id&&!(src.type==='folder'&&isInside(src,f.id))&&!f.children.includes(src);
-    return {el:row,ok,arr:f.children,label:f.name,open:f.id,spring:folderDrills(f)?'drill:'+f.id:null};}
-  if(a==='drill'){const n=find(S.tab,row.dataset.id).n;
-    if(n.type==='proj'){const arr=src.type==='report'?n.loose:n.children;return {el:row,ok:!arr.includes(src),arr,label:n.name+(src.type==='report'?' · без папки':''),spring:'drill:'+n.id};}
-    if(n.type==='area')return {el:row,ok:src.type==='report'&&!n.loose.includes(src),arr:n.loose,label:n.name+' · без проектной области',spring:'drill:'+n.id};}
-  if(a==='report'){const pl=parentList(S.tab,row.dataset.id);const own=pl&&pl[1];
-    if(own&&own.type==='folder'){const fr=panel.querySelector(`.row[data-a=folder][data-id="${own.id}"]`);const ok=!own.children.includes(src)&&!(src.type==='folder'&&isInside(src,own.id))&&src.id!==own.id;return fr?{el:fr,ok,arr:own.children,label:own.name,open:own.id}:null;}}
-  return null;}
-let springT=null,springKey=null,scrollT=null,lastXY=[0,0];
-function setSpring(t){const k=t&&t.spring;if(k===springKey)return;springKey=k;clearTimeout(springT);if(!k)return;
-  springT=setTimeout(()=>{if(!drag)return;const [kind,id]=k.split(':');
-    if(kind==='drill'){const f=find(S.tab,id);reveal(id);S.nav.push({kind:'node',n:f.n});S.q='';}
-    if(kind==='up')S.nav.pop();
-    springKey=null;render();markSrc();hover(...lastXY);},900);}
-function markSrc(){const source=drag.favorites?reportEntry(drag.id):panel.querySelector(`.row[data-id="${drag.id}"]`);source?.classList.add('dragsrc');}
-function hover(x,y){document.querySelectorAll('.drag-over').forEach(r=>r.classList.remove('drag-over'));
-  const t=dropTarget(x,y);drag.t=t;if(t&&(t.ok||t.spring==='up'))t.el.classList.add('drag-over');setSpring(t);
-  drag.g.classList.toggle('no',!(t&&t.ok));drag.g.querySelector('small').textContent=t&&t.ok?(t.fav?'Добавить в избранное':'Переместить в «'+t.label+'»'):'';}
+  for(const [scope,rows] of groups){
+    const saved=catalogOrder[scope];if(!Array.isArray(saved)||!saved.length)continue;
+    const position=new Map(saved.map((id,i)=>[id,i]));
+    rows.sort((a,b)=>(position.get(a.dataset.orderId)??1e6)-(position.get(b.dataset.orderId)??1e6));
+    // Every group has its own parent; leave headings and other catalog levels in place.
+    const parent=rows[0].parentElement;
+    const current=[...parent.children].filter(el=>el.dataset.orderScope===scope);
+    const marker=document.createComment('catalog order');parent.insertBefore(marker,current[0]);
+    for(const row of rows)parent.insertBefore(row,marker);marker.remove();
+  }
+}
+let drag=null,suppressClick=false,scrollT=null,lastXY=[0,0];
+function clearDropLine(){drag?.line?.remove();if(drag)drag.line=null;}
+function catalogDropTarget(x,y){
+  const under=document.elementFromPoint(x,y);
+  const row=under?.closest('[data-order-id]');
+  if(!row||!panel.contains(row)||row===drag.source||row.dataset.orderScope!==drag.scope||row.parentElement!==drag.source.parentElement)return null;
+  const r=row.getBoundingClientRect(),bounds=panel.querySelector('.list').getBoundingClientRect();
+  const after=y>r.top+r.height/2;
+  const edge=after?r.bottom:r.top;
+  if(edge<bounds.top||edge>bounds.bottom)return null;
+  return {row,after,edge,left:r.left+8,width:r.width-16};
+}
+function hover(x,y){
+  if(!drag?.on)return;
+  const target=catalogDropTarget(x,y);drag.target=target;
+  drag.ghost.classList.toggle('no',!target);
+  if(!target){clearDropLine();return;}
+  if(!drag.line){drag.line=document.createElement('div');drag.line.className='catalog-insert-line';document.body.appendChild(drag.line);}
+  Object.assign(drag.line.style,{left:target.left+'px',top:(target.edge-1.5)+'px',width:target.width+'px'});
+}
 panel.addEventListener('pointerdown',e=>{
-  if(e.button!==0||S.editId)return;
-  if(S.role==='biz'){
-    if(S.study!=='catalog'||S.studyTab!=='reports'||e.pointerType==='touch')return;
-    const hit=e.target.closest('.row-hit[data-a="view-report-open"]');
-    if(!hit||hit.closest('[data-fav-drop]')||FAV.has(hit.dataset.id))return;
-    drag={id:hit.dataset.id,x:e.clientX,y:e.clientY,on:false,favorites:true};return;
-  }
-  const row=e.target.closest('.row[data-a=report],.row[data-a=folder]');
-  if(!row||e.target.closest('.kb,button.star,.edit'))return;
-  drag={id:row.dataset.id,x:e.clientX,y:e.clientY,on:false};
+  if(e.button!==0||S.editId||S.q.trim()||isViews()||e.target.closest('button:not(.row-hit),input,.edit'))return;
+  const source=e.target.closest('#list [data-order-id]');if(!source)return;
+  drag={source,scope:source.dataset.orderScope,id:source.dataset.orderId,x:e.clientX,y:e.clientY,on:false,pointerId:e.pointerId};
 });
 panel.addEventListener('dragstart',e=>e.preventDefault());
-document.addEventListener('pointermove',e=>{if(!drag)return;lastXY=[e.clientX,e.clientY];
-  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.on=true;closeMenu();tipEl?.remove();tipEl=null;
-    const n=find(S.tab,drag.id).n;drag.g=document.createElement('div');drag.g.className='ghost';
-    drag.g.innerHTML=ic(n.type==='folder'?'folder':S.tab==='vitr'?'vitr':'doc',18)+`<div style="min-width:0"><span>${esc(n.name)}</span><small></small></div>`;
-    document.body.appendChild(drag.g);document.body.classList.add('dragging');if(drag.favorites)panel.classList.add('study-fav-drag');markSrc();
-    scrollT=setInterval(()=>{const l=panel.querySelector('.list');if(!l||!drag)return;const r=l.getBoundingClientRect(),y=lastXY[1];
-      const before=l.scrollTop;
-      if(y<r.top+36&&y>r.top-60)l.scrollTop-=10;else if(y>r.bottom-36&&y<r.bottom+40)l.scrollTop+=10;
-      if(l.scrollTop!==before)hover(...lastXY);},16);}
-  drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';hover(e.clientX,e.clientY);});
-function endDrag(drop){if(!drag)return;const d=drag;drag=null;clearInterval(scrollT);clearTimeout(springT);springKey=null;
-  if(!d.on)return;suppressClick=true;setTimeout(()=>suppressClick=false,0);d.g.remove();document.body.classList.remove('dragging');panel.classList.remove('study-fav-drag');
-  const t=d.t;if(drop&&t&&t.ok){const n=find(S.tab,d.id).n;
-    if(t.fav){FAV.add(n.id);saveStars();if(d.favorites){saveStars();S.q='';}toast('Добавлено в избранное');}
-    else{const pl=parentList(S.tab,n.id);pl[0].splice(pl[0].indexOf(n),1);t.arr.push(n);if(t.open)S.open.add(t.open);toast(`Перемещено в «${t.label}»`);}}
-  render();
-  if(drop&&t?.ok&&d.favorites)panel.querySelector('.list')?.scrollTo(0,0);}
-document.addEventListener('pointerup',()=>endDrag(true));
+document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  lastXY=[e.clientX,e.clientY];
+  if(!drag.on){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+    drag.on=true;closeMenu();tipEl?.remove();tipEl=null;
+    const ghost=document.createElement('div');ghost.className='ghost';
+    ghost.innerHTML=entityIcon(drag.source.dataset.orderKind==='folder'?'folder':drag.source.dataset.orderKind==='form'?'form':'doc',18)+'<span>'+esc(drag.source.dataset.orderName)+'</span>';
+    drag.ghost=ghost;document.body.appendChild(ghost);document.body.classList.add('dragging');drag.source.classList.add('dragsrc');
+    scrollT=setInterval(()=>{
+      const list=panel.querySelector('.list');if(!list||!drag)return;
+      const bounds=list.getBoundingClientRect(),y=lastXY[1],x=lastXY[0];
+      if(x<bounds.left||x>bounds.right)return;
+      const before=list.scrollTop;
+      if(y<bounds.top+32&&y>bounds.top)list.scrollTop-=8;
+      else if(y>bounds.bottom-32&&y<bounds.bottom)list.scrollTop+=8;
+      if(before!==list.scrollTop)hover(...lastXY);
+    },16);
+  }
+  e.preventDefault();
+  Object.assign(drag.ghost.style,{left:e.clientX+'px',top:e.clientY+'px'});hover(e.clientX,e.clientY);
+},{passive:false});
+function endDrag(drop){
+  if(!drag)return;const d=drag;
+  clearDropLine();clearInterval(scrollT);drag=null;
+  if(!d.on)return;
+  d.ghost.remove();d.source.classList.remove('dragsrc');document.body.classList.remove('dragging');
+  suppressClick=true;setTimeout(()=>suppressClick=false,0);
+  if(!drop||!d.target)return;
+  const {row,after}=d.target;
+  const visible=[...d.source.parentElement.children].filter(el=>el.dataset.orderScope===d.scope).map(el=>el.dataset.orderId);
+  const all=Array.isArray(catalogOrder[d.scope])?[...catalogOrder[d.scope]]:visible.slice();
+  for(const id of visible)if(!all.includes(id))all.push(id);
+  const from=all.indexOf(d.id);if(from<0)return;all.splice(from,1);
+  const target=all.indexOf(row.dataset.orderId);if(target<0)return;
+  all.splice(target+(after?1:0),0,d.id);catalogOrder[d.scope]=all;saveCatalogOrder();render();
+}
+document.addEventListener('pointerup',e=>{if(drag?.pointerId===e.pointerId)endDrag(true)});
 document.addEventListener('pointercancel',()=>endDrag(false));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag&&drag.on)endDrag(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){e.preventDefault();endDrag(false)}});
 panel.addEventListener('click',e=>{if(suppressClick){e.stopPropagation();e.preventDefault();suppressClick=false;}},true);
 
 panel.addEventListener('click',e=>{
@@ -1793,9 +1827,10 @@ function showCatalogTooltip(el){
   if(!text)return;tipEl=document.createElement('div');tipEl.className='tip';tipEl.textContent=text;document.body.appendChild(tipEl);
   const r=el.getBoundingClientRect();let x,y;
   if(el.dataset.tp==='r'){x=r.right+8;y=r.top+r.height/2-tipEl.offsetHeight/2;}else{x=r.left;y=r.bottom+6;if(y+tipEl.offsetHeight>innerHeight-8)y=r.top-tipEl.offsetHeight-6;}
-  tipEl.style.left=Math.min(x,innerWidth-tipEl.offsetWidth-8)+'px';tipEl.style.top=y+'px';
+  tipEl.style.left=Math.max(8,Math.min(x,innerWidth-tipEl.offsetWidth-8))+'px';tipEl.style.top=Math.max(8,Math.min(y,innerHeight-tipEl.offsetHeight-8))+'px';
 }
 document.addEventListener('pointerover',e=>showCatalogTooltip(e.target.closest('[data-tip],[data-clamp]')));
+document.addEventListener('focusin',e=>{if(e.target.closest('.catalog-settings'))showCatalogTooltip(e.target.closest('[data-tip]'));});
 panel.addEventListener('focusin',e=>{
   if(e.target.matches(':focus-visible'))showCatalogTooltip(e.target.querySelector('.entity-icon[data-tip]'));
 });
@@ -2193,6 +2228,8 @@ table.pv td.dim.mg{vertical-align:top;background:var(--head)}
 .view-change-banner{flex-wrap:wrap}
 .view-change-banner .grow{flex:1 1 170px}
 .view-change-actions,.study-panel-actions{display:flex;flex-wrap:wrap;gap:6px}
+.tariff-change-banner .grow{flex:0 1 auto}
+.tariff-change-banner .view-change-actions{flex:0 0 auto}
 .view-change-actions .btn{height:auto;min-height:30px;white-space:normal}
 .study-panel-actions{margin-top:8px}
 .study-summary.study-view-changed{background:var(--ok-soft)}
@@ -3744,7 +3781,7 @@ function App(){
   openRef.current=openReport;
   allViewsRef.current=allViews;
   useEffect(()=>{if(!EMBED)return;try{parent.postMessage({type:'finai-views',views:allViews.map(v=>({id:v.id,code:v.code||(ALL_REPORTS[v.reportId]||{}).code||(v.reportId.startsWith('x_')?v.reportId.slice(2):null),name:v.name,owner:v.owner,mine:v.owner==='me',certified:v.certified===true,shared:!!(v.share&&v.share.mode&&v.share.mode!=='me'&&v.share.mode!=='private')}))},'*');}catch(e){}},[allViews]);
-  useEffect(()=>{if(!EMBED)return;try{parent.postMessage({type:'finai-state',code:(ALL_REPORTS[reportId]||{}).code,view:activeView||null,revision:openRevision},'*');}catch(e){}},[reportId,activeView,openRevision]);
+  useEffect(()=>{if(!EMBED)return;try{parent.postMessage({type:'finai-state',code:(ALL_REPORTS[reportId]||{}).code,view:activeView||null,revision:openRevision,changed:tableChanged},'*');}catch(e){}},[reportId,activeView,openRevision,tableChanged]);
   const doRefresh=(auto)=>{
     if(newData)track('refresh');
     setDv(x=>x+1);setDataAt(new Date());setNewData(null);addLog(auto?'Данные обновлены автоматически':'Данные обновлены');
@@ -4222,13 +4259,13 @@ function App(){
 
   const banners=html`
     ${editMode?html`<div class="banner edit"><${Icon} n="pencil" s=${14}/><span class="grow">Режим редактирования: дважды щёлкните по ячейке, введите число и нажмите Enter. ${inputForm?'После ввода нажмите «Сохранить».':'Изменения сохраняются сразу.'}</span>${!inputForm&&accessRole==='admin'?html`<button class="btn sm line" onClick=${()=>setEditMode(false)}>Готово</button>`:null}</div>`:null}
-    ${!inputForm&&panel!=='study-views'&&viewObj&&dirty?html`<div class="banner vdirty view-change-banner" role="status"><${Icon} n="bookmark" s=${14}/><span class="grow">Есть несохранённые изменения в ракурсе «${viewObj.name}».</span>
+    ${!inputForm&&panel!=='study-views'&&viewObj&&dirty?html`<div class=${'banner vdirty view-change-banner'+(rep.code==='RPT_FM_TIT_05'?' tariff-change-banner':'')} role="status"><${Icon} n="bookmark" s=${14}/><span class="grow">Есть несохранённые изменения в ракурсе «${viewObj.name}».</span>
       <div class="view-change-actions">
         ${viewObj.owner==='me'?html`<button class="btn sm primary" onClick=${()=>updateView(viewObj.id)}>Сохранить изменения</button>`:null}
         <button class=${'btn sm '+(viewObj.certified?'primary':'line')} onClick=${askSave}>${viewObj.certified?'Сохранить как свой ракурс':'Сохранить как новый ракурс'}</button>
         <button class="btn sm ghost" onClick=${resetDefault}>Вернуть как было</button>
       </div></div>`:null}
-    ${!inputForm&&panel!=='study-views'&&!viewObj&&tableChanged?html`<div class="banner hintsave view-change-banner" role="status"><${Icon} n="bookmarkPlus" s=${14}/><span class="grow">Настройки таблицы изменены. Сохраните их как ракурс.</span>
+    ${!inputForm&&panel!=='study-views'&&!viewObj&&tableChanged?html`<div class=${'banner hintsave view-change-banner'+(rep.code==='RPT_FM_TIT_05'?' tariff-change-banner':'')} role="status"><${Icon} n="bookmarkPlus" s=${14}/><span class="grow">Настройки таблицы изменены. Сохраните их как ракурс.</span>
       <div class="view-change-actions">
         <button class="btn sm primary" onClick=${()=>{askSave();track('hintsave');}}>Сохранить как ракурс</button>
         <button class="btn sm ghost" onClick=${resetDefault}>Вернуть как было</button>
@@ -4500,7 +4537,7 @@ function Views({saveReq,suggest,views,report,activeView,dirty,changed,onApply,on
       </div>
       ${form?html`<div class="vcard"><${ShareForm} key=${'f'+saveReq} initial=${{name:'',desc:'',share:{mode:'me',people:[],dept:''}}} selectAll=${false} submitLabel="Сохранить" onCancel=${()=>setForm(null)} onSubmit=${d=>{onSave(d);setForm(null);}}/></div>`:null}
       <div class="sec"><h5>${'Мои '+W.plN} · ${mine.length}</h5><div style=${{display:'flex',flexDirection:'column',gap:8}}>${mine.length?mine.map(VCard):html`<div class="muted">Пока нет. Настройте таблицу и сохраните её — она появится в списке слева наравне с отчётами.</div>`}</div></div>
-      ${shared.length?html`<div class="sec"><h5>От коллег · ${shared.length}</h5><div style=${{display:'flex',flexDirection:'column',gap:8}}>${shared.map(VCard)}</div></div>`:null}
+      ${shared.length?html`<div class="sec"><h5>Общие ракурсы · ${shared.length}</h5><div style=${{display:'flex',flexDirection:'column',gap:8}}>${shared.map(VCard)}</div></div>`:null}
     </div>`;
 }
 
