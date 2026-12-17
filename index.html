@@ -216,7 +216,7 @@ mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}
 .study-row:hover .study-actions button,.study-row:has(:focus-visible) .study-actions button{opacity:1;pointer-events:auto}
 .study-row .study-actions button.on{color:var(--star);opacity:1;pointer-events:auto}
 @media (hover:hover){
-  .study-row:not(:hover):not(:has(:focus-visible)):not(:has([aria-expanded=true])) .study-actions .on{transform:translateX(calc(100% + 2px))}
+  .study-row.view:not(:hover):not(:has(:focus-visible)):not(:has([aria-expanded=true])) .study-actions .on{transform:translateX(calc(100% + 2px))}
 }
 .view-report-tree{margin-bottom:3px}
 .view-report-tree .fav-toggle{gap:7px;align-items:center}
@@ -991,7 +991,7 @@ function studyRow(n,{view=null,q='',sub='',shortcut=false,pinned=false,recommend
   const control=(a,icon,label,on=false,actionId=id)=>'<button type="button" class="ab'+(on?' on':'')+'" data-a="'+a+'" data-id="'+esc(actionId)+'" data-rep="'+esc(n.id)+'"'+(a==='vmenu'?'':' data-tip="'+label+'"')+' aria-label="'+label+'">'+ic(icon,17)+'</button>';
   const star=control(favoriteView?(fav?'vunfav':'vstar'):(fav?'unfav':'bstar'),fav?'star':'starO',
     fav?'Убрать '+starName+' из избранного':'Добавить '+starName+' в избранное',fav,favoriteView?.id||n.id);
-  const actions=viewRow?(fav?star:'')+control('vmenu','kebab','Действия с ракурсом'):(pinned?(fav?star:''):(fav?'':control('bstar','starO','Добавить в избранное')));
+  const actions=viewRow?(fav?star:'')+control('vmenu','kebab','Действия с ракурсом'):(fav?star:control('bstar','starO','Добавить в избранное'));
   const count=catalogMenu?viewsOf(n.code).length:0;
   const marker=count?'<button type="button" class="study-badge" data-a="report-views" data-id="'+esc(n.id)+'" aria-haspopup="dialog" aria-expanded="'+(S.studyPopup===n.id)+'" aria-label="Ракурсы отчёта «'+esc(n.name)+'», '+count+'" data-tip="Ракурсы отчёта">'+ic('bookmark',14)+'<span>'+count+'</span></button>':'';
   const menu='';
