@@ -739,7 +739,7 @@ function markReportOpened(code,viewId=null){
   if(viewId)objectOpenCounts[viewId]=objectUseCount(viewId)+1;
   try{localStorage.setItem('finai-catalog-usage-v1',JSON.stringify(reportUsage));localStorage.setItem('finai-catalog-open-counts-v1',JSON.stringify(objectOpenCounts))}catch{}
 }
-const matchesViewFilter=v=>S.viewFilter==='all'||S.viewFilter==='mine'&&v.mine&&!v.certified||S.viewFilter==='colleagues'&&(!v.mine||v.certified)||S.viewFilter==='certified'&&v.certified;
+const matchesViewFilter=v=>S.viewFilter==='all'||S.viewFilter==='mine'&&v.mine&&!v.certified||S.viewFilter==='colleagues'&&!v.mine&&!v.certified||S.viewFilter==='certified'&&v.certified;
 function reportVisible(n){
   if(S.hideUnused&&Date.now()-lastOpenedReport(n.code)>30*86400000)return false;
   return S.objectTypes.includes('reports')||S.objectTypes.includes('forms')&&formsByCode.has(n.code);
@@ -1025,7 +1025,7 @@ function categoryReports(items,draw,q){
 function visibleViews(all,q){
   return all.flatMap(({n})=>viewsOf(n.code).map(v=>({n,v}))).filter(({n,v})=>
     (!S.viewScope||n.id===S.viewScope)&&
-    (S.viewFilter==='all'||(S.viewFilter==='mine'?v.mine:v.certified))&&
+    matchesViewFilter(v)&&
     (!q||[n.name,v.name,v.mine?'Мои Вы':v.owner,v.certified?'Сертифицирован':''].some(t=>match(t,q)))
   ).sort((a,b)=>(S.viewSort==='report'?byName(a,b):0)||a.v.name.localeCompare(b.v.name,'ru'));
 }
