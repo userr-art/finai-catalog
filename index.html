@@ -85,7 +85,7 @@ svg{flex:none}
 .row.catalog-reorderable{touch-action:pan-y}
 .catalog-insert-line{position:fixed;height:3px;background:#13181b;border-radius:2px;z-index:95;pointer-events:none}
 .ghost{border:1px solid var(--line)}
-.study-actions .ab[data-a="bstar"],.study-actions .ab[data-a="form-star"]{color:var(--ink3)}
+.study-actions .ab[data-a="bstar"],.study-actions .ab[data-a="form-star"],.study-actions .ab[data-a="vstar"]{color:var(--ink3)}
 body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .ghost{position:fixed;z-index:90;pointer-events:none;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(19,24,27,.2);padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:13.5px;max-width:300px;transform:translate(14px,10px)}
 .ghost span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -215,9 +215,6 @@ mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}
 .study-row .study-actions button{opacity:0;pointer-events:none}
 .study-row:hover .study-actions button,.study-row:has(:focus-visible) .study-actions button{opacity:1;pointer-events:auto}
 .study-row .study-actions button.on{color:var(--star);opacity:1;pointer-events:auto}
-@media (hover:hover){
-  .study-row.view:not(:hover):not(:has(:focus-visible)):not(:has([aria-expanded=true])) .study-actions .on{transform:translateX(calc(100% + 2px))}
-}
 .view-report-tree{margin-bottom:3px}
 .view-report-tree .fav-toggle{gap:7px;align-items:center}
 .view-report-tree .fav-toggle .tx{flex:1;min-width:0}
@@ -351,7 +348,7 @@ button.study-view-chip:hover{background:#cfe5f6}
   .pinned-tree{max-height:30%;margin-bottom:3px}.pinned-tree .fav-toggle{min-height:30px}
   .main .lwrap{min-height:34px}
 }
-.menu{max-height:calc(100vh - 16px);overflow:auto}.pinned-tree.drag-over{background:var(--accent-soft)}
+.menu{max-height:calc(100vh - 16px);overflow:auto}.pinned-tree.drag-over{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent);border-radius:10px}
 @media(hover:none){.row.sel .kb,.row:not(.rep) .kb{visibility:visible}.row.rep.sel.fav .star{opacity:1;pointer-events:auto}}
 .entity-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;color:inherit}
 .entity-icon.certified-icon{color:#217254}
@@ -991,7 +988,7 @@ function studyRow(n,{view=null,q='',sub='',shortcut=false,pinned=false,recommend
   const control=(a,icon,label,on=false,actionId=id)=>'<button type="button" class="ab'+(on?' on':'')+'" data-a="'+a+'" data-id="'+esc(actionId)+'" data-rep="'+esc(n.id)+'"'+(a==='vmenu'?'':' data-tip="'+label+'"')+' aria-label="'+label+'">'+ic(icon,17)+'</button>';
   const star=control(favoriteView?(fav?'vunfav':'vstar'):(fav?'unfav':'bstar'),fav?'star':'starO',
     fav?'Убрать '+starName+' из избранного':'Добавить '+starName+' в избранное',fav,favoriteView?.id||n.id);
-  const actions=viewRow?(fav?star:'')+control('vmenu','kebab','Действия с ракурсом'):(fav?star:control('bstar','starO','Добавить в избранное'));
+  const actions=viewRow?star+control('vmenu','kebab','Действия с ракурсом'):(fav?star:control('bstar','starO','Добавить в избранное'));
   const count=catalogMenu?viewsOf(n.code).length:0;
   const marker=count?'<button type="button" class="study-badge" data-a="report-views" data-id="'+esc(n.id)+'" aria-haspopup="dialog" aria-expanded="'+(S.studyPopup===n.id)+'" aria-label="Ракурсы отчёта «'+esc(n.name)+'», '+count+'" data-tip="Ракурсы отчёта">'+ic('bookmark',14)+'<span>'+count+'</span></button>':'';
   const menu='';
@@ -1255,11 +1252,8 @@ function onViewerMsg(d){
 }
 function viewMenu(btn){
   const v=VIEWS.find(x=>x.id===btn.dataset.id);if(!v)return;
-  const starred=viewFavorites().has(v.id);
-  const favorite='<button data-m="fav">'+ic(starred?'starOff':'starO')+(starred?'Удалить из избранного':'Добавить в избранное')+'</button>';
   const copy='<button data-m="copy">'+ic('link')+'Скопировать ссылку на ракурс</button>';
-  openMenu(btn,favorite+copy+(v.mine?'<hr><button data-m="edit">'+ic('pencil')+'Изменить название и доступ</button><button data-m="del" class="danger">'+ic('trash')+'Удалить ракурс</button>':''),m=>{
-    if(m==='fav'){setViewStar(v.id,!starred);return;}
+  openMenu(btn,copy+(v.mine?'<hr><button data-m="edit">'+ic('pencil')+'Изменить название и доступ</button><button data-m="del" class="danger">'+ic('trash')+'Удалить ракурс</button>':''),m=>{
     if(m==='copy'){copyViewLink(v.id);return;}
     if(m==='edit'){openStudyReport(btn.dataset.rep,{cmd:'editview',actionView:v.id});return}
     const warning=v.shared?'Коллеги потеряют доступ к этому ракурсу.':'Ракурс исчезнет из каталога и избранного.';
@@ -1601,7 +1595,7 @@ let catalogOrder={};try{catalogOrder=JSON.parse(localStorage.getItem(CATALOG_ORD
 function saveCatalogOrder(){try{localStorage.setItem(CATALOG_ORDER_KEY,JSON.stringify(catalogOrder))}catch{}}
 function clearCatalogOrder(){const prefix=S.role+':'+S.tab+':';for(const key of Object.keys(catalogOrder))if(key.startsWith(prefix))delete catalogOrder[key];saveCatalogOrder();}
 function prepareCatalogOrder(){
-  if(S.q.trim())return;
+  const searching=!!S.q.trim();
   const groups=new Map();
   for(const row of panel.querySelectorAll('#list .row')){
     const hit=row.querySelector('.row-hit[data-a="view-report-open"],.row-hit[data-a="input-form"],.row-hit[data-a="bview"]');
@@ -1609,6 +1603,7 @@ function prepareCatalogOrder(){
     const id=view?hit.dataset.rep:hit?.dataset.id||row.dataset.id;
     const n=id&&find(S.tab,id)?.n;
     if(!n||row.querySelector('.edit'))continue;
+    if(searching&&!view)continue;
     const form=hit?.dataset.a==='input-form';
     if(!hit&&!['folder','report','drill'].includes(row.dataset.a))continue;
     const category=row.closest('.study-category');
@@ -1618,10 +1613,12 @@ function prepareCatalogOrder(){
     row.dataset.orderId=view?'view:'+view.id:(form?'form:':n.type+':')+(n.code||n.id);
     row.dataset.orderName=view?view.name:form?formsByCode.get(n.code):n.name;
     row.dataset.orderKind=view?(view.certified?'shield':'bookmark'):form?'form':n.type;
+    if(view)row.dataset.orderViewId=view.id;
     row.classList.add('catalog-reorderable');
     if(!groups.has(scope))groups.set(scope,[]);
     groups.get(scope).push(row);
   }
+  if(searching)return;
   for(const [scope,rows] of groups){
     const saved=catalogOrder[scope];if(!Array.isArray(saved)||!saved.length)continue;
     const position=new Map(saved.map((id,i)=>[id,i]));
@@ -1636,6 +1633,7 @@ function prepareCatalogOrder(){
 let drag=null,suppressClick=false,scrollT=null,lastXY=[0,0];
 function clearDropLine(){drag?.line?.remove();if(drag)drag.line=null;}
 function catalogDropTarget(x,y){
+  if(!drag.reorder)return null;
   const under=document.elementFromPoint(x,y);
   const row=under?.closest('[data-order-id]');
   if(!row||!panel.contains(row)||row===drag.source||row.dataset.orderScope!==drag.scope||row.parentElement!==drag.source.parentElement)return null;
@@ -1645,8 +1643,17 @@ function catalogDropTarget(x,y){
   if(edge<bounds.top||edge>bounds.bottom)return null;
   return {row,after,edge,left:r.left+8,width:r.width-16};
 }
+function favoriteDropTarget(x,y){
+  if(!drag?.viewId)return null;
+  const target=document.elementFromPoint(x,y)?.closest('[data-fav-drop]');
+  return target&&panel.contains(target)?target:null;
+}
 function hover(x,y){
   if(!drag?.on)return;
+  const favorite=favoriteDropTarget(x,y);
+  if(drag.favoriteTarget!==favorite){drag.favoriteTarget?.classList.remove('drag-over');favorite?.classList.add('drag-over');}
+  drag.favoriteTarget=favorite;
+  if(favorite){drag.target=null;drag.ghost.classList.remove('no');clearDropLine();return;}
   const target=catalogDropTarget(x,y);drag.target=target;
   drag.ghost.classList.toggle('no',!target);
   if(!target){clearDropLine();return;}
@@ -1654,9 +1661,10 @@ function hover(x,y){
   Object.assign(drag.line.style,{left:target.left+'px',top:(target.edge-1.5)+'px',width:target.width+'px'});
 }
 panel.addEventListener('pointerdown',e=>{
-  if(e.button!==0||S.editId||S.q.trim()||e.target.closest('button:not(.row-hit),input,.edit'))return;
+  if(e.button!==0||S.editId||e.target.closest('button:not(.row-hit),input,.edit'))return;
   const source=e.target.closest('#list [data-order-id]');if(!source)return;
-  drag={source,scope:source.dataset.orderScope,id:source.dataset.orderId,x:e.clientX,y:e.clientY,on:false,pointerId:e.pointerId};
+  if(S.q.trim()&&!source.dataset.orderViewId)return;
+  drag={source,scope:source.dataset.orderScope,id:source.dataset.orderId,viewId:source.dataset.orderViewId,reorder:!S.q.trim(),x:e.clientX,y:e.clientY,on:false,pointerId:e.pointerId};
 });
 panel.addEventListener('dragstart',e=>e.preventDefault());
 document.addEventListener('pointermove',e=>{
@@ -1683,10 +1691,15 @@ document.addEventListener('pointermove',e=>{
 },{passive:false});
 function endDrag(drop){
   if(!drag)return;const d=drag;
-  clearDropLine();clearInterval(scrollT);drag=null;
+  clearDropLine();clearInterval(scrollT);d.favoriteTarget?.classList.remove('drag-over');drag=null;
   if(!d.on)return;
   d.ghost.remove();d.source.classList.remove('dragsrc');document.body.classList.remove('dragging');
   suppressClick=true;setTimeout(()=>suppressClick=false,0);
+  if(drop&&d.favoriteTarget&&d.viewId){
+    S.favOpen=true;
+    if(viewFavorites().has(d.viewId))render();else setViewStar(d.viewId,true);
+    return;
+  }
   if(!drop||!d.target)return;
   const {row,after}=d.target;
   const visible=[...d.source.parentElement.children].filter(el=>el.dataset.orderScope===d.scope).map(el=>el.dataset.orderId);
@@ -1696,7 +1709,7 @@ function endDrag(drop){
   const target=all.indexOf(row.dataset.orderId);if(target<0)return;
   all.splice(target+(after?1:0),0,d.id);catalogOrder[d.scope]=all;saveCatalogOrder();render();
 }
-document.addEventListener('pointerup',e=>{if(drag?.pointerId===e.pointerId)endDrag(true)});
+document.addEventListener('pointerup',e=>{if(drag?.pointerId===e.pointerId){hover(e.clientX,e.clientY);endDrag(true)}});
 document.addEventListener('pointercancel',()=>endDrag(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){e.preventDefault();endDrag(false)}});
 panel.addEventListener('click',e=>{if(suppressClick){e.stopPropagation();e.preventDefault();suppressClick=false;}},true);
