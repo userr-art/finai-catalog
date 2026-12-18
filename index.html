@@ -1694,6 +1694,7 @@ document.addEventListener('pointermove',e=>{
   if(!drag.on){
     if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
     drag.on=true;closeMenu();tipEl?.remove();tipEl=null;
+    try{drag.source.setPointerCapture(drag.pointerId)}catch{}
     const ghost=document.createElement('div');ghost.className='ghost';
     ghost.innerHTML=entityIcon(['folder','form','bookmark','shield'].includes(drag.source.dataset.orderKind)?drag.source.dataset.orderKind:'doc',18)+'<span>'+esc(drag.source.dataset.orderName)+'<small class="drag-hint">Убрать из избранного</small></span><span class="drag-remove" aria-hidden="true">'+ic('starOff',18)+'</span>';
     drag.ghost=ghost;document.body.appendChild(ghost);document.body.classList.add('dragging');drag.source.classList.add('dragsrc');
@@ -1724,6 +1725,7 @@ function setDraggedFavorite(d,starred){
 function endDrag(drop){
   if(!drag)return;const d=drag;
   clearDropLine();clearInterval(scrollT);d.favoriteTarget?.classList.remove('drag-over');drag=null;
+  if(d.source.hasPointerCapture?.(d.pointerId))d.source.releasePointerCapture(d.pointerId);
   if(!d.on)return;
   d.ghost.remove();d.source.classList.remove('dragsrc');document.body.classList.remove('dragging');
   suppressClick=true;setTimeout(()=>suppressClick=false,0);
