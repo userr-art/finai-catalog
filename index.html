@@ -2966,6 +2966,7 @@ const P = {
   chevL:'<path d="M15 6l-6 6 6 6"/>', chevR:'<path d="M9 6l6 6-6 6"/>', chevD:'<path d="M6 9l6 6 6-6"/>', chevU:'<path d="M6 15l6-6 6 6"/>',
   triU:'<path d="M6 15l6-7 6 7z" fill="currentColor" stroke="none"/>', triD:'<path d="M6 9l6 7 6-7z" fill="currentColor" stroke="none"/>',
   file:'<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/>',
+  doc:'<rect x="5.5" y="3.5" width="13" height="17" rx="2"/><path d="M9 8h6M9 11.5h6M9 15h4"/>',
   bookmark:'<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/>',
   bookmarkPlus:'<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/><path d="M12 7.5v6M9 10.5h6"/>',
   user:'<circle cx="12" cy="8" r="3.6" fill="currentColor" stroke="none"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6z" fill="currentColor" stroke="none"/>',
@@ -4647,7 +4648,7 @@ function StudyViewPanel({request,report,views,active,dirty,changed,onSave,onPatc
         </div>`:null}
         <div class="study-view-card">
           <div class="study-view-card-row">
-            <span title=${activeItem?(activeItem.certified?'Рекомендованные':'Ракурс'):'Вид по умолчанию'}><${Icon} n=${activeItem?(activeItem.certified?'certified':'bookmark'):'file'} s=${20} c=${activeItem?(activeItem.certified?'#217254':'var(--accent)'):'var(--ink2)'}/></span>
+            <span title=${activeItem?(activeItem.certified?'Рекомендованные':'Ракурс'):'Вид по умолчанию'}><${Icon} n=${activeItem?(activeItem.certified?'certified':'bookmark'):'doc'} s=${20} w=${activeItem?1.8:1.6} c=${activeItem?(activeItem.certified?'#217254':'var(--accent)'):'var(--ink2)'}/></span>
             <div class="study-view-card-name"><div>${activeItem?.name||'Вид по умолчанию'}</div><small>${report.t}</small></div>
             ${mine?html`<button type="button" class="ib" aria-label="Изменить название и доступ" onClick=${()=>onRequest('edit',activeItem.id)}><${Icon} n="pencil" s=${18}/></button>
             <button type="button" class="ib" aria-label="Удалить ракурс" onClick=${()=>{if(window.confirm('Удалить ракурс «'+activeItem.name+'»?')){onDelete(activeItem.id);onClose();}}}><${Icon} n="trash" s=${18}/></button>`:null}
