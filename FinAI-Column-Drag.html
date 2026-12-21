@@ -34,12 +34,14 @@ svg {display:block;flex:none}
 table {border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12px;font-variant-numeric:tabular-nums}
 th,td {height:var(--row);padding:0 9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface)}
 thead {position:sticky;top:0;z-index:2}
+thead tr {height:var(--row)}
 th {text-align:left;background:var(--head);font-weight:650;vertical-align:top}
 th:not(.index) {padding:0 7px 0 4px;line-height:var(--row)}
 th.group {background:var(--band)}
 th.index,td.index {position:sticky;left:0;z-index:1;text-align:center;background:#eaf2f7;color:var(--muted);padding:0;font-weight:500;vertical-align:middle}
 th.index {z-index:3}
 th.part {padding-left:9px;font-weight:500;color:var(--muted)}
+th.level-gap {background:var(--head)}
 td.dim {background:#f3f8fc}
 td.num {text-align:right}
 tr.total td {font-weight:650;background:#ebf4fa}
@@ -57,6 +59,7 @@ tr:last-child td {border-bottom:0}
 .source-frame,.insertion {position:absolute;pointer-events:none}
 .source-frame {border:2px dashed var(--blue)}
 .insertion {width:var(--drop-line);background:var(--blue);transform:translateX(-50%)}
+.insertion.wrap {border:2px solid var(--blue);background:#087bc422;transform:none}
 .preview {position:fixed;z-index:12;pointer-events:none;display:flex;align-items:flex-start;gap:5px;width:max-content;max-width:calc(100vw - 16px);font-size:12px}
 .preview-card {width:var(--preview-width);min-width:0;overflow:hidden;background:rgba(236,246,252,.96);border:1px solid #bdd6e6;border-radius:5px;box-shadow:0 3px 8px #18394e1f}
 .preview-delete {display:grid;place-items:center;width:28px;height:28px;flex:none;background:#fff4f3;color:#b42318;border:1px solid #f2c4bf;border-radius:5px;box-shadow:0 3px 8px #18394e1f}
@@ -136,7 +139,6 @@ const controlIcons = {
   reset:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5a5.8 5.8 0 1 1-.3 5.4M4.2 3.9v4.2h4.3"/></svg>'
 };
 const columnsById = {
-  portfolio:{width:96,field:null},budget:{width:96,field:null},
   tribe:{width:88,field:1},status:{width:96,field:2},
   plan:{width:80},fact:{width:80}
 };
@@ -185,20 +187,19 @@ function mountExample(root,withKeyText) {
   function describeTree(tree,mode) {
     const nodes = new Map(), columns = [];
     let rowCount = 1;
-    function walk(items,parentId,depth) {
+    function walk(items,parentId,baseLevel) {
       items.forEach((node,index)=>{
         const start = columns.length;
-        const parts = !node.children||node.keepColumn?partsFor(node.id,mode):[];
+        const depth = baseLevel+(node.offset||0);
+        const parts = node.children?[]:partsFor(node.id,mode);
         const entry = {node,id:node.id,parentId,depth,index,parts};
         nodes.set(node.id,entry);
-        const addOwnColumns = () => {
-          if (!parts.length) return;
+        if (node.children) {
+          walk(node.children,node.id,depth+1);
+        } else {
           parts.forEach(col=>columns.push({...col,id:node.id}));
-          rowCount = Math.max(rowCount,depth+(node.children||parts.length>1?2:1));
-        };
-        if (node.ownFirst) addOwnColumns();
-        if (node.children) walk(node.children,node.id,depth+1);
-        if (!node.ownFirst) addOwnColumns();
+          rowCount = Math.max(rowCount,depth+(parts.length>1?2:1));
+        }
         entry.span = columns.length-start;
       });
     }
@@ -206,8 +207,7 @@ function mountExample(root,withKeyText) {
     return {nodes,columns,rowCount};
   }
   function format(col,index) {
-    if (col.field===null) return '';
-    if (col.field!==undefined) return sourceData[index]?.[col.field]||'';
+    if (col.field!==undefined) return sourceData[index][col.field];
     const base = 8300+(index*3167)%31700;
     const diff = (index*547)%5353-1900;
     return col.id==='plan'?base:base+diff;
@@ -238,24 +238,21 @@ function mountExample(root,withKeyText) {
     layout = describeTree(state.tree,state.mode);
     const {nodes,columns,rowCount} = layout;
     const rows = Array.from({length:rowCount},()=>[]);
-    function renderHeaders(items) {
-      for (const node of items) {
-        const entry = nodes.get(node.id);
-        const row = rows[entry.depth+1];
-        const parts = node.children||entry.parts.length>1?entry.parts.map(col=>
-          '<th class="part" data-part="'+entry.id+'" rowspan="'+(rowCount-entry.depth-1)+'" scope="col"'+
-          (col.label?'':' aria-label="'+names[entry.id]+'"')+'>'+(col.label||'')+'</th>'
-        ):[];
-        rows[entry.depth].push(headerMarkup(entry,rowCount));
-        if (node.ownFirst&&parts.length) row.push(...parts);
-        if (node.children) renderHeaders(node.children);
-        if (!node.ownFirst&&parts.length) row.push(...parts);
+    rows[0].push('<th class="index" aria-label="Номер строки" rowspan="'+rowCount+'"></th>');
+    for (const entry of nodes.values()) {
+      const {id,node,depth,span,parts} = entry;
+      if (node.offset) {
+        rows[depth-node.offset].push('<th class="level-gap" data-gap="'+id+'" colspan="'+span+'" rowspan="'+node.offset+'" aria-hidden="true"></th>');
+      }
+      rows[depth].push(headerMarkup(entry,rowCount));
+      if (parts.length>1) {
+        for (const part of parts) {
+          rows[depth+1].push('<th class="part" data-part="'+id+'" rowspan="'+(rowCount-depth-1)+'" scope="col">'+part.label+'</th>');
+        }
       }
     }
-    rows[0].push('<th class="index" aria-label="Номер строки" rowspan="'+rowCount+'"></th>');
-    renderHeaders(state.tree);
     const header = rows.map((row,i)=>'<tr data-level="'+i+'">'+row.join('')+'</tr>').join('');
-    const totalsLabelIndex = columns.findIndex(col=>Number.isInteger(col.field));
+    const totalsLabelIndex = columns.findIndex(col=>col.field!==undefined);
     const totals = columns.map((col,i)=>{
       const numeric = col.field===undefined;
       const value = numeric?number.format(sourceData.reduce((sum,_,j)=>sum+format(col,j),0)):i===totalsLabelIndex?'Итого':'';
@@ -277,29 +274,31 @@ function mountExample(root,withKeyText) {
     grid.scrollTop = top;
     resetButton.disabled = state.mode==='key-text'&&JSON.stringify(state.tree)===JSON.stringify(originalTree);
   }
-  function siblings(parentId) {
-    return parentId===null?state.tree:layout.nodes.get(parentId)?.node.children;
+  function siblings(parentId,nodes=layout.nodes) {
+    return parentId===null?state.tree:nodes.get(parentId).node.children;
+  }
+  function baseLevel(parentId,nodes=layout.nodes) {
+    return parentId===null?0:nodes.get(parentId).depth+1;
+  }
+  function setOffset(node,offset) {
+    if (offset>0) node.offset = offset;
+    else delete node.offset;
   }
   function statusFor(id,target) {
     const origin = layout.nodes.get(id);
     if (!origin) return 'invalid';
     if (target.kind==='hide') return origin.parts.length<layout.columns.length?'hide':'last';
+    if (target.kind==='wrap') return target.anchorId===id?'same':'place';
     if (target.kind!=='place') return target.kind;
-    const list = siblings(target.parentId);
-    if (!list||target.index<0||target.index>list.length) return 'invalid';
-    if (origin.parentId===target.parentId&&(origin.index===target.index||origin.index+1===target.index)) return 'same';
+    if (origin.parentId===target.parentId&&origin.depth===target.level&&
+        (origin.index===target.index||origin.index+1===target.index)) return 'same';
     return 'place';
   }
   function removeEmptyGroups(items) {
     return items.filter(node=>{
       if (!node.children) return true;
       node.children = removeEmptyGroups(node.children);
-      if (node.children.length) return true;
-      if (!node.keepColumn) return false;
-      delete node.children;
-      delete node.keepColumn;
-      delete node.ownFirst;
-      return true;
+      return node.children.length>0;
     });
   }
   function apply(id,target,focus=false) {
@@ -308,27 +307,22 @@ function mountExample(root,withKeyText) {
     const origin = layout.nodes.get(id);
     const from = siblings(origin.parentId);
     const node = origin.node;
-    const children = node.children||[];
     undoState = clone(state);
-    const to = status==='place'?siblings(target.parentId):null;
-    from.splice(origin.index,1,...children);
-    delete node.children;
-    delete node.keepColumn;
-    delete node.ownFirst;
-    if (status==='place') {
-      if (target.parentId===id) {
-        // The old children were promoted. Use the chosen column to keep the drop at its lower level.
-        const anchor = layout.nodes.get(target.anchorId).node;
-        if (!anchor.children) {
-          anchor.children = [];
-          anchor.keepColumn = true;
-          anchor.ownFirst = target.after;
-        }
-        anchor.children.splice(target.after?anchor.children.length:0,0,node);
-      } else {
-        const index = target.index+(from===to&&origin.index<target.index?children.length-1:0);
-        to.splice(index,0,node);
-      }
+    // A group header changes which columns it describes. Its old columns stay in place.
+    from.splice(origin.index,1,...(node.children||[]));
+    if (target.kind==='wrap') {
+      const {nodes} = describeTree(state.tree,state.mode);
+      const anchor = nodes.get(target.anchorId);
+      const level = Math.max(target.level,baseLevel(anchor.parentId,nodes));
+      setOffset(node,level-baseLevel(anchor.parentId,nodes));
+      setOffset(anchor.node,anchor.depth-level-1);
+      node.children = [anchor.node];
+      siblings(anchor.parentId,nodes).splice(anchor.index,1,node);
+    } else if (target.kind==='place') {
+      const to = siblings(target.parentId);
+      const index = target.index-(from===to&&origin.index<target.index?1:0);
+      setOffset(node,target.level-baseLevel(target.parentId));
+      to.splice(index,0,node);
     }
     state.tree = removeEmptyGroups(state.tree);
     render();
@@ -344,32 +338,36 @@ function mountExample(root,withKeyText) {
   function inside(rect,x,y) {
     return x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom;
   }
-  function edgeAt(entry,after) {
-    return {kind:'place',parentId:entry.parentId,index:entry.index+(after?1:0),anchorId:entry.id,after,level:entry.depth};
-  }
-  function childEdge(children,x) {
-    for (const child of children) {
-      const entry = layout.nodes.get(child.id);
-      const rect = headCells.get(child.id).getBoundingClientRect();
-      if (x<rect.left+rect.width/2) return edgeAt(entry,false);
+  function dropAt(id,entry,level,after=false) {
+    while (entry.parentId!==null&&baseLevel(entry.parentId)>level) {
+      entry = layout.nodes.get(entry.parentId);
     }
-    return edgeAt(layout.nodes.get(children.at(-1).id),true);
+    if (layout.nodes.get(id).node.children) {
+      const anchorId = entry.id===id&&level!==entry.depth?entry.node.children[0].id:entry.id;
+      return {kind:'wrap',anchorId,level};
+    }
+    return {kind:'place',parentId:entry.parentId,index:entry.index+(after?1:0),anchorId:entry.id,after,level};
+  }
+  function rowBounds(level) {
+    const row = headRows[level];
+    if (row) return row.getBoundingClientRect();
+    const last = headRows.at(-1).getBoundingClientRect();
+    return {top:last.bottom,bottom:last.bottom+last.height};
   }
   function pickTarget(id,x,y,viewport) {
     if (x<0||y<0||x>innerWidth||y>innerHeight) return {kind:'invalid'};
     if (!inside(viewport,x,y)) {
       return {kind:inside(shell.getBoundingClientRect(),x,y)?'invalid':'hide'};
     }
-    const cell = document.elementFromPoint(x,y)?.closest('thead th');
-    const targetId = cell?.dataset.node||cell?.dataset.part;
+    const cell = document.elementFromPoint(x,y)?.closest('th,td');
+    const row = headRows.findIndex(row=>y<row.getBoundingClientRect().bottom);
+    const level = row===-1?headRows.length:row;
+    if (level===headRows.length&&y>=rowBounds(level).bottom) return {kind:'invalid'};
+    const targetId = cell?.dataset.node||cell?.dataset.part||cell?.dataset.gap||cell?.dataset.column;
     const entry = layout.nodes.get(targetId);
     if (!entry) return {kind:'invalid'};
     const rect = headCells.get(targetId).getBoundingClientRect();
-    const ratio = (x-rect.left)/rect.width;
-    if (entry.node.children&&ratio>.26&&ratio<.74&&targetId!==id) {
-      return childEdge(entry.node.children,x);
-    }
-    return edgeAt(entry,ratio>=.5);
+    return dropAt(id,entry,level,x>=rect.left+rect.width/2);
   }
   function markSource(id) {
     headCells.get(id).classList.add('source');
@@ -394,15 +392,25 @@ function mountExample(root,withKeyText) {
     insertion.hidden = status!=='place';
     if (insertion.hidden) return;
     const targetRect = headCells.get(target.anchorId).getBoundingClientRect();
-    const rowRect = headRows[target.level].getBoundingClientRect();
+    const rowRect = rowBounds(target.level);
     const indexRight = grid.querySelector('th.index').getBoundingClientRect().right;
     const x = target.after?targetRect.right:targetRect.left;
     const top = Math.max(viewport.top,rowRect.top), bottom = Math.min(viewport.bottom,rowRect.bottom);
+    const bounds = overlay.getBoundingClientRect();
+    const wrap = target.kind==='wrap';
+    insertion.classList.toggle('wrap',wrap);
+    if (wrap) {
+      const left = Math.max(indexRight,targetRect.left), right = Math.min(viewport.right,targetRect.right);
+      insertion.hidden = right<=left||bottom<=top;
+      insertion.style.cssText = 'left:'+(left-bounds.left)+'px;top:'+(top-bounds.top)+'px;width:'+
+        (right-left)+'px;height:'+(bottom-top)+'px';
+      return;
+    }
     if (x<indexRight-1||x>viewport.right+1||bottom<=top) {
       insertion.hidden = true;
       return;
     }
-    const bounds = overlay.getBoundingClientRect();
+    insertion.style.width = '';
     const halfLine = insertion.getBoundingClientRect().width/2;
     const edge = Math.min(viewport.right-halfLine,Math.max(indexRight+halfLine,x));
     insertion.style.cssText = 'left:'+(edge-bounds.left)+'px;top:'+(top-bounds.top)+'px;height:'+(bottom-top)+'px';
@@ -418,8 +426,9 @@ function mountExample(root,withKeyText) {
     paintSource(drag.id,viewport);
     paintInsertion(drag.target,status,viewport);
     const messages = {hide:'Отпустите, чтобы скрыть «'+names[drag.id]+'»',last:'В таблице должна остаться хотя бы одна колонка'};
-    hint.hidden = !messages[status];
-    if (!hint.hidden) hint.textContent = messages[status];
+    const message = status==='place'?(drag.target.level===headRows.length?'Новый уровень шапки':'Уровень '+(drag.target.level+1)):messages[status];
+    hint.hidden = !message;
+    if (message) hint.textContent = message;
     previewDelete.hidden = status!=='hide';
     const rect = preview.getBoundingClientRect();
     const left = x+14+rect.width<=innerWidth-8?x+14:x-rect.width-14;
@@ -511,15 +520,10 @@ function mountExample(root,withKeyText) {
     anchor.setAttribute('aria-expanded','false');
     if (restoreFocus&&anchor.isConnected) anchor.focus({preventScroll:true});
   }
-  function targetName(id,target) {
+  function targetName(target) {
     const entry = layout.nodes.get(target.anchorId);
-    if (target.parentId===id) {
-      const position = target.after?'после данных':'перед данными';
-      return 'Под «'+names[entry.id]+'» · '+position;
-    }
-    const position = target.after?'После':'Перед';
-    const context = entry.parentId===null?'верхний уровень':names[entry.parentId];
-    return position+' «'+names[entry.id]+'» · '+context;
+    const position = target.kind==='wrap'?'Над':target.after?'После':'Перед';
+    return position+' «'+names[entry.id]+'» · уровень '+(target.level+1);
   }
   function openColumnMenu(handle) {
     if (popupAnchor===handle) {closePopup(true);return;}
@@ -545,8 +549,11 @@ function mountExample(root,withKeyText) {
     const family = siblings(entry.parentId);
     const previous = family[entry.index-1];
     const next = family[entry.index+1];
-    button('Переместить влево',()=>apply(id,edgeAt(layout.nodes.get(previous.id),false),true),!previous);
-    button('Переместить вправо',()=>apply(id,edgeAt(layout.nodes.get(next.id),true),true),!next);
+    button('Переместить влево',()=>apply(id,dropAt(id,layout.nodes.get(previous.id),entry.depth),true),!previous);
+    button('Переместить вправо',()=>apply(id,dropAt(id,layout.nodes.get(next.id),entry.depth,true),true),!next);
+    button('На уровень выше',()=>apply(id,dropAt(id,entry,entry.depth-1),true),entry.depth===0);
+    const lower = entry.node.children?layout.nodes.get(entry.node.children[0].id):entry;
+    button('На уровень ниже',()=>apply(id,dropAt(id,lower,entry.depth+1),true));
     const hide = {kind:'hide'};
     button('Скрыть из таблицы',()=>apply(id,hide,true),statusFor(id,hide)!=='hide');
     if (withKeyText&&id==='tribe') {
@@ -560,10 +567,11 @@ function mountExample(root,withKeyText) {
     }
     const offered = new Set();
     const destinations = [...layout.nodes.values()].flatMap(dest=>{
-      const candidates = [edgeAt(dest,false)];
-      if (dest.parentId===id||dest.index===siblings(dest.parentId).length-1) candidates.push(edgeAt(dest,true));
+      const candidates = [dropAt(id,dest,dest.depth)];
+      if (!entry.node.children) candidates.push(dropAt(id,dest,dest.depth,true));
       return candidates.filter(target=>{
-        const key = target.parentId===id?target.anchorId+':'+target.after:String(target.parentId)+':'+target.index;
+        const key = target.kind==='wrap'?target.anchorId:
+          [target.parentId,target.index,target.level].join(':');
         if (offered.has(key)||statusFor(id,target)!=='place') return false;
         offered.add(key);
         return true;
@@ -572,7 +580,7 @@ function mountExample(root,withKeyText) {
     if (destinations.length) {
       fragment.append(document.createElement('hr'));
       label('Место вставки');
-      destinations.forEach(target=>button(targetName(id,target),()=>apply(id,target,true)));
+      destinations.forEach(target=>button(targetName(target),()=>apply(id,target,true)));
     }
     popupAnchor = handle;
     handle.setAttribute('aria-expanded','true');
@@ -604,25 +612,11 @@ function mountExample(root,withKeyText) {
     announce('Исходная таблица восстановлена');
   }
   function demoTarget(id) {
-    const source = layout.nodes.get(id), portfolio = layout.nodes.get('portfolio');
-    const preferred = source.parentId===null&&portfolio.node.children?
-      edgeAt(layout.nodes.get(portfolio.node.children.at(-1).id),true):edgeAt(portfolio,true);
-    const visible = viewportRect();
-    const left = grid.querySelector('th.index').getBoundingClientRect().right;
-    const fits = target=>{
-      if (statusFor(id,target)!=='place') return false;
-      const rect = headCells.get(target.anchorId).getBoundingClientRect();
-      const edge = target.after?rect.right:rect.left;
-      return edge>=left-1&&edge<=visible.right+1;
-    };
-    if (fits(preferred)) return preferred;
-    for (const entry of layout.nodes.values()) {
-      for (const after of [false,true]) {
-        const target = edgeAt(entry,after);
-        if (fits(target)) return target;
-      }
-    }
-    return null;
+    const source = layout.nodes.get(id);
+    const status = layout.nodes.get('status');
+    const level = withKeyText?2:1;
+    if (!source||!status||source.depth>=level) return null;
+    return dropAt(id,status,level);
   }
   function showGesture() {
     if (session) {
@@ -632,27 +626,26 @@ function mountExample(root,withKeyText) {
     }
     if (activeExample!==example) activeExample?.cancel();
     closePopup();
-    const id = withKeyText?'tribe':'portfolio';
-    if (!layout.nodes.has(id)||!layout.nodes.has('portfolio')) resetExample();
-    let handle = headCells.get(id).querySelector('.grip');
-    handle.scrollIntoView({block:'nearest',inline:'nearest'});
+    const id = withKeyText?'status':'portfolio';
     let target = demoTarget(id);
     if (!target) {
       resetExample();
-      handle = headCells.get(id).querySelector('.grip');
-      handle.scrollIntoView({block:'nearest',inline:'nearest'});
       target = demoTarget(id);
       if (!target) return;
     }
+    const handle = headCells.get(id).querySelector('.grip');
+    handle.scrollIntoView({block:'nearest',inline:'nearest'});
     function points() {
       const from = handle.getBoundingClientRect();
-      const row = headCells.get(target.anchorId).getBoundingClientRect();
+      const anchor = headCells.get(target.anchorId).getBoundingClientRect();
+      const row = rowBounds(target.level);
       const viewport = viewportRect();
       const indexRight = grid.querySelector('th.index').getBoundingClientRect().right;
-      const margin = Math.min(16,row.width*.2);
+      const margin = Math.min(16,anchor.width*.2);
+      const x = target.kind==='wrap'?anchor.left+anchor.width/2:anchor.left+margin;
       return {
         x0:from.left+from.width/2,y0:from.top+from.height/2,
-        x1:Math.max(indexRight+4,Math.min(viewport.right-4,target.after?row.right-margin:row.left+margin)),
+        x1:Math.max(indexRight+4,Math.min(viewport.right-4,x)),
         y1:Math.max(viewport.top+4,Math.min(viewport.bottom-4,row.top+15))
       };
     }
