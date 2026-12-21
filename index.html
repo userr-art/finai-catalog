@@ -2289,11 +2289,12 @@ table.pv td.dim.mg{vertical-align:top;background:var(--head)}
 .banner.info{background:var(--accent-soft);color:var(--ink)}
 .banner.edit{background:var(--warn-soft)}
 .banner .grow{flex:1}
-.view-change-banner{flex-wrap:wrap}
-.view-change-banner .grow{flex:0 1 auto}
+.view-change-banner{flex-wrap:nowrap}
+.view-change-banner .grow{flex:0 1 auto;min-width:0}
 .view-change-actions,.study-panel-actions{display:flex;flex-wrap:wrap;gap:6px}
 .view-change-banner .view-change-actions{flex:0 0 auto}
 .view-change-actions .btn{height:auto;min-height:30px;white-space:normal}
+@media(max-width:640px){.view-change-banner .view-change-actions{flex:0 1 auto;min-width:0}.view-change-banner .view-change-actions .btn{flex:1 1 120px}}
 .study-panel-actions{margin-top:8px}
 .study-summary.study-view-changed{background:var(--ok-soft)}
 .study-panel-actions .btn:disabled{opacity:.45;cursor:default}
@@ -4275,7 +4276,7 @@ function App(){
   </div>`;
   useEffect(()=>{const el=document.getElementById('hitcount');if(el)el.textContent=hits?`${hits} ${plural(hits,'совпадение','совпадения','совпадений')}`:'нет совпадений';});
 
-  const openStudyViews=()=>{if(panel==='study-views')setPanel(null);else requestStudyView(activeView?'overview':'save');};
+  const openStudyViews=()=>{if(panel==='study-views')setPanel(null);else requestStudyView('overview');};
   useEffect(()=>{
     if(study!=='report')return;
     const dismiss=()=>parent.postMessage({type:'finai-dismiss-views'},'*');
@@ -4323,13 +4324,13 @@ function App(){
 
   const banners=html`
     ${editMode?html`<div class="banner edit"><${Icon} n="pencil" s=${14}/><span class="grow">Режим редактирования: дважды щёлкните по ячейке, введите число и нажмите Enter. ${inputForm?'После ввода нажмите «Сохранить».':'Изменения сохраняются сразу.'}</span>${!inputForm&&accessRole==='admin'?html`<button class="btn sm line" onClick=${()=>setEditMode(false)}>Готово</button>`:null}</div>`:null}
-    ${!inputForm&&panel!=='study-views'&&viewObj&&dirty?html`<div class="banner vdirty view-change-banner" role="status"><${Icon} n="bookmark" s=${14}/><span class="grow">Есть несохранённые изменения в ракурсе «${viewObj.name}».</span>
+    ${!inputForm&&panel!=='study-views'&&viewObj&&dirty?html`<div class="banner vdirty view-change-banner" role="status"><${Icon} n="bookmark" s=${14}/><span class="grow">${viewChangeMessage(viewObj)}</span>
       <div class="view-change-actions">
         ${viewObj.owner==='me'?html`<button class="btn sm primary" onClick=${()=>updateView(viewObj.id)}>Сохранить изменения</button>`:null}
         <button class=${'btn sm '+(viewObj.certified?'primary':'line')} onClick=${askSave}>${viewObj.certified?'Сохранить как свой ракурс':'Сохранить как новый ракурс'}</button>
         <button class="btn sm ghost" onClick=${resetDefault}>Вернуть как было</button>
       </div></div>`:null}
-    ${!inputForm&&panel!=='study-views'&&!viewObj&&tableChanged?html`<div class="banner hintsave view-change-banner" role="status"><${Icon} n="bookmarkPlus" s=${14}/><span class="grow">Настройки таблицы изменены. Сохраните их как ракурс.</span>
+    ${!inputForm&&panel!=='study-views'&&!viewObj&&tableChanged?html`<div class="banner hintsave view-change-banner" role="status"><${Icon} n="bookmarkPlus" s=${14}/><span class="grow">${viewChangeMessage(null)}</span>
       <div class="view-change-actions">
         <button class="btn sm primary" onClick=${()=>{askSave();track('hintsave');}}>Сохранить как ракурс</button>
         <button class="btn sm ghost" onClick=${resetDefault}>Вернуть как было</button>
@@ -4619,39 +4620,41 @@ function studySnapshotValues(cfg){
     ['Показатели',cfg.values.map(k=>MEAS[k]?.name||k).join(', ')||'Нет']
   ];
 }
+function viewChangeMessage(view){return view?'Есть несохранённые изменения в ракурсе «'+view.name+'».':'Настройки таблицы изменены. Сохраните их как ракурс.';}
 function StudyViewPanel({request,report,views,active,dirty,changed,onSave,onPatch,onClose,onRequest,onUpdate,onReset,onDelete}){
   const activeItem=views.find(v=>v.id===active);
   const editing=request.kind==='edit'?views.find(v=>v.id===request.id&&v.owner==='me'):null;
-  const overview=request.kind==='overview'&&activeItem;
+  const overview=request.kind==='overview';
+  const hasChanges=activeItem?dirty:changed;
   const mine=activeItem?.owner==='me';
   const access=activeItem?.share;
   const audience=access?.mode==='people'?access.people.join(', '):
     access?.mode==='dept'?access.dept:access?.mode==='all'?'Все пользователи отчёта':'Только Вы';
-  const title=editing?'Название и доступ':activeItem?'Ракурс':'Сохранение ракурса';
+  const title=editing?'Название и доступ':overview||activeItem?'Ракурс':'Сохранение ракурса';
   return html`<div class="rp-head study-view-head">
     <div class="study-rp-title"><h3>${title}</h3></div>
     <button type="button" class="ib study-panel-close" aria-label="Закрыть панель" data-tip="Закрыть панель" onClick=${onClose}><${Icon} n="x" s=${14}/></button>
     </div>
     <div class="rp-body study-view-body">
       ${overview?html`
-        ${dirty?html`<div class="study-view-notice">
-          <div>Есть несохранённые изменения в ракурсе «${activeItem.name}»</div>
+        ${hasChanges?html`<div class="study-view-notice" role="status">
+          <div>${viewChangeMessage(activeItem)}</div>
           <div class="study-panel-actions">
             ${mine?html`<button type="button" class="btn sm" onClick=${()=>onUpdate(activeItem.id)}>Сохранить изменения</button>`:null}
-            <button type="button" class="btn sm line" onClick=${()=>onRequest('save')}>Сохранить как новый ракурс</button>
+            <button type="button" class="btn sm line" onClick=${()=>onRequest('save')}>${activeItem?(activeItem.certified?'Сохранить как свой ракурс':'Сохранить как новый ракурс'):'Сохранить как ракурс'}</button>
             <button type="button" class="btn sm ghost" onClick=${onReset}>Вернуть как было</button>
           </div>
         </div>`:null}
         <div class="study-view-card">
           <div class="study-view-card-row">
-            <span title=${activeItem.certified?'Рекомендованные':'Ракурс'}><${Icon} n=${activeItem.certified?'certified':'bookmark'} s=${20} c=${activeItem.certified?'#217254':'var(--accent)'}/></span>
-            <div class="study-view-card-name"><div>${activeItem.name}</div><small>${report.t}</small></div>
+            <span title=${activeItem?(activeItem.certified?'Рекомендованные':'Ракурс'):'Вид по умолчанию'}><${Icon} n=${activeItem?(activeItem.certified?'certified':'bookmark'):'file'} s=${20} c=${activeItem?(activeItem.certified?'#217254':'var(--accent)'):'var(--ink2)'}/></span>
+            <div class="study-view-card-name"><div>${activeItem?.name||'Вид по умолчанию'}</div><small>${report.t}</small></div>
             ${mine?html`<button type="button" class="ib" aria-label="Изменить название и доступ" onClick=${()=>onRequest('edit',activeItem.id)}><${Icon} n="pencil" s=${18}/></button>
             <button type="button" class="ib" aria-label="Удалить ракурс" onClick=${()=>{if(window.confirm('Удалить ракурс «'+activeItem.name+'»?')){onDelete(activeItem.id);onClose();}}}><${Icon} n="trash" s=${18}/></button>`:null}
           </div>
-          <dl>${activeItem.certified?null:html`<dt>Автор</dt><dd>${mine?'Вы':activeItem.owner}</dd>`}<dt>Доступ</dt><dd>${audience}</dd></dl>
+          ${activeItem?html`<dl>${activeItem.certified?null:html`<dt>Автор</dt><dd>${mine?'Вы':activeItem.owner}</dd>`}<dt>Доступ</dt><dd>${audience}</dd></dl>`:null}
         </div>
-        <button type="button" class="tbtn view-link" title="Скопировать ссылку на ракурс" onClick=${()=>parent.postMessage({type:'copy-view-link',id:activeItem.id},'*')}><${Icon} n="link" s=${15}/>Ссылка на ракурс</button>
+        ${activeItem?html`<button type="button" class="tbtn view-link" title="Скопировать ссылку на ракурс" onClick=${()=>parent.postMessage({type:'copy-view-link',id:activeItem.id},'*')}><${Icon} n="link" s=${15}/>Ссылка на ракурс</button>`:!hasChanges?html`<button type="button" class="tbtn view-link" onClick=${()=>onRequest('save')}>Сохранить как ракурс</button>`:null}
       `:html`
         ${!activeItem&&!editing&&!changed?html`<div class="study-source-card">Отчёт: «${report.t}»<br/>в исходном виде</div>`:null}
         <${ShareForm} initial=${editing} selectAll=${!!editing} study=${true}
