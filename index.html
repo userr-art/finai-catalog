@@ -846,7 +846,7 @@ const entityTips={
   doc:'Отчёт · Только чтение для бизнес-пользователя',
   form:'Форма ввода · Здесь можно менять значения таблицы',
   bookmark:'Ракурс · Сохранённые настройки отчёта',
-  shield:'Сертифицированный ракурс · Подготовлен командой продукта'
+  shield:'Рекомендованные'
 };
 function entityIcon(kind,size=20){
   const tip=entityTips[kind];
@@ -1431,7 +1431,7 @@ function drawCatalogSettings(){
   settingsPanel.innerHTML='<header class="settings-header"><button type="button" class="ib" data-settings="reset" aria-label="Сбросить настройки" data-tip="Сбросить настройки">'+ic('undo',18)+'</button><button type="button" class="ib" data-settings="close" aria-label="Закрыть">'+ic('x',18)+'</button></header>'+
     '<div class="settings-body"><h4>Сортировка</h4><label class="settings-field"><select name="sort-direction" aria-label="Сортировка">'+[['asc','По названию (А–Я)'],['desc','По названию (Я–А)']].map(([value,label])=>'<option value="'+value+'"'+(d.sortDirection===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
     '<h4>Фильтры</h4><fieldset class="settings-object-checkboxes"><legend>Показывать объекты</legend><div class="settings-object-options">'+objects.map(([value,label])=>'<label><input name="object-type" type="checkbox" value="'+value+'"'+(d.objectTypes.includes(value)?' checked':'')+'>'+label+'</label>').join('')+'</div></fieldset>'+
-    '<label class="settings-field"><span>Показать ракурсы</span><select name="view-filter">'+[['all','Все'],['mine','Мои'],['colleagues','Общие'],['certified','Рекомендованные приложением']].map(([value,label])=>'<option value="'+value+'"'+(d.viewFilter===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
+    '<label class="settings-field"><span>Показать ракурсы</span><select name="view-filter">'+[['all','Все'],['mine','Мои'],['colleagues','Общие'],['certified','Рекомендованные']].map(([value,label])=>'<option value="'+value+'"'+(d.viewFilter===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
     '<label class="settings-switch-row"><span><strong>Показать технические имена</strong></span><input class="settings-switch" type="checkbox" role="switch" name="show-code"'+(d.showCode?' checked':'')+'></label>'+
     '<label class="settings-switch-row"><span><strong>Скрыть неиспользуемые отчёты</strong><small>Если отчёт не открывается более 30 дней его можно убрать из общего списка.</small></span><input class="settings-switch" type="checkbox" role="switch" name="hide-unused"'+(d.hideUnused?' checked':'')+'></label></div>';
 }
@@ -4645,7 +4645,7 @@ function StudyViewPanel({request,report,views,active,dirty,changed,onSave,onPatc
         </div>`:null}
         <div class="study-view-card">
           <div class="study-view-card-row">
-            <span title=${activeItem.certified?'Сертифицированный ракурс':'Ракурс'}><${Icon} n=${activeItem.certified?'certified':'bookmark'} s=${20} c=${activeItem.certified?'#217254':'var(--accent)'}/></span>
+            <span title=${activeItem.certified?'Рекомендованные':'Ракурс'}><${Icon} n=${activeItem.certified?'certified':'bookmark'} s=${20} c=${activeItem.certified?'#217254':'var(--accent)'}/></span>
             <div class="study-view-card-name"><div>${activeItem.name}</div><small>${report.t}</small></div>
             ${mine?html`<button type="button" class="ib" aria-label="Изменить название и доступ" onClick=${()=>onRequest('edit',activeItem.id)}><${Icon} n="pencil" s=${18}/></button>
             <button type="button" class="ib" aria-label="Удалить ракурс" onClick=${()=>{if(window.confirm('Удалить ракурс «'+activeItem.name+'»?')){onDelete(activeItem.id);onClose();}}}><${Icon} n="trash" s=${18}/></button>`:null}
