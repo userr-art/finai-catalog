@@ -2289,6 +2289,9 @@ table.pv td.dim.mg{vertical-align:top;background:var(--head)}
 .banner.info{background:var(--accent-soft);color:var(--ink)}
 .banner.edit{background:var(--warn-soft)}
 .banner .grow{flex:1}
+.fresh-data-banner .grow{flex:0 1 auto;min-width:0}
+.fresh-data-banner>.btn{flex:none}
+.fresh-data-banner .data-banner-close{margin-left:auto;flex:none}
 .view-change-banner{flex-wrap:nowrap}
 .view-change-banner .grow{flex:0 1 auto;min-width:0}
 .view-change-actions,.study-panel-actions{display:flex;flex-wrap:wrap;gap:6px}
@@ -3699,6 +3702,8 @@ function App(){
   const [dv,setDv]=useState(0);
   const [dataAt,setDataAt]=useState(()=>new Date(Date.now()-12*60000));
   const [newData,setNewData]=useState(null);
+  const [newDataDismissed,setNewDataDismissed]=useState(false);
+  const [dataArrivalSession,setDataArrivalSession]=useState(EMBED?0:1);
   const [autoRefresh,setAutoRefresh]=useState(false);
   const [savedAt,setSavedAt]=useState(()=>new Date(Date.now()-3*60000));
   const [log,setLog]=useState(()=>[{t:new Date(Date.now()-3*60000),m:'Отчёт открыт'}]);
@@ -3767,7 +3772,11 @@ function App(){
   const addLog=m=>setLog(l=>[...l,{t:new Date(),m}]);
 
   // proactive assistant hint & new data
-  useEffect(()=>{const a=0;const b=setTimeout(()=>{setNewData(n=>n||new Date());},75000);return ()=>{clearTimeout(a);clearTimeout(b);};},[]);
+  useEffect(()=>{
+    if(!dataArrivalSession||inputForm)return;
+    const timer=setTimeout(()=>{setNewData(n=>n||new Date());},8000);
+    return ()=>clearTimeout(timer);
+  },[dataArrivalSession,inputForm]);
   useEffect(()=>{if(newData&&autoRefresh){doRefresh(true);}},[newData,autoRefresh]);
   useEffect(()=>{const k=e=>{if(e.key==='Escape'){setOverlay(null);setEditing(null);}};window.addEventListener('keydown',k);return ()=>window.removeEventListener('keydown',k);},[]);
 
@@ -3835,6 +3844,7 @@ function App(){
   };
     window.addEventListener('message',on);try{parent.postMessage({type:'finai-ready'},'*');}catch(e){}return ()=>window.removeEventListener('message',on);},[]);
   const openReport=(rid,viewId=null,research=!!study)=>{
+    setNewData(null);setNewDataDismissed(false);setDataArrivalSession(n=>n+1);
     if(rid!==reportId){setHist([]);if(rid==='r_bud')track('other');if(rid==='r_dir')track('nav2');if(rid==='r_tar')track('navsearch');if(rid==='r_casc')track('fl1');if(rid==='r_dalc')track('fl2');if(rid==='r_drv')track('fl3');}
     let next=research?defaultCfg(rid):(cfgs[rid]||defaultCfg(rid));
     if(viewId){const v=views.find(x=>x.id===viewId&&(x.reportId===rid||x.code===ALL_REPORTS[rid].code));if(!v)return;
@@ -3850,7 +3860,7 @@ function App(){
   useEffect(()=>{if(!EMBED)return;try{parent.postMessage({type:'finai-state',code:(ALL_REPORTS[reportId]||{}).code,view:activeView||null,revision:openRevision,changed:tableChanged},'*');}catch(e){}},[reportId,activeView,openRevision,tableChanged]);
   const doRefresh=(auto)=>{
     if(newData)track('refresh');
-    setDv(x=>x+1);setDataAt(new Date());setNewData(null);addLog(auto?'Данные обновлены автоматически':'Данные обновлены');
+    setDv(x=>x+1);setDataAt(new Date());setNewData(null);setNewDataDismissed(false);addLog(auto?'Данные обновлены автоматически':'Данные обновлены');
     toast(auto?'Подгружены новые данные':'Данные обновлены — актуальны на '+hhmm(new Date()));
   };
   const resetDefault=()=>{
@@ -4148,7 +4158,7 @@ function App(){
       {label:'Ключ (ID)',sub:'169371',checked:cfg.keyMode==='key',on:()=>update(c=>{c.keyMode='key';return c;},'Показ: ключ')},
       {label:'Ключ и текст',sub:'169371 · Байкальский банк',checked:cfg.keyMode==='keytext',on:()=>update(c=>{c.keyMode='keytext';return c;},'Показ: ключ и текст')}]})}>Ключ-текст<${Icon} n="chevD" s=${12}/></button>
     <div class="vsep"></div>
-    <button class="ticon" data-tip=${newData?'Доступны новые данные — обновить':'Обновить данные'} onClick=${e=>setOverlay({type:'menu',pos:placePop(e.currentTarget.getBoundingClientRect(),290,200),items:[
+    <button class="ticon" aria-label="Обновление данных" data-tip=${newData?'Доступны новые данные — обновить':'Обновить данные'} onClick=${e=>setOverlay({type:'menu',pos:placePop(e.currentTarget.getBoundingClientRect(),290,200),items:[
       {custom:html`<div style=${{padding:'6px 9px 4px',fontSize:12,color:'var(--ink2)',lineHeight:1.45}}>Данные актуальны на <b style=${{color:'var(--ink)'}}>${ddmm(dataAt)}, ${hhmm(dataAt)}</b>${newData?html`<br/><span style=${{color:'var(--accent-ink)',fontWeight:600}}>Есть новые данные на ${hhmm(newData)}</span>`:null}</div>`},
       {icon:'refresh',label:'Обновить сейчас',on:()=>doRefresh(false)},
       {icon:'bell',label:'Обновлять автоматически',sub:'Новые данные подгрузятся сами',checked:autoRefresh,on:()=>setAutoRefresh(a=>!a)}]})}>
@@ -4324,6 +4334,7 @@ function App(){
   if(panel==='assistant')panelEl=html`<${Assistant} chat=${chat} onSend=${sendAI} onUndo=${(c)=>{setCfg(c,'Отменены изменения ассистента');setFlagBelow(false);toast('Изменения ассистента отменены');}} onReset=${resetDefault} showGloss=${showGloss} onClear=${()=>setChat([])} onClose=${()=>setPanel(null)}/>`;
 
   const banners=html`
+    ${!inputForm&&newData&&!newDataDismissed?html`<div class="banner info fresh-data-banner" role="status"><${Icon} n="refresh" s=${14}/><span class="grow">Доступны новые данные на ${hhmm(newData)}. Цифры в таблице не изменятся, пока вы не обновите.</span><button type="button" class="btn sm" onClick=${()=>doRefresh(false)}>Обновить</button><button type="button" class="ib data-banner-close" aria-label="Скрыть уведомление о новых данных" onClick=${()=>setNewDataDismissed(true)}><${Icon} n="x" s=${14}/></button></div>`:null}
     ${editMode?html`<div class="banner edit"><${Icon} n="pencil" s=${14}/><span class="grow">Режим редактирования: дважды щёлкните по ячейке, введите число и нажмите Enter. ${inputForm?'После ввода нажмите «Сохранить».':'Изменения сохраняются сразу.'}</span>${!inputForm&&accessRole==='admin'?html`<button class="btn sm line" onClick=${()=>setEditMode(false)}>Готово</button>`:null}</div>`:null}
     ${!inputForm&&panel!=='study-views'&&viewObj&&dirty?html`<div class="banner vdirty view-change-banner" role="status"><${Icon} n="bookmark" s=${14}/><span class="grow">${viewChangeMessage(viewObj)}</span>
       <div class="view-change-actions">
