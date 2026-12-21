@@ -221,6 +221,11 @@ mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}
 .study-row .study-actions button{opacity:0;pointer-events:none}
 .study-row:hover .study-actions button,.study-row:has(:focus-visible) .study-actions button{opacity:1;pointer-events:auto}
 .study-row .study-actions button.on{color:var(--star);opacity:1;pointer-events:auto}
+.study-row.admin-report .study-actions{position:relative}
+.admin-report-favorite{position:absolute;inset:0;display:grid;place-items:center;color:var(--star);pointer-events:none}
+.study-row.admin-report:hover .admin-report-favorite,.study-row.admin-report:has(:focus-visible) .admin-report-favorite,.study-row.admin-report:has([aria-expanded=true]) .admin-report-favorite{opacity:0}
+.study-row.admin-report:has([aria-expanded=true]) .study-actions button{opacity:1;pointer-events:auto}
+.study-row.admin-report:not(.sel):has([aria-expanded=true]){background:var(--hover)}
 .view-report-tree{margin-bottom:3px}
 .view-report-tree .fav-toggle{gap:7px;align-items:center}
 .view-report-tree .fav-toggle .tx{flex:1;min-width:0}
@@ -990,15 +995,16 @@ function studyRow(n,{view=null,q='',sub='',shortcut=false,pinned=false,recommend
   const reportMatch=viewRow&&S.study==='catalog'&&S.viewScope===n.id&&view.id!==S.view;
   const favoriteView=view||(catalogMenu?applied:null);
   const fav=reportFavorite(n,favoriteView);
+  const adminReport=S.role==='admin'&&!view&&S.tab==='reports';
   const starName=viewRow?'ракурс':favoriteView?'отчёт с ракурсом':'отчёт';
   const control=(a,icon,label,on=false,actionId=id)=>{
     const tip=a==='vstar'||a==='vunfav'?(on?'Убрать из избранного':'Добавить в избранное'):label;
-    const tooltip=a==='vmenu'?'':' data-tip="'+esc(tip)+'"'+(['vstar','vunfav','vcopy'].includes(a)?' data-tp="t"':'');
-    return '<button type="button" class="ab'+(on?' on':'')+'" data-a="'+a+'" data-id="'+esc(actionId)+'" data-rep="'+esc(n.id)+'"'+tooltip+' aria-label="'+esc(label)+'">'+ic(icon,17)+'</button>';
+    const tooltip=['vmenu','kebab'].includes(a)?'':' data-tip="'+esc(tip)+'"'+(['vstar','vunfav','vcopy'].includes(a)?' data-tp="t"':'');
+    return '<button type="button" class="ab'+(on?' on':'')+'" data-a="'+a+'" data-id="'+esc(actionId)+'" data-rep="'+esc(n.id)+'"'+tooltip+' aria-label="'+esc(label)+'"'+(a==='kebab'?' aria-haspopup="menu" aria-expanded="false"':'')+'>'+ic(icon,17)+'</button>';
   };
   const star=control(favoriteView?(fav?'vunfav':'vstar'):(fav?'unfav':'bstar'),fav?'star':'starO',
     fav?'Убрать '+starName+' из избранного':'Добавить '+starName+' в избранное',fav,favoriteView?.id||n.id);
-  const actions=viewRow?star+(view.mine&&!view.certified?control('vmenu','kebab','Действия с ракурсом'):control('vcopy','link','Скопировать ссылку на ракурс')):(fav?star:control('bstar','starO','Добавить в избранное'));
+  const actions=adminReport?(fav?'<span class="admin-report-favorite" role="img" aria-label="В избранном">'+ic('star',17)+'</span>':'')+control('kebab','kebab','Действия с отчётом'):viewRow?star+(view.mine&&!view.certified?control('vmenu','kebab','Действия с ракурсом'):control('vcopy','link','Скопировать ссылку на ракурс')):(fav?star:control('bstar','starO','Добавить в избранное'));
   const count=catalogMenu?viewsOf(n.code).length:0;
   const marker=count?'<button type="button" class="study-badge" data-a="report-views" data-id="'+esc(n.id)+'" aria-haspopup="dialog" aria-expanded="'+(S.studyPopup===n.id)+'" aria-label="Ракурсы отчёта «'+esc(n.name)+'», '+count+'" data-tip="Ракурсы отчёта">'+ic('bookmark',14)+'<span>'+count+'</span></button>':'';
   const menu='';
@@ -1006,7 +1012,7 @@ function studyRow(n,{view=null,q='',sub='',shortcut=false,pinned=false,recommend
   const appliedMark=recommendation&&active?'<span class="view-applied" role="img" aria-label="Ракурс применён">'+ic('check',17)+'</span>':'';
   const details=technicalName(viewRow?{code:view.technicalName||view.id}:n,q)+(viewRow&&sub?'<span class="sub">'+hl(sub,q)+'</span>':'')+(shortcut&&chip?studyViewChip(chip,n.id,false):'');
   const hit='<button style="padding-left:'+left+'px" class="row-hit'+(shortcut&&chip?' shortcut-hit':'')+'" data-a="'+(view?'bview':S.tab==='reports'?'view-report-open':'breport')+'" data-id="'+esc(id)+'" data-rep="'+esc(n.id)+'"'+(shortcut?' data-shortcut="true"':'')+(picked?' aria-current="true"':'')+(recommendation?' aria-pressed="'+active+'"':'')+(drill?' aria-label="'+esc(n.name)+' · Открыть ракурсы отчёта'+'"':'')+'><span class="ri">'+entityIcon(view?.certified?'shield':viewRow?'bookmark':'doc',viewRow&&!view?.certified?18:20)+'</span><span class="tx"><span class="nm" data-clamp>'+hl(viewRow?view.name:n.name,q)+'</span>'+details+'</span>'+(drill?'<span class="report-drill">'+ic('chevR',16)+'</span>':'')+'</button>';
-  return '<div class="row study-row'+(viewRow?' view':'')+(picked?' sel':'')+(reportMatch?' report-match':'')+(drill?' drill-row':'')+(chip?' has-view':'')+'" data-entry="'+esc(entry)+'">'+
+  return '<div class="row study-row'+(adminReport?' admin-report':'')+(viewRow?' view':'')+(picked?' sel':'')+(reportMatch?' report-match':'')+(drill?' drill-row':'')+(chip?' has-view':'')+'" data-entry="'+esc(entry)+'">'+
     (chip&&!shortcut?'<div class="study-row-main">'+hit+studyViewChip(chip,n.id,true)+'</div>':hit)+
     appliedMark+(actions?'<span class="study-actions">'+actions+'</span>':'')+marker+(menu?'<span class="study-actions">'+menu+'</span>':'')+'</div>';
 }
@@ -1466,7 +1472,7 @@ function rowMenu(btn){
   if(isRep)h+=`<button data-m="fav">${ic(fav?'starOff':'starO',18)}${fav?'Удалить из избранного':'Добавить в избранное'}</button>`;
   h+=`<button data-m="ren">${ic('pencil')}Переименовать</button>`;
   if(n.type!=='area')h+=`<button data-m="mv">${ic('move')}Переместить</button>`;
-  h+=`<button data-m="del" class="danger">${ic('trash')}Удалить объект</button>`;
+  h+=`<button data-m="del" class="danger">${ic('trash')}${isRep&&S.tab==='reports'?'Удалить отчёт':'Удалить объект'}</button>`;
   openMenu(btn,h,v=>{
     if(v==='fav'){fav?FAV.delete(n.id):FAV.add(n.id);saveStars();toast(fav?'Удалено из избранного':'Добавлено в избранное');render();}
     if(v==='ren'){S.editId=n.id;render();}
