@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinAI · Перемещение колонок</title>
+<style>
+:root {
+  --bg:#f2f5f8; --surface:#fff; --ink:#13181b; --muted:#526675;
+  --line:#d5dfe6; --head:#ecf6fc; --band:#e6f1f9; --blue:#087bc4;
+  --row:34px; --pad:clamp(12px,2.2vw,30px); --drop-line:4px;
+  --font:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 var(--font)}
+main {max-width:1080px;margin:auto;padding:var(--pad);display:grid;gap:20px}
+.example {min-width:0;padding:14px;background:var(--surface);border:1px solid #e2e9ef;border-radius:13px}
+.example-header {display:flex;align-items:center;justify-content:space-between;gap:9px 16px;flex-wrap:wrap;margin-bottom:12px}
+.example-header h2 {margin:0;font-size:16px;font-weight:650}
+.example-actions {display:flex;gap:6px;flex-wrap:wrap}
+.example-actions button {display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 9px;border:0;border-radius:6px;background:#edf4fa;color:#164863;font-size:12px;font-weight:600;white-space:nowrap}
+.example-actions button:hover {background:#dcecf8}
+.example-actions button:disabled {opacity:.48;cursor:default}
+.example-actions button.secondary {background:#f2f5f8;color:#425966}
+.example-actions button.secondary:hover:not(:disabled) {background:#e7eff5}
+.example-actions svg {width:14px;height:14px}
+button {font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+[hidden] {display:none!important}
+svg {display:block;flex:none}
+.grid-shell {position:relative;background:var(--surface);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.grid {max-height:min(64dvh,530px);overflow:auto;scrollbar-width:thin;scrollbar-color:#c5d2dc #f5f8fa}
+.grid:focus-visible {outline-offset:-2px}
+table {border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12px;font-variant-numeric:tabular-nums}
+th,td {height:var(--row);padding:0 9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface)}
+thead {position:sticky;top:0;z-index:2}
+th {text-align:left;background:var(--head);font-weight:650;vertical-align:top}
+th:not(.index) {padding:0 7px 0 4px;line-height:var(--row)}
+th.group {background:var(--band)}
+th.index,td.index {position:sticky;left:0;z-index:1;text-align:center;background:#eaf2f7;color:var(--muted);padding:0;font-weight:500;vertical-align:middle}
+th.index {z-index:3}
+th.part {padding-left:9px;font-weight:500;color:var(--muted)}
+td.dim {background:#f3f8fc}
+td.num {text-align:right}
+tr.total td {font-weight:650;background:#ebf4fa}
+tr.total .index {background:#eaf2f7}
+tr:last-child td {border-bottom:0}
+.label {display:flex;align-items:center;gap:4px;height:calc(var(--row) - 1px);min-width:0}
+.label span {min-width:0;overflow:hidden;text-overflow:ellipsis}
+.grip {display:grid;place-items:center;width:25px;height:28px;flex:none;padding:0;background:transparent;border:0;border-radius:5px;color:var(--muted);cursor:grab;touch-action:none}
+.grip:hover,.grip[aria-expanded=true] {background:#d7eaf7;color:#075f97}
+.grip:focus-visible {outline-offset:-2px}
+.dragging,.dragging * {cursor:grabbing!important;user-select:none}
+.dragging .grid {overscroll-behavior:contain}
+.dragging .source {opacity:.44}
+.overlay {position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.source-frame,.insertion {position:absolute;pointer-events:none}
+.source-frame {border:2px dashed var(--blue)}
+.insertion {width:var(--drop-line);background:var(--blue);transform:translateX(-50%)}
+.preview {position:fixed;z-index:12;pointer-events:none;display:flex;align-items:flex-start;gap:5px;width:max-content;max-width:calc(100vw - 16px);font-size:12px}
+.preview-card {width:var(--preview-width);min-width:0;overflow:hidden;background:rgba(236,246,252,.96);border:1px solid #bdd6e6;border-radius:5px;box-shadow:0 3px 8px #18394e1f}
+.preview-delete {display:grid;place-items:center;width:28px;height:28px;flex:none;background:#fff4f3;color:#b42318;border:1px solid #f2c4bf;border-radius:5px;box-shadow:0 3px 8px #18394e1f}
+.preview-pointer {position:fixed;z-index:13;pointer-events:none;color:#23465d;filter:drop-shadow(0 1px 2px #152b4655)}
+.preview-title {display:block;padding:7px 10px;font-weight:650;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.preview-parts {display:flex;border-top:1px solid #c9dce8;color:var(--muted);font-size:11px;line-height:1.35}
+.preview-parts span {min-width:0;padding:5px 7px;text-align:left;overflow-wrap:anywhere}
+.preview-parts span+span {border-left:1px solid #c9dce8}
+.hint {position:fixed;left:50%;bottom:16px;z-index:10;transform:translateX(-50%);pointer-events:none;max-width:calc(100vw - 24px);width:max-content;padding:6px 10px;border:1px solid #d5dfe6;border-radius:7px;background:#fff;color:#354b5b;box-shadow:0 2px 8px #172d4620;font-size:12px;text-align:center}
+.pop {position:fixed;z-index:15;min-width:220px;width:max-content;max-width:min(335px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:5px;background:var(--surface);box-shadow:0 8px 28px #13181b29,0 0 0 1px #13181b12;border-radius:10px}
+.pop button {width:100%;display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:7px 8px;border-radius:6px;text-align:left}
+.pop button:hover,.pop button:focus-visible {background:var(--head);outline-offset:-2px}
+.pop button:disabled {opacity:.48;cursor:default}
+.pop-title {font-size:11px;color:var(--muted);font-weight:550;padding:6px 8px 3px}
+.pop hr {border:0;border-top:1px solid #e8eef2;margin:4px}
+.toast {position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:16;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;width:max-content;max-width:calc(100vw - 24px);background:#fff;border-radius:9px;box-shadow:0 5px 20px #172d4629,0 0 0 1px #d9e5eb}
+.toast button {border:0;border-radius:6px;background:var(--head);color:#075f97;font-weight:650;padding:5px 8px}
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<main aria-label="Примеры перемещения колонок">
+  <section class="example" id="independent" aria-labelledby="independent-title">
+    <div class="example-header">
+      <h2 id="independent-title">Обычные колонки</h2>
+      <div class="example-actions">
+        <button type="button" data-demo></button>
+        <button type="button" class="secondary" data-reset></button>
+      </div>
+    </div>
+  </section>
+  <section class="example" id="key-text" aria-labelledby="key-text-title">
+    <div class="example-header">
+      <h2 id="key-text-title">Связанная колонка «Ключ и текст»</h2>
+      <div class="example-actions">
+        <button type="button" data-demo></button>
+        <button type="button" class="secondary" data-reset></button>
+      </div>
+    </div>
+  </section>
+</main>
+<template id="example-ui">
+  <div class="grid-shell">
+    <div class="grid" role="region" tabindex="0"></div>
+    <div class="overlay" aria-hidden="true">
+      <i class="source-frame" hidden></i>
+      <i class="insertion" hidden></i>
+    </div>
+  </div>
+  <div class="preview" hidden aria-hidden="true">
+    <div class="preview-card"></div>
+    <span class="preview-delete" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></span>
+  </div>
+  <div class="preview-pointer" hidden aria-hidden="true"><svg width="18" height="20" viewBox="0 0 18 20" fill="currentColor" stroke="white" stroke-width="1.15" stroke-linejoin="round"><path d="M2.2 1.4v15l4.1-4.1 2.9 5.8 2-1-2.9-5.6h5.8z"/></svg></div>
+  <div class="hint" hidden aria-hidden="true"></div>
+  <div class="pop" hidden aria-label="Действия с колонкой"></div>
+  <div class="toast" hidden></div>
+  <div class="sr-only" data-announcement role="status" aria-live="polite"></div>
+</template>
+<script>
+'use strict';
+const gripIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg>';
+
+const names = {
+  portfolio:'Проекты', budget:'Бюджет',
+  tribe:'Трайб', status:'Статус', plan:'План', fact:'Факт'
+};
+const leaf = id => ({id});
+const originalTree = [
+  {id:'portfolio',children:[leaf('tribe'),leaf('status')]},
+  {id:'budget',children:[leaf('plan'),leaf('fact')]}
+];
+const keyText = [{label:'Ключ',width:76,field:0},{label:'Текст',width:87,field:1}];
+const controlIcons = {
+  play:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v11l8-5.5z"/></svg>',
+  stop:'<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1"/></svg>',
+  reset:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5a5.8 5.8 0 1 1-.3 5.4M4.2 3.9v4.2h4.3"/></svg>'
+};
+const columnsById = {
+  portfolio:{width:96,field:null},budget:{width:96,field:null},
+  tribe:{width:88,field:1},status:{width:96,field:2},
+  plan:{width:80},fact:{width:80}
+};
+const sourceData = [
+  ['TR-01', 'Альфа', 'В работе'],
+  ['TR-01', 'Альфа', 'В работе'],
+  ['TR-02', 'Бета', 'Согласовано'],
+  ['TR-02', 'Бета', 'Черновик'],
+  ['TR-03', 'Гамма', 'В работе'],
+  ['TR-03', 'Гамма', 'Согласовано'],
+  ['TR-04', 'Дельта', 'В работе'],
+  ['TR-04', 'Дельта', 'Черновик'],
+];
+const number = new Intl.NumberFormat('ru-RU');
+const rowNumberWidth = 28;
+const clone = value => JSON.parse(JSON.stringify(value));
+let activeExample = null;
+let focusedExample = null;
+let visibleToast = null;
+
+function mountExample(root,withKeyText) {
+  root.append(document.getElementById('example-ui').content.cloneNode(true));
+  const shell = root.querySelector('.grid-shell'), grid = root.querySelector('.grid'), overlay = root.querySelector('.overlay');
+  const preview = root.querySelector('.preview'), previewCard = root.querySelector('.preview-card');
+  const previewDelete = root.querySelector('.preview-delete'), previewPointer = root.querySelector('.preview-pointer');
+  const hint = root.querySelector('.hint'), popup = root.querySelector('.pop'), toast = root.querySelector('.toast');
+  const sourceFrame = root.querySelector('.source-frame'), insertion = root.querySelector('.insertion');
+  const demoButton = root.querySelector('[data-demo]'), resetButton = root.querySelector('[data-reset]');
+  const announcement = root.querySelector('[data-announcement]');
+  grid.setAttribute('aria-labelledby',root.id+'-title');
+  popup.id = root.id+'-menu';
+  demoButton.innerHTML = controlIcons.play+'Показать жест';
+  resetButton.innerHTML = controlIcons.reset+'Сбросить';
+  resetButton.title = 'Восстановить исходную таблицу';
+  let state = {tree:clone(originalTree),mode:'key-text'};
+  let layout, session = null, popupAnchor = null, popupActions = [], autoFrame = 0, demoFrame = 0;
+  let undoState = null, toastTimer = 0, suppressClickUntil = 0;
+  let headCells = new Map(), headRows = [];
+  const announce = message => { announcement.textContent = message; };
+  const example = {cancel:()=>endDrag(false)};
+
+  function partsFor(id,mode) {
+    if (!withKeyText||id!=='tribe') return [columnsById[id]];
+    return mode==='text-key'?[keyText[1],keyText[0]]:keyText;
+  }
+  function describeTree(tree,mode) {
+    const nodes = new Map(), columns = [];
+    let rowCount = 1;
+    function walk(items,parentId,depth) {
+      items.forEach((node,index)=>{
+        const start = columns.length;
+        const parts = !node.children||node.keepColumn?partsFor(node.id,mode):[];
+        const entry = {node,id:node.id,parentId,depth,index,parts};
+        nodes.set(node.id,entry);
+        const addOwnColumns = () => {
+          if (!parts.length) return;
+          parts.forEach(col=>columns.push({...col,id:node.id}));
+          rowCount = Math.max(rowCount,depth+(node.children||parts.length>1?2:1));
+        };
+        if (node.ownFirst) addOwnColumns();
+        if (node.children) walk(node.children,node.id,depth+1);
+        if (!node.ownFirst) addOwnColumns();
+        entry.span = columns.length-start;
+      });
+    }
+    walk(tree,null,0);
+    return {nodes,columns,rowCount};
+  }
+  function format(col,index) {
+    if (col.field===null) return '';
+    if (col.field!==undefined) return sourceData[index]?.[col.field]||'';
+    const base = 8300+(index*3167)%31700;
+    const diff = (index*547)%5353-1900;
+    return col.id==='plan'?base:base+diff;
+  }
+  function headerMarkup(entry,rowCount) {
+    const {id,node,depth,span} = entry;
+    const classes = node.children||span>1?' class="group"':'';
+    const rows = node.children||span>1?1:rowCount-depth;
+    return '<th'+classes+' data-node="'+id+'" colspan="'+span+'" rowspan="'+rows+'" scope="col">'+
+      '<div class="label"><button type="button" class="grip" data-handle="'+id+'" aria-controls="'+popup.id+'" aria-expanded="false" aria-label="Переместить «'+names[id]+'»" title="Переместить «'+names[id]+'»">'+gripIcon+'</button><span>'+names[id]+'</span></div></th>';
+  }
+  function fitColumns() {
+    const table = grid.querySelector('table');
+    const tableColumns = table.querySelectorAll('col');
+    const minDataWidth = layout.columns.reduce((sum,col)=>sum+col.width,0);
+    const dataWidth = Math.max(minDataWidth,grid.clientWidth-rowNumberWidth);
+    table.style.width = (rowNumberWidth+dataWidth)+'px';
+    let minEdge = 0, edge = 0;
+    layout.columns.forEach((col,i)=>{
+      minEdge += col.width;
+      const nextEdge = Math.round(dataWidth*minEdge/minDataWidth);
+      tableColumns[i+1].style.width = (nextEdge-edge)+'px';
+      edge = nextEdge;
+    });
+  }
+  function render() {
+    const left = grid.scrollLeft, top = grid.scrollTop;
+    layout = describeTree(state.tree,state.mode);
+    const {nodes,columns,rowCount} = layout;
+    const rows = Array.from({length:rowCount},()=>[]);
+    function renderHeaders(items) {
+      for (const node of items) {
+        const entry = nodes.get(node.id);
+        const row = rows[entry.depth+1];
+        const parts = node.children||entry.parts.length>1?entry.parts.map(col=>
+          '<th class="part" data-part="'+entry.id+'" rowspan="'+(rowCount-entry.depth-1)+'" scope="col"'+
+          (col.label?'':' aria-label="'+names[entry.id]+'"')+'>'+(col.label||'')+'</th>'
+        ):[];
+        rows[entry.depth].push(headerMarkup(entry,rowCount));
+        if (node.ownFirst&&parts.length) row.push(...parts);
+        if (node.children) renderHeaders(node.children);
+        if (!node.ownFirst&&parts.length) row.push(...parts);
+      }
+    }
+    rows[0].push('<th class="index" aria-label="Номер строки" rowspan="'+rowCount+'"></th>');
+    renderHeaders(state.tree);
+    const header = rows.map((row,i)=>'<tr data-level="'+i+'">'+row.join('')+'</tr>').join('');
+    const totalsLabelIndex = columns.findIndex(col=>Number.isInteger(col.field));
+    const totals = columns.map((col,i)=>{
+      const numeric = col.field===undefined;
+      const value = numeric?number.format(sourceData.reduce((sum,_,j)=>sum+format(col,j),0)):i===totalsLabelIndex?'Итого':'';
+      return '<td data-column="'+col.id+'"'+(numeric?' class="num"':'')+'>'+value+'</td>';
+    }).join('');
+    const body = sourceData.map((_,i)=>'<tr><td class="index">'+(i+1)+'</td>'+columns.map(col=>{
+      const value = format(col,i);
+      const numeric = col.field===undefined;
+      const css = numeric?'num':col.id==='tribe'?'dim':'';
+      return '<td class="'+css+'" data-column="'+col.id+'">'+(numeric?number.format(value):value)+'</td>';
+    }).join('')+'</tr>').join('');
+    grid.innerHTML = '<table aria-label="Отчёт"><colgroup><col style="width:'+rowNumberWidth+'px">'+
+      '<col>'.repeat(columns.length)+'</colgroup><thead>'+header+'</thead><tbody>'+
+      body+'<tr class="total"><td class="index"></td>'+totals+'</tr></tbody></table>';
+    fitColumns();
+    headCells = new Map([...grid.querySelectorAll('th[data-node]')].map(el=>[el.dataset.node,el]));
+    headRows = [...grid.querySelectorAll('thead tr')];
+    grid.scrollLeft = left;
+    grid.scrollTop = top;
+    resetButton.disabled = state.mode==='key-text'&&JSON.stringify(state.tree)===JSON.stringify(originalTree);
+  }
+  function siblings(parentId) {
+    return parentId===null?state.tree:layout.nodes.get(parentId)?.node.children;
+  }
+  function statusFor(id,target) {
+    const origin = layout.nodes.get(id);
+    if (!origin) return 'invalid';
+    if (target.kind==='hide') return origin.parts.length<layout.columns.length?'hide':'last';
+    if (target.kind!=='place') return target.kind;
+    const list = siblings(target.parentId);
+    if (!list||target.index<0||target.index>list.length) return 'invalid';
+    if (origin.parentId===target.parentId&&(origin.index===target.index||origin.index+1===target.index)) return 'same';
+    return 'place';
+  }
+  function removeEmptyGroups(items) {
+    return items.filter(node=>{
+      if (!node.children) return true;
+      node.children = removeEmptyGroups(node.children);
+      if (node.children.length) return true;
+      if (!node.keepColumn) return false;
+      delete node.children;
+      delete node.keepColumn;
+      delete node.ownFirst;
+      return true;
+    });
+  }
+  function apply(id,target,focus=false) {
+    const status = statusFor(id,target);
+    if (status!=='place'&&status!=='hide') return false;
+    const origin = layout.nodes.get(id);
+    const from = siblings(origin.parentId);
+    const node = origin.node;
+    const children = node.children||[];
+    undoState = clone(state);
+    const to = status==='place'?siblings(target.parentId):null;
+    from.splice(origin.index,1,...children);
+    delete node.children;
+    delete node.keepColumn;
+    delete node.ownFirst;
+    if (status==='place') {
+      if (target.parentId===id) {
+        // The old children were promoted. Use the chosen column to keep the drop at its lower level.
+        const anchor = layout.nodes.get(target.anchorId).node;
+        if (!anchor.children) {
+          anchor.children = [];
+          anchor.keepColumn = true;
+          anchor.ownFirst = target.after;
+        }
+        anchor.children.splice(target.after?anchor.children.length:0,0,node);
+      } else {
+        const index = target.index+(from===to&&origin.index<target.index?children.length-1:0);
+        to.splice(index,0,node);
+      }
+    }
+    state.tree = removeEmptyGroups(state.tree);
+    render();
+    if (focus) (headCells.get(id)?.querySelector('.grip')||grid).focus({preventScroll:true});
+    if (status==='hide') notify('«'+names[id]+'» скрыто');
+    else announce('«'+names[id]+'» перемещено на уровень '+(layout.nodes.get(id).depth+1));
+    return true;
+  }
+  function viewportRect() {
+    const rect = grid.getBoundingClientRect();
+    return {top:rect.top,left:rect.left,right:rect.left+grid.clientWidth,bottom:rect.top+grid.clientHeight};
+  }
+  function inside(rect,x,y) {
+    return x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom;
+  }
+  function edgeAt(entry,after) {
+    return {kind:'place',parentId:entry.parentId,index:entry.index+(after?1:0),anchorId:entry.id,after,level:entry.depth};
+  }
+  function childEdge(children,x) {
+    for (const child of children) {
+      const entry = layout.nodes.get(child.id);
+      const rect = headCells.get(child.id).getBoundingClientRect();
+      if (x<rect.left+rect.width/2) return edgeAt(entry,false);
+    }
+    return edgeAt(layout.nodes.get(children.at(-1).id),true);
+  }
+  function pickTarget(id,x,y,viewport) {
+    if (x<0||y<0||x>innerWidth||y>innerHeight) return {kind:'invalid'};
+    if (!inside(viewport,x,y)) {
+      return {kind:inside(shell.getBoundingClientRect(),x,y)?'invalid':'hide'};
+    }
+    const cell = document.elementFromPoint(x,y)?.closest('thead th');
+    const targetId = cell?.dataset.node||cell?.dataset.part;
+    const entry = layout.nodes.get(targetId);
+    if (!entry) return {kind:'invalid'};
+    const rect = headCells.get(targetId).getBoundingClientRect();
+    const ratio = (x-rect.left)/rect.width;
+    if (entry.node.children&&ratio>.26&&ratio<.74&&targetId!==id) {
+      return childEdge(entry.node.children,x);
+    }
+    return edgeAt(entry,ratio>=.5);
+  }
+  function markSource(id) {
+    headCells.get(id).classList.add('source');
+    grid.querySelectorAll('th[data-part="'+id+'"],td[data-column="'+id+'"]')
+      .forEach(el=>el.classList.add('source'));
+  }
+  function paintSource(id,viewport) {
+    const rect = headCells.get(id).getBoundingClientRect();
+    const bounds = overlay.getBoundingClientRect();
+    const indexRight = grid.querySelector('th.index').getBoundingClientRect().right;
+    const clip = Math.max(viewport.left,indexRight);
+    const group = layout.nodes.get(id).node.children;
+    const top = Math.max(viewport.top,rect.top), bottom = group?Math.min(viewport.bottom,rect.bottom):viewport.bottom;
+    const left = Math.max(clip,rect.left), right = Math.min(viewport.right,rect.right);
+    sourceFrame.hidden = right<=left||bottom<=top;
+    if (sourceFrame.hidden) return;
+    sourceFrame.style.cssText = 'left:'+(left-bounds.left)+'px;top:'+(top-bounds.top)+'px;width:'+
+      (right-left)+'px;height:'+(bottom-top)+'px;border-left-style:'+(rect.left<clip?'none':'dashed')+
+      ';border-right-style:'+(rect.right>viewport.right?'none':'dashed');
+  }
+  function paintInsertion(target,status,viewport) {
+    insertion.hidden = status!=='place';
+    if (insertion.hidden) return;
+    const targetRect = headCells.get(target.anchorId).getBoundingClientRect();
+    const rowRect = headRows[target.level].getBoundingClientRect();
+    const indexRight = grid.querySelector('th.index').getBoundingClientRect().right;
+    const x = target.after?targetRect.right:targetRect.left;
+    const top = Math.max(viewport.top,rowRect.top), bottom = Math.min(viewport.bottom,rowRect.bottom);
+    if (x<indexRight-1||x>viewport.right+1||bottom<=top) {
+      insertion.hidden = true;
+      return;
+    }
+    const bounds = overlay.getBoundingClientRect();
+    const halfLine = insertion.getBoundingClientRect().width/2;
+    const edge = Math.min(viewport.right-halfLine,Math.max(indexRight+halfLine,x));
+    insertion.style.cssText = 'left:'+(edge-bounds.left)+'px;top:'+(top-bounds.top)+'px;height:'+(bottom-top)+'px';
+  }
+  function updateDrag(x,y) {
+    if (!session?.active) return;
+    const drag = session;
+    drag.x = x;
+    drag.y = y;
+    const viewport = viewportRect();
+    drag.target = pickTarget(drag.id,x,y,viewport);
+    const status = statusFor(drag.id,drag.target);
+    paintSource(drag.id,viewport);
+    paintInsertion(drag.target,status,viewport);
+    const messages = {hide:'Отпустите, чтобы скрыть «'+names[drag.id]+'»',last:'В таблице должна остаться хотя бы одна колонка'};
+    hint.hidden = !messages[status];
+    if (!hint.hidden) hint.textContent = messages[status];
+    previewDelete.hidden = status!=='hide';
+    const rect = preview.getBoundingClientRect();
+    const left = x+14+rect.width<=innerWidth-8?x+14:x-rect.width-14;
+    const top = y+9+rect.height<=innerHeight-8?y+9:y-rect.height-9;
+    preview.style.left = Math.max(8,Math.min(innerWidth-rect.width-8,left))+'px';
+    preview.style.top = Math.max(8,Math.min(innerHeight-rect.height-8,top))+'px';
+    if (drag.demo) {
+      previewPointer.style.left = (x-2)+'px';
+      previewPointer.style.top = (y-1)+'px';
+    }
+  }
+  function autoScroll() {
+    if (!session?.active) return;
+    const {x,y} = session;
+    const rect = viewportRect();
+    const edge = 34;
+    if (inside(rect,x,y)) {
+      const left = x-rect.left, right = rect.right-x;
+      const dx = left<edge?-Math.ceil((edge-left)/3):right<edge?Math.ceil((edge-right)/3):0;
+      if (dx) grid.scrollBy(dx,0);
+    }
+    autoFrame = requestAnimationFrame(autoScroll);
+  }
+  function startDrag(x,y) {
+    closePopup();
+    toast.hidden = true;
+    session.active = true;
+    document.body.classList.add('dragging');
+    activeExample = example;
+    const id = session.id;
+    markSource(id);
+    const headerWidth = headCells.get(id).getBoundingClientRect().width;
+    const {parts:columns,span} = layout.nodes.get(id);
+    const previewWidth = headerWidth*Math.max(1,columns.length)/span;
+    preview.style.setProperty('--preview-width',Math.max(70,Math.min(390,previewWidth))+'px');
+    const parts = columns.length>1?'<div class="preview-parts">'+columns
+      .map(part=>'<span style="flex:'+part.width+'">'+part.label+'</span>').join('')+'</div>':'';
+    previewCard.innerHTML = '<span class="preview-title">'+names[id]+'</span>'+parts;
+    preview.hidden = false;
+    previewPointer.hidden = !session.demo;
+    updateDrag(x,y);
+    if (!session.demo) autoFrame = requestAnimationFrame(autoScroll);
+  }
+  function endDrag(commit) {
+    const drag = session;
+    session = null;
+    if (!drag) return;
+    if (activeExample===example) activeExample = null;
+    if (!drag.active) return;
+    cancelAnimationFrame(autoFrame);
+    cancelAnimationFrame(demoFrame);
+    demoButton.innerHTML = controlIcons.play+'Показать жест';
+    document.body.classList.remove('dragging');
+    grid.querySelectorAll('.source').forEach(el=>el.classList.remove('source'));
+    preview.hidden = previewPointer.hidden = previewDelete.hidden = hint.hidden = insertion.hidden = sourceFrame.hidden = true;
+    if (commit&&drag.target) apply(drag.id,drag.target,document.activeElement===drag.handle);
+    else announce('Перемещение отменено');
+  }
+  function notify(text) {
+    announce(text);
+    clearTimeout(toastTimer);
+    const message = document.createElement('span');
+    message.textContent = text;
+    const undo = document.createElement('button');
+    undo.type = 'button';
+    undo.textContent = 'Отменить';
+    undo.addEventListener('click',restoreUndo);
+    toast.replaceChildren(message,undo);
+    if (visibleToast&&visibleToast!==toast) visibleToast.hidden = true;
+    visibleToast = toast;
+    toast.hidden = false;
+    toastTimer = setTimeout(()=>{if(!toast.contains(document.activeElement))toast.hidden=true;},5800);
+  }
+  function restoreUndo() {
+    if (!undoState) return;
+    state = undoState;
+    undoState = null;
+    toast.hidden = true;
+    render();
+    grid.focus({preventScroll:true});
+    announce('Действие отменено');
+  }
+  function closePopup(restoreFocus=false) {
+    const anchor = popupAnchor;
+    popupAnchor = null;
+    popup.hidden = true;
+    popupActions = [];
+    if (!anchor) return;
+    anchor.setAttribute('aria-expanded','false');
+    if (restoreFocus&&anchor.isConnected) anchor.focus({preventScroll:true});
+  }
+  function targetName(id,target) {
+    const entry = layout.nodes.get(target.anchorId);
+    if (target.parentId===id) {
+      const position = target.after?'после данных':'перед данными';
+      return 'Под «'+names[entry.id]+'» · '+position;
+    }
+    const position = target.after?'После':'Перед';
+    const context = entry.parentId===null?'верхний уровень':names[entry.parentId];
+    return position+' «'+names[entry.id]+'» · '+context;
+  }
+  function openColumnMenu(handle) {
+    if (popupAnchor===handle) {closePopup(true);return;}
+    closePopup();
+    const id = handle.dataset.handle;
+    const entry = layout.nodes.get(id);
+    const fragment = document.createDocumentFragment();
+    function label(text) {
+      const heading = document.createElement('div');
+      heading.className = 'pop-title';
+      heading.textContent = text;
+      fragment.append(heading);
+    }
+    function button(text,action,disabled=false) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.textContent = text;
+      el.disabled = disabled;
+      el.dataset.action = String(popupActions.push(action)-1);
+      fragment.append(el);
+    }
+    label(names[id]);
+    const family = siblings(entry.parentId);
+    const previous = family[entry.index-1];
+    const next = family[entry.index+1];
+    button('Переместить влево',()=>apply(id,edgeAt(layout.nodes.get(previous.id),false),true),!previous);
+    button('Переместить вправо',()=>apply(id,edgeAt(layout.nodes.get(next.id),true),true),!next);
+    const hide = {kind:'hide'};
+    button('Скрыть из таблицы',()=>apply(id,hide,true),statusFor(id,hide)!=='hide');
+    if (withKeyText&&id==='tribe') {
+      button(state.mode==='key-text'?'Показать «Текст и ключ»':'Показать «Ключ и текст»',()=>{
+        undoState = clone(state);
+        state.mode = state.mode==='key-text'?'text-key':'key-text';
+        render();
+        headCells.get(id).querySelector('.grip').focus({preventScroll:true});
+        announce(state.mode==='key-text'?'Ключ и текст':'Текст и ключ');
+      });
+    }
+    const offered = new Set();
+    const destinations = [...layout.nodes.values()].flatMap(dest=>{
+      const candidates = [edgeAt(dest,false)];
+      if (dest.parentId===id||dest.index===siblings(dest.parentId).length-1) candidates.push(edgeAt(dest,true));
+      return candidates.filter(target=>{
+        const key = target.parentId===id?target.anchorId+':'+target.after:String(target.parentId)+':'+target.index;
+        if (offered.has(key)||statusFor(id,target)!=='place') return false;
+        offered.add(key);
+        return true;
+      });
+    }).sort((a,b)=>a.level-b.level);
+    if (destinations.length) {
+      fragment.append(document.createElement('hr'));
+      label('Место вставки');
+      destinations.forEach(target=>button(targetName(id,target),()=>apply(id,target,true)));
+    }
+    popupAnchor = handle;
+    handle.setAttribute('aria-expanded','true');
+    popup.replaceChildren(fragment);
+    popup.hidden = false;
+    const a = handle.getBoundingClientRect(), p = popup.getBoundingClientRect();
+    const below = a.bottom+5+p.height<=innerHeight-8;
+    const y = below?a.bottom+5:a.top-p.height-5;
+    popup.style.left = Math.max(8,Math.min(innerWidth-p.width-8,a.left))+'px';
+    popup.style.top = Math.max(8,y)+'px';
+    popup.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+  }
+  popup.addEventListener('click',event=>{
+    const button = event.target.closest('button[data-action]');
+    if (!button||button.disabled) return;
+    const action = popupActions[Number(button.dataset.action)];
+    closePopup(true);
+    action?.();
+  });
+  function resetExample() {
+    endDrag(false);
+    closePopup();
+    undoState = null;
+    clearTimeout(toastTimer);
+    toast.hidden = true;
+    state = {tree:clone(originalTree),mode:'key-text'};
+    render();
+    grid.scrollLeft = grid.scrollTop = 0;
+    announce('Исходная таблица восстановлена');
+  }
+  function demoTarget(id) {
+    const source = layout.nodes.get(id), portfolio = layout.nodes.get('portfolio');
+    const preferred = source.parentId===null&&portfolio.node.children?
+      edgeAt(layout.nodes.get(portfolio.node.children.at(-1).id),true):edgeAt(portfolio,true);
+    const visible = viewportRect();
+    const left = grid.querySelector('th.index').getBoundingClientRect().right;
+    const fits = target=>{
+      if (statusFor(id,target)!=='place') return false;
+      const rect = headCells.get(target.anchorId).getBoundingClientRect();
+      const edge = target.after?rect.right:rect.left;
+      return edge>=left-1&&edge<=visible.right+1;
+    };
+    if (fits(preferred)) return preferred;
+    for (const entry of layout.nodes.values()) {
+      for (const after of [false,true]) {
+        const target = edgeAt(entry,after);
+        if (fits(target)) return target;
+      }
+    }
+    return null;
+  }
+  function showGesture() {
+    if (session) {
+      const wasDemo = session.demo;
+      endDrag(false);
+      if (wasDemo) return;
+    }
+    if (activeExample!==example) activeExample?.cancel();
+    closePopup();
+    const id = withKeyText?'tribe':'portfolio';
+    if (!layout.nodes.has(id)||!layout.nodes.has('portfolio')) resetExample();
+    let handle = headCells.get(id).querySelector('.grip');
+    handle.scrollIntoView({block:'nearest',inline:'nearest'});
+    let target = demoTarget(id);
+    if (!target) {
+      resetExample();
+      handle = headCells.get(id).querySelector('.grip');
+      handle.scrollIntoView({block:'nearest',inline:'nearest'});
+      target = demoTarget(id);
+      if (!target) return;
+    }
+    function points() {
+      const from = handle.getBoundingClientRect();
+      const row = headCells.get(target.anchorId).getBoundingClientRect();
+      const viewport = viewportRect();
+      const indexRight = grid.querySelector('th.index').getBoundingClientRect().right;
+      const margin = Math.min(16,row.width*.2);
+      return {
+        x0:from.left+from.width/2,y0:from.top+from.height/2,
+        x1:Math.max(indexRight+4,Math.min(viewport.right-4,target.after?row.right-margin:row.left+margin)),
+        y1:Math.max(viewport.top+4,Math.min(viewport.bottom-4,row.top+15))
+      };
+    }
+    const drag = {id,handle,demo:true};
+    session = drag;
+    demoButton.innerHTML = controlIcons.stop+'Остановить показ';
+    const {x0,y0} = points();
+    startDrag(x0,y0);
+    const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const delay = reduced?0:280, travel = reduced?0:850, hold = reduced?950:1250;
+    let started;
+    function tick(now) {
+      if (session!==drag) return;
+      started ??= now;
+      const elapsed = now-started;
+      const step = travel?Math.min(1,Math.max(0,(elapsed-delay)/travel)):1;
+      const position = step*step*(3-2*step);
+      const {x0,y0,x1,y1} = points();
+      updateDrag(x0+(x1-x0)*position,y0+(y1-y0)*position);
+      if (step===1) {
+        drag.target = target;
+        paintInsertion(target,statusFor(id,target),viewportRect());
+      }
+      if (elapsed<delay+travel+hold) demoFrame = requestAnimationFrame(tick);
+      else endDrag(true);
+    }
+    demoFrame = requestAnimationFrame(tick);
+  }
+  demoButton.addEventListener('click',showGesture);
+  resetButton.addEventListener('click',()=>{
+    if (activeExample!==example) activeExample?.cancel();
+    resetExample();
+    demoButton.focus({preventScroll:true});
+  });
+  root.addEventListener('focusin',()=>{focusedExample=example;});
+  grid.addEventListener('dragstart',event=>{if(event.target.closest('.grip'))event.preventDefault();});
+  grid.addEventListener('pointerdown',event=>{
+    const handle = event.target.closest('.grip');
+    if (!handle||event.button!==0||!event.isPrimary) return;
+    if (session?.demo) endDrag(false);
+    if (session) return;
+    if (activeExample!==example) activeExample?.cancel();
+    activeExample = focusedExample = example;
+    session = {id:handle.dataset.handle,handle,pointer:event.pointerId,startX:event.clientX,startY:event.clientY};
+    handle.setPointerCapture(event.pointerId);
+  });
+  grid.addEventListener('click',event=>{
+    const handle = event.target.closest('.grip');
+    if (handle&&(event.detail===0||performance.now()>suppressClickUntil)) openColumnMenu(handle);
+  });
+  grid.addEventListener('scroll',()=>{
+    if (session?.active) updateDrag(session.x,session.y);
+    else closePopup();
+  },{passive:true});
+  window.addEventListener('pointermove',event=>{
+    if (session?.pointer!==event.pointerId) return;
+    if (session.active) updateDrag(event.clientX,event.clientY);
+    else if (Math.hypot(event.clientX-session.startX,event.clientY-session.startY)>=5) startDrag(event.clientX,event.clientY);
+  });
+  window.addEventListener('pointerup',event=>{
+    if (session?.pointer!==event.pointerId) return;
+    if (session.active) {
+      updateDrag(event.clientX,event.clientY);
+      suppressClickUntil = performance.now()+300;
+    }
+    endDrag(true);
+  });
+  for (const name of ['pointercancel','lostpointercapture']) {
+    window.addEventListener(name,event=>{if(session?.pointer===event.pointerId)endDrag(false);});
+  }
+  window.addEventListener('blur',()=>endDrag(false));
+  window.addEventListener('resize',()=>{
+    closePopup();
+    if (session?.demo) endDrag(false);
+    else if (session?.active) updateDrag(session.x,session.y);
+  });
+  window.addEventListener('scroll',()=>{
+    closePopup();
+    if (session?.active&&!session.demo) updateDrag(session.x,session.y);
+  },{passive:true});
+  document.addEventListener('pointerdown',event=>{
+    if (popupAnchor&&!popup.contains(event.target)&&!popupAnchor.contains(event.target)) closePopup();
+  });
+  document.addEventListener('focusin',event=>{
+    if (popupAnchor&&!popup.contains(event.target)&&!popupAnchor.contains(event.target)) closePopup();
+  });
+  document.addEventListener('keydown',event=>{
+    if (event.key==='Escape') {
+      if (popupAnchor) closePopup(true);
+      else if (session) {
+        if (session.active&&!session.demo) suppressClickUntil = performance.now()+800;
+        endDrag(false);
+      }
+    }
+    if ((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'&&focusedExample===example&&undoState&&!activeExample) {
+      event.preventDefault();
+      closePopup();
+      restoreUndo();
+    }
+    if (popup.hidden||!popup.contains(document.activeElement)||!['ArrowDown','ArrowUp'].includes(event.key)) return;
+    const buttons = [...popup.querySelectorAll('button:not(:disabled)')];
+    const current = buttons.indexOf(document.activeElement), delta = event.key==='ArrowDown'?1:-1;
+    buttons[(current+delta+buttons.length)%buttons.length]?.focus();
+    event.preventDefault();
+  });
+  render();
+  new ResizeObserver(fitColumns).observe(grid);
+}
+mountExample(document.getElementById('independent'),false);
+mountExample(document.getElementById('key-text'),true);
+</script>
+</body>
+</html>
