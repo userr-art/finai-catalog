@@ -59,7 +59,6 @@ tr:last-child td {border-bottom:0}
 .source-frame,.insertion {position:absolute;pointer-events:none}
 .source-frame {border:2px dashed var(--blue)}
 .insertion {width:var(--drop-line);background:var(--blue);transform:translateX(-50%)}
-.insertion.wrap {border:2px solid var(--blue);background:#087bc422;transform:none}
 .preview {position:fixed;z-index:12;pointer-events:none;display:flex;align-items:flex-start;gap:5px;width:max-content;max-width:calc(100vw - 16px);font-size:12px}
 .preview-card {width:var(--preview-width);min-width:0;overflow:hidden;background:rgba(236,246,252,.96);border:1px solid #bdd6e6;border-radius:5px;box-shadow:0 3px 8px #18394e1f}
 .preview-delete {display:grid;place-items:center;width:28px;height:28px;flex:none;background:#fff4f3;color:#b42318;border:1px solid #f2c4bf;border-radius:5px;box-shadow:0 3px 8px #18394e1f}
@@ -344,7 +343,7 @@ function mountExample(root,withKeyText) {
     }
     if (layout.nodes.get(id).node.children) {
       const anchorId = entry.id===id&&level!==entry.depth?entry.node.children[0].id:entry.id;
-      return {kind:'wrap',anchorId,level};
+      return {kind:'wrap',anchorId,after,level};
     }
     return {kind:'place',parentId:entry.parentId,index:entry.index+(after?1:0),anchorId:entry.id,after,level};
   }
@@ -397,20 +396,10 @@ function mountExample(root,withKeyText) {
     const x = target.after?targetRect.right:targetRect.left;
     const top = Math.max(viewport.top,rowRect.top), bottom = Math.min(viewport.bottom,rowRect.bottom);
     const bounds = overlay.getBoundingClientRect();
-    const wrap = target.kind==='wrap';
-    insertion.classList.toggle('wrap',wrap);
-    if (wrap) {
-      const left = Math.max(indexRight,targetRect.left), right = Math.min(viewport.right,targetRect.right);
-      insertion.hidden = right<=left||bottom<=top;
-      insertion.style.cssText = 'left:'+(left-bounds.left)+'px;top:'+(top-bounds.top)+'px;width:'+
-        (right-left)+'px;height:'+(bottom-top)+'px';
-      return;
-    }
     if (x<indexRight-1||x>viewport.right+1||bottom<=top) {
       insertion.hidden = true;
       return;
     }
-    insertion.style.width = '';
     const halfLine = insertion.getBoundingClientRect().width/2;
     const edge = Math.min(viewport.right-halfLine,Math.max(indexRight+halfLine,x));
     insertion.style.cssText = 'left:'+(edge-bounds.left)+'px;top:'+(top-bounds.top)+'px;height:'+(bottom-top)+'px';
@@ -642,7 +631,7 @@ function mountExample(root,withKeyText) {
       const viewport = viewportRect();
       const indexRight = grid.querySelector('th.index').getBoundingClientRect().right;
       const margin = Math.min(16,anchor.width*.2);
-      const x = target.kind==='wrap'?anchor.left+anchor.width/2:anchor.left+margin;
+      const x = target.after?anchor.right-margin:anchor.left+margin;
       return {
         x0:from.left+from.width/2,y0:from.top+from.height/2,
         x1:Math.max(indexRight+4,Math.min(viewport.right-4,x)),
