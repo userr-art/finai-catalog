@@ -13,7 +13,7 @@
 }
 * {box-sizing:border-box}
 body {margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 var(--font)}
-main {max-width:1080px;margin:auto;padding:var(--pad);display:grid;gap:20px}
+main {max-width:1376px;margin:auto;padding:var(--pad);display:grid;grid-template-columns:minmax(0,1fr) 280px;align-items:start;gap:16px}
 .example {min-width:0;padding:14px;background:var(--surface);border:1px solid #e2e9ef;border-radius:13px}
 .example-header {display:flex;align-items:center;justify-content:space-between;gap:9px 16px;flex-wrap:wrap;margin-bottom:12px}
 .example-header h2 {margin:0;font-size:16px;font-weight:650}
@@ -45,8 +45,14 @@ svg {display:block;flex:none}
 .preview-parts span+span {border-left:1px solid #c9dce8}
 .toast {position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:16;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;width:max-content;max-width:calc(100vw - 24px);background:#fff;border-radius:9px;box-shadow:0 5px 20px #172d4629,0 0 0 1px #d9e5eb}
 .toast button {border:0;border-radius:6px;background:var(--head);color:#075f97;font-weight:650;padding:5px 8px}
-main {gap:0}
 .example {padding:clamp(12px,2.1vw,22px)}
+.drag-rules {padding:16px;background:var(--surface);border:1px solid #e2e9ef;border-radius:13px}
+.drag-rules h2 {margin:0 0 12px;font-size:16px;font-weight:650}
+.drag-rules dl {display:grid;grid-template-columns:1fr;gap:4px;margin:0}
+.drag-rules dt {font-weight:650}
+.drag-rules dd {margin:0;color:var(--muted)}
+.drag-rules dd + dt {margin-top:8px}
+.drag-rules code {font-size:inherit;color:var(--ink)}
 .example-header {margin-bottom:14px}
 .example-header h1 {margin:0;font-size:18px;font-weight:650}
 .scenario-control {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin-bottom:12px}
@@ -111,6 +117,9 @@ dd {margin:0}
 .modal h2 {margin:0 0 8px;font-size:17px}
 .modal p {margin:0 0 14px}
 .modal .example-actions {justify-content:flex-end}
+@media (max-width:1040px) {
+  main {max-width:1080px;grid-template-columns:minmax(0,1fr)}
+}
 @media (max-width:600px) {
   .scenario-control {grid-template-columns:1fr}
   .example-header {gap:8px}
@@ -141,6 +150,19 @@ dd {margin:0}
       <dl id="card"></dl>
     </details>
   </section>
+  <aside class="drag-rules" aria-labelledby="drag-rules-title">
+    <h2 id="drag-rules-title">Правила перетаскивания</h2>
+    <dl>
+      <dt>Прозрачность колонок</dt>
+      <dd>У взятой колонки и связанных с ней частей прозрачность <strong>60%</strong> (<code>opacity: 0.4</code>).</dd>
+      <dt>Место вставки</dt>
+      <dd>Синяя линия <strong>2 px</strong>, цвет <code>#0B7ECB</code>. Между колонками она вертикальная, между уровнями шапки — горизонтальная.</dd>
+      <dt>Недоступное место</dt>
+      <dd>Линия не появляется. Если отпустить колонку в таком месте внутри таблицы, она останется на исходной позиции.</dd>
+      <dt>Связанные колонки</dt>
+      <dd>За «Ключ», «Текст» или общий заголовок переносится вся связка. Порядок частей сохраняется, вставка между ними недоступна.</dd>
+    </dl>
+  </aside>
 </main>
 <div id="preview" class="preview" aria-hidden="true"></div>
 <div id="ghost" class="preview-pointer" aria-hidden="true"></div>
