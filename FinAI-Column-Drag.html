@@ -56,6 +56,9 @@ svg {display:block;flex:none}
 .example-header {margin-bottom:14px}
 .example-header h1 {margin:0;font-size:18px;font-weight:650}
 .scenario-control {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin-bottom:12px}
+.scenario-fields {display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.scenario-fields #scenario-field {flex:1 1 270px}
+.scenario-fields #variant-field {flex:1 1 150px;max-width:225px}
 .scenario-control label {display:grid;gap:4px;max-width:570px;font-weight:600}
 .scenario-control select {width:100%;min-width:0;height:34px;padding:0 10px;background:var(--surface);border:1px solid var(--line);border-radius:7px;color:var(--ink);font:inherit}
 #description {margin:0 0 12px;color:var(--muted)}
@@ -136,7 +139,10 @@ dd {margin:0}
       <h1 id="page-title">Перемещение колонок</h1>
     </header>
     <div class="scenario-control">
-      <label>Сценарий<select id="case-picker"></select></label>
+      <div class="scenario-fields">
+        <label id="scenario-field">Сценарий<select id="case-picker"></select></label>
+        <label id="variant-field" hidden>Вариант<select id="variant-picker"></select></label>
+      </div>
       <div class="example-actions">
         <button type="button" id="btnPlay">Показать жест</button>
         <button type="button" class="secondary" id="btnReset">Сбросить</button>
@@ -1502,7 +1508,126 @@ const GROUPS = [
       expect: [AX('columns', 'year', 'product', 'active'), AX('rows', 'code', 'channel'), reqs(1)] },
   ]],
 ];
-const SCENARIOS = GROUPS.flatMap(([g, list]) => list.map((x) => Object.assign({ group: g }, x)));
+const combinedScenarios = [
+  {
+    id: 'linked',
+    title: 'Связанные колонки переносятся вместе',
+    given: '«Трайб» состоит из двух колонок: «Ключ» и «Текст».',
+    when: 'Перемести «Трайб» за «Ключ», затем за «Текст» и за общий заголовок.',
+    then: 'При каждом переносе двигается весь блок. Порядок «Ключ → Текст» сохраняется.',
+    make: () => base({rows: [A('tribe', 'Трайб', {display: 'KEY_TEXT'}), A('product', 'Продукт')]}),
+    steps: [
+      {drag: {from: ['a:tribe', 'key'], to: {axis: 'rows', block: 'product', edge: 'after'}}},
+      {check: [AX('rows', 'product', 'tribe'), reqs(1)]},
+      {drag: {from: ['a:tribe', 'text'], to: {axis: 'rows', block: 'product', edge: 'before'}}},
+      {check: [AX('rows', 'tribe', 'product'), reqs(2)]},
+      {drag: {from: 'a:tribe', to: {axis: 'rows', block: 'product', edge: 'after'}}},
+    ],
+    expect: [AX('rows', 'product', 'tribe'), has('tribe', (e) => e.display === 'KEY_TEXT', 'режим «Ключ и текст»'), reqs(3)],
+  },
+  {
+    id: 'unavailable-drop',
+    title: 'В недоступном месте линии нет',
+    given: '«Трайб» показан как связка «Ключ и Текст», рядом стоят «Продукт» и «Канал».',
+    when: 'Отпусти «Канал» по очереди над первой строкой данных, на стыке «Ключа» и «Текста» и на прежнем месте.',
+    then: 'Во всех трёх местах линия не появляется, «Канал» остаётся там, где стоял. Для сравнения синяя линия появляется перед «Трайбом», где перенос доступен.',
+    make: () => base({rows: [A('tribe', 'Трайб', {display: 'KEY_TEXT'}), A('product', 'Продукт'), A('channel', 'Канал')]}),
+    steps: [
+      {drag: {from: 'a:channel', via: [{axis: 'rows', block: 'tribe', edge: 'before'}], to: {data: 0}}},
+      {check: [noChange(), reqs(0)]},
+      {drag: {from: 'a:channel', to: {inside: 'rows:tribe'}}},
+      {check: [noChange(), reqs(0)]},
+      {drag: {from: 'a:channel', to: {axis: 'rows', block: 'product', edge: 'after'}}},
+    ],
+    expect: [noChange(), reqs(0), drags(3)],
+  },
+  {
+    id: 'attribute',
+    title: 'Атрибут можно вынести и вернуть',
+    given: '«Активно» — дисплейный атрибут «Продукта».',
+    when: 'Перенеси «Активно» за «Канал», затем верни на заголовок «Продукт».',
+    then: 'После первого переноса «Активно» становится самостоятельной колонкой. При возврате на родительский заголовок он снова входит в блок «Продукта».',
+    make: () => base({rows: [A('product', 'Продукт'), DA('active', 'Активно', 'product'), A('channel', 'Канал')]}),
+    steps: [
+      {drag: {from: 'da:active', to: {axis: 'rows', block: 'channel', edge: 'after'}}},
+      {check: [AX('rows', 'product', 'channel', 'active'), has('active', (e) => e.type === 'NAV', 'самостоятельный атрибут')]},
+      {drag: {from: 'nav:active', to: {axis: 'rows', block: 'product', edge: 'into'}}},
+    ],
+    expect: [AX('rows', 'product', 'active', 'channel'), has('active', (e) => e.type === 'DISPLAY' && e.parent === 'product', 'дисплейный атрибут «Продукта»'), reqs(2)],
+  },
+  {
+    id: 'locked',
+    title: 'Блокировка заголовка или места вставки',
+    given: '«Трайб» заблокирован, «Продукт» доступен. Ось «Столбцы» закрыта для переноса.',
+    when: 'Попробуй взять «Трайб», а затем перетащить «Продукт» к уровню «Год».',
+    then: '«Трайб» не захватывается. У «Продукта» появляется превью, но на заблокированной оси нет линии вставки. Таблица сохраняет исходный вид.',
+    make: () => base({rows: [A('tribe', 'Трайб', {locked: true}), A('product', 'Продукт')], locks: {columns: true}}),
+    steps: [
+      {drag: {from: 'a:tribe', to: {axis: 'columns', block: 'year', edge: 'after'}}},
+      {check: [drags(0)]},
+      {drag: {from: 'a:product', to: {axis: 'columns', block: 'year', edge: 'after'}}},
+    ],
+    expect: [noChange(), reqs(0), drags(1)],
+  },
+];
+const SCENARIOS = [...GROUPS.flatMap(([, list]) => list), ...combinedScenarios];
+const scenarioById = (id) => SCENARIOS.find((s) => s.id === id);
+
+// Видимые сценарии описывают правила. Исходные отдельные проверки сохраняются для самопроверки.
+const CASE_GROUPS = [
+  ['Что переносим', [
+    {title: 'Связанные колонки переносятся вместе', variants: [['linked']], aliases: ['Ж1.1', 'Ж12.2']},
+    {title: 'Группировка переносится целиком', variants: [
+      ['Ж7.1', 'В другую ось'], ['Ж7.2', 'Внутри оси'], ['Ж7.4', 'В оси уже есть группировка'],
+    ]},
+    {title: 'Перенос и возврат атрибута', variants: [
+      ['attribute', 'Вынести и вернуть'], ['Ж6.4', 'Вынести в другую ось'], ['Ж6.1', 'Перенести вместе с аналитикой'],
+    ], aliases: ['Ж6.3', 'Ж6.5', 'Ж6.6']},
+  ]],
+  ['Куда переносим', [
+    {title: 'Изменить порядок внутри оси', variants: [
+      ['Ж2.1', 'Колонки слева направо'], ['Ж2.2', 'Уровни сверху вниз'], ['Ж2.3', 'Плоская таблица'],
+    ], aliases: ['Ж8.1']},
+    {title: 'Перенести между строками и столбцами', variants: [
+      ['Ж3.3', 'Из строк в столбцы'], ['Ж3.2', 'Из столбцов в строки'],
+    ], aliases: ['Ж3.1']},
+    {title: 'Перенести в пустую ось', variants: [
+      ['Ж5.1', 'В пустые «Столбцы»'], ['Ж5.2', 'В пустые «Строки»'],
+    ]},
+    {title: 'Перемещение метрик', variants: [
+      ['Ж4.1', 'Плоская таблица (FLAT)'], ['Ж4.2', 'Сводная таблица (OLAP)'],
+    ], aliases: ['Ж4.3']},
+  ]],
+  ['Когда перенос недоступен', [
+    {title: 'В недоступном месте линии нет', variants: [['unavailable-drop']], aliases: [
+      'Ж12.1', 'Ж12.3', 'Ж6.2', 'Ж6.7', 'Ж7.3', 'Ж8.2', 'Ж8.4',
+    ]},
+    {title: 'Блокировка заголовка или места вставки', variants: [
+      ['locked', 'Заголовок и ось'], ['Ж9.2', 'Элемент группировки'], ['Ж5.3', 'Пустая ось'],
+    ], aliases: ['Ж8.3', 'Ж9.1', 'Ж9.3', 'Ж9.4', 'Ж9.5', 'Ж9.6', 'Ж9.7', 'Ж9.8', 'Ж10.5']},
+    {title: 'Перенос начинается с заголовка', variants: [
+      ['Ж1.2', 'Захват за значение'], ['Ж1.5', 'Изменение ширины'], ['Ж1.4', 'Захват после прокрутки'],
+    ]},
+    {title: 'Во время загрузки второй перенос недоступен', variants: [['Ж1.3']]},
+  ]],
+  ['После отпускания', [
+    {title: 'Вынос за таблицу скрывает колонку', variants: [['Ж8.5']]},
+    {title: 'Таблица обновляется после переноса', variants: [
+      ['Ж10.1', 'Обновление таблицы'], ['Ж10.4', 'Переход к другому ракурсу'],
+    ], aliases: ['Ж11.1']},
+    {title: 'Несохранённые правки требуют подтверждения', variants: [
+      ['Ж10.2', 'Отменить перенос'], ['Ж10.3', 'Сбросить правки и применить'],
+    ]},
+  ]],
+];
+const visibleCases = CASE_GROUPS.flatMap(([, cases]) => cases);
+const firstVariant = (entry) => entry.variants[0][0];
+const caseFor = (id) => visibleCases.find(({variants, aliases}) =>
+  variants.some(([variantId]) => variantId === id) || aliases?.includes(id));
+const visibleScenario = (id) => {
+  const entry = caseFor(id) || visibleCases[0];
+  return scenarioById(entry.variants.some(([variantId]) => variantId === id) ? id : firstVariant(entry));
+};
 
 /* ================= проверка результата сценария ================= */
 function violations() {
@@ -1525,11 +1650,17 @@ function checkScenario() {
 function renderList() {
   const select = $('#case-picker');
   if (!select.options.length) {
-    select.innerHTML = GROUPS.map(([label, scenarios]) =>
-      `<optgroup label="${esc(label)}">${scenarios.map((scenario) =>
-        `<option value="${scenario.id}">${esc(scenario.title)}</option>`).join('')}</optgroup>`).join('');
+    select.innerHTML = CASE_GROUPS.map(([label, cases]) =>
+      `<optgroup label="${esc(label)}">${cases.map((entry) =>
+        `<option value="${firstVariant(entry)}">${esc(entry.title)}</option>`).join('')}</optgroup>`).join('');
   }
-  select.value = current.id;
+  const entry = caseFor(current.id);
+  select.value = entry ? firstVariant(entry) : '';
+  const variant = $('#variant-picker');
+  $('#variant-field').hidden = !entry || entry.variants.length < 2;
+  variant.innerHTML = entry && entry.variants.length > 1 ? entry.variants.map(([id, label]) =>
+    `<option value="${id}">${esc(label)}</option>`).join('') : '';
+  if ([...variant.options].some((option) => option.value === current.id)) variant.value = current.id;
 }
 function renderCard() {
   const sc = current;
@@ -1606,11 +1737,11 @@ function animateGhost(to, ms, alive, onFrame) {
 const speedMs = (ms, fast) => fast ? 0 : matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.min(ms, 220) : ms;
 const rectOf = (el) => (el && el.getBoundingClientRect ? el.getBoundingClientRect() : el);
 const center = (el) => { const r = rectOf(el); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-function ensureVisible(el) {
+function ensureVisible(el, leftInset = 0) {
   const sc = $('#tableArea');
   if (!el || !sc) return;
   const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect();
-  if (r.left < s.left + 4) sc.scrollLeft -= s.left + 4 - r.left;
+  if (r.left < s.left + leftInset + 4) sc.scrollLeft -= s.left + leftInset + 4 - r.left;
   else if (r.right > s.right - 4) sc.scrollLeft += r.right - s.right + 4;
   if (r.top < s.top + 4) sc.scrollTop -= s.top + 4 - r.top;
   else if (r.bottom > s.bottom - 4) sc.scrollTop += r.bottom - s.bottom + 4;
@@ -1624,7 +1755,9 @@ function fromPoint(from) {
   else if (from.value) el = $$('[data-value]').find((x) => x.dataset.value.startsWith(from.value));
   if (!el) return null;
   const focus = el.querySelector('.grip') || el;
-  ensureVisible(from && from.resize ? el : focus);
+  const indexWidth = el.closest('[data-owner^="rows:"],[data-metric]')
+    ? $('#grid .cell.h.num')?.getBoundingClientRect().width || 0 : 0;
+  ensureVisible(from && from.resize ? el : focus, indexWidth);
   const r = el.getBoundingClientRect();
   if (from && from.resize) return { x: r.right - 2, y: r.top + r.height / 2 };
   const button = el.matches('[data-grab]') ? el.querySelector('.grip') : null;
@@ -1836,10 +1969,16 @@ async function selfTest() {
 /* ================= привязка интерфейса ================= */
 window.__errors = [];
 window.addEventListener('error', (ev) => { window.__errors.push(String(ev.message || ev.error || ev)); });
-$('#case-picker').addEventListener('change', (event) => {
-  const sc = SCENARIOS.find((s) => s.id === event.target.value);
-  if (sc) { testToken++; loadScenario(sc); }
-});
+for (const picker of ['#case-picker', '#variant-picker']) {
+  $(picker).addEventListener('change', (event) => {
+    const sc = scenarioById(event.target.value);
+    if (sc) {
+      testToken++;
+      loadScenario(sc);
+      $('#btnPlay').textContent = 'Показать жест';
+    }
+  });
+}
 $('#btnPlay').addEventListener('click', async () => {
   if (demoActive) { stopDemo(); $('#btnPlay').textContent = 'Показать жест'; return; }
   $('#btnPlay').textContent = 'Остановить показ';
@@ -1909,7 +2048,7 @@ $('#stage').addEventListener('click', (ev) => {
 (function init() {
   let id;
   try { id = decodeURIComponent(location.hash.slice(1)); } catch { id = ''; }
-  loadScenario(SCENARIOS.find((s) => s.id === id) || SCENARIOS.find((s) => s.id === 'Ж1.1'));
+  loadScenario(visibleScenario(id));
   window.wireframe = {
     selfTest,
     load: (sid) => loadScenario(SCENARIOS.find((s) => s.id === sid), true),
