@@ -8,7 +8,7 @@
 :root {
   --bg:#f2f5f8; --surface:#fff; --ink:#13181b; --muted:#526675;
   --line:#d5dfe6; --head:#ecf6fc; --band:#e6f1f9; --blue:#087bc4;
-  --row:34px; --pad:clamp(12px,2.2vw,30px); --drop-line:4px;
+  --row:34px; --pad:clamp(12px,2.2vw,30px); --drop-line:2px;
   --font:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 * {box-sizing:border-box}
@@ -56,9 +56,7 @@ tr:last-child td {border-bottom:0}
 .dragging .grid {overscroll-behavior:contain}
 .dragging .source {opacity:.44}
 .overlay {position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
-.source-frame,.insertion {position:absolute;pointer-events:none}
-.source-frame {border:2px dashed var(--blue)}
-.insertion {width:var(--drop-line);background:var(--blue);transform:translateX(-50%)}
+.insertion {position:absolute;pointer-events:none;width:var(--drop-line);background:#0b7ecb;transform:translateX(-50%)}
 .preview {position:fixed;z-index:12;pointer-events:none;display:flex;align-items:flex-start;gap:5px;width:max-content;max-width:calc(100vw - 16px);font-size:12px}
 .preview-card {width:var(--preview-width);min-width:0;overflow:hidden;background:rgba(236,246,252,.96);border:1px solid #bdd6e6;border-radius:5px;box-shadow:0 3px 8px #18394e1f}
 .preview-delete {display:grid;place-items:center;width:28px;height:28px;flex:none;background:#fff4f3;color:#b42318;border:1px solid #f2c4bf;border-radius:5px;box-shadow:0 3px 8px #18394e1f}
@@ -104,7 +102,6 @@ tr:last-child td {border-bottom:0}
   <div class="grid-shell">
     <div class="grid" role="region" tabindex="0"></div>
     <div class="overlay" aria-hidden="true">
-      <i class="source-frame" hidden></i>
       <i class="insertion" hidden></i>
     </div>
   </div>
@@ -164,7 +161,7 @@ function mountExample(root,withKeyText) {
   const preview = root.querySelector('.preview'), previewCard = root.querySelector('.preview-card');
   const previewDelete = root.querySelector('.preview-delete'), previewPointer = root.querySelector('.preview-pointer');
   const hint = root.querySelector('.hint'), popup = root.querySelector('.pop'), toast = root.querySelector('.toast');
-  const sourceFrame = root.querySelector('.source-frame'), insertion = root.querySelector('.insertion');
+  const insertion = root.querySelector('.insertion');
   const demoButton = root.querySelector('[data-demo]'), resetButton = root.querySelector('[data-reset]');
   const announcement = root.querySelector('[data-announcement]');
   grid.setAttribute('aria-labelledby',root.id+'-title');
@@ -373,20 +370,6 @@ function mountExample(root,withKeyText) {
     grid.querySelectorAll('th[data-part="'+id+'"],td[data-column="'+id+'"]')
       .forEach(el=>el.classList.add('source'));
   }
-  function paintSource(id,viewport) {
-    const rect = headCells.get(id).getBoundingClientRect();
-    const bounds = overlay.getBoundingClientRect();
-    const indexRight = grid.querySelector('th.index').getBoundingClientRect().right;
-    const clip = Math.max(viewport.left,indexRight);
-    const group = layout.nodes.get(id).node.children;
-    const top = Math.max(viewport.top,rect.top), bottom = group?Math.min(viewport.bottom,rect.bottom):viewport.bottom;
-    const left = Math.max(clip,rect.left), right = Math.min(viewport.right,rect.right);
-    sourceFrame.hidden = right<=left||bottom<=top;
-    if (sourceFrame.hidden) return;
-    sourceFrame.style.cssText = 'left:'+(left-bounds.left)+'px;top:'+(top-bounds.top)+'px;width:'+
-      (right-left)+'px;height:'+(bottom-top)+'px;border-left-style:'+(rect.left<clip?'none':'dashed')+
-      ';border-right-style:'+(rect.right>viewport.right?'none':'dashed');
-  }
   function paintInsertion(target,status,viewport) {
     insertion.hidden = status!=='place';
     if (insertion.hidden) return;
@@ -412,7 +395,6 @@ function mountExample(root,withKeyText) {
     const viewport = viewportRect();
     drag.target = pickTarget(drag.id,x,y,viewport);
     const status = statusFor(drag.id,drag.target);
-    paintSource(drag.id,viewport);
     paintInsertion(drag.target,status,viewport);
     const messages = {hide:'Отпустите, чтобы скрыть «'+names[drag.id]+'»',last:'В таблице должна остаться хотя бы одна колонка'};
     const message = status==='place'?(drag.target.level===headRows.length?'Новый уровень шапки':'Уровень '+(drag.target.level+1)):messages[status];
@@ -472,7 +454,7 @@ function mountExample(root,withKeyText) {
     demoButton.innerHTML = controlIcons.play+'Показать жест';
     document.body.classList.remove('dragging');
     grid.querySelectorAll('.source').forEach(el=>el.classList.remove('source'));
-    preview.hidden = previewPointer.hidden = previewDelete.hidden = hint.hidden = insertion.hidden = sourceFrame.hidden = true;
+    preview.hidden = previewPointer.hidden = previewDelete.hidden = hint.hidden = insertion.hidden = true;
     if (commit&&drag.target) apply(drag.id,drag.target,document.activeElement===drag.handle);
     else announce('Перемещение отменено');
   }
