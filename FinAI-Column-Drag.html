@@ -28,34 +28,12 @@ button {font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,[tabindex]:focus-visible {outline:2px solid var(--blue);outline-offset:2px}
 [hidden] {display:none!important}
 svg {display:block;flex:none}
-.grid-shell {position:relative;background:var(--surface);border:1px solid var(--line);border-radius:11px;overflow:hidden}
-.grid {max-height:min(64dvh,530px);overflow:auto;scrollbar-width:thin;scrollbar-color:#c5d2dc #f5f8fa}
-.grid:focus-visible {outline-offset:-2px}
-table {border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12px;font-variant-numeric:tabular-nums}
-th,td {height:var(--row);padding:0 9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface)}
-thead {position:sticky;top:0;z-index:2}
-thead tr {height:var(--row)}
-th {text-align:left;background:var(--head);font-weight:650;vertical-align:top}
-th:not(.index) {padding:0 7px 0 4px;line-height:var(--row)}
-th.group {background:var(--band)}
-th.index,td.index {position:sticky;left:0;z-index:1;text-align:center;background:#eaf2f7;color:var(--muted);padding:0;font-weight:500;vertical-align:middle}
-th.index {z-index:3}
-th.part {padding-left:9px;font-weight:500;color:var(--muted)}
-th.level-gap {background:var(--head)}
-td.dim {background:#f3f8fc}
-td.num {text-align:right}
-tr.total td {font-weight:650;background:#ebf4fa}
-tr.total .index {background:#eaf2f7}
-tr:last-child td {border-bottom:0}
-.label {display:flex;align-items:center;gap:4px;height:calc(var(--row) - 1px);min-width:0}
-.label span {min-width:0;overflow:hidden;text-overflow:ellipsis}
 .grip {display:grid;place-items:center;width:25px;height:28px;flex:none;padding:0;background:transparent;border:0;border-radius:5px;color:var(--muted);cursor:grab;touch-action:none}
 .grip:hover,.grip[aria-expanded=true] {background:#d7eaf7;color:#075f97}
 .grip:focus-visible {outline-offset:-2px}
 .dragging,.dragging * {cursor:grabbing!important;user-select:none}
 .dragging .grid {overscroll-behavior:contain}
 .dragging .source {opacity:.4}
-.overlay {position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
 .insertion {position:absolute;pointer-events:none;width:var(--drop-line);background:#0b7ecb;transform:translateX(-50%)}
 .preview {position:fixed;z-index:12;pointer-events:none;display:flex;align-items:flex-start;gap:5px;width:max-content;max-width:calc(100vw - 16px);font-size:12px}
 .preview-card {width:200px;min-width:0;overflow:hidden;background:rgba(236,246,252,.96);border:1px solid #bdd6e6;border-radius:5px;box-shadow:0 3px 8px #18394e1f}
@@ -65,665 +43,1861 @@ tr:last-child td {border-bottom:0}
 .preview-parts {display:flex;border-top:1px solid #c9dce8;color:var(--muted);font-size:11px;line-height:1.35}
 .preview-parts span {min-width:0;padding:5px 7px;text-align:left;overflow-wrap:anywhere}
 .preview-parts span+span {border-left:1px solid #c9dce8}
-.hint {position:fixed;left:50%;bottom:16px;z-index:10;transform:translateX(-50%);pointer-events:none;max-width:calc(100vw - 24px);width:max-content;padding:6px 10px;border:1px solid #d5dfe6;border-radius:7px;background:#fff;color:#354b5b;box-shadow:0 2px 8px #172d4620;font-size:12px;text-align:center}
-.pop {position:fixed;z-index:15;min-width:220px;width:max-content;max-width:min(335px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:5px;background:var(--surface);box-shadow:0 8px 28px #13181b29,0 0 0 1px #13181b12;border-radius:10px}
-.pop button {width:100%;display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:7px 8px;border-radius:6px;text-align:left}
-.pop button:hover,.pop button:focus-visible {background:var(--head);outline-offset:-2px}
-.pop button:disabled {opacity:.48;cursor:default}
-.pop-title {font-size:11px;color:var(--muted);font-weight:550;padding:6px 8px 3px}
-.pop hr {border:0;border-top:1px solid #e8eef2;margin:4px}
 .toast {position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:16;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;width:max-content;max-width:calc(100vw - 24px);background:#fff;border-radius:9px;box-shadow:0 5px 20px #172d4629,0 0 0 1px #d9e5eb}
 .toast button {border:0;border-radius:6px;background:var(--head);color:#075f97;font-weight:650;padding:5px 8px}
-.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+main {gap:0}
+.example {padding:clamp(12px,2.1vw,22px)}
+.example-header {margin-bottom:14px}
+.example-header h1 {margin:0;font-size:18px;font-weight:650}
+.scenario-control {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin-bottom:12px}
+.scenario-control label {display:grid;gap:4px;max-width:570px;font-weight:600}
+.scenario-control select {width:100%;min-width:0;height:34px;padding:0 10px;background:var(--surface);border:1px solid var(--line);border-radius:7px;color:var(--ink);font:inherit}
+#description {margin:0 0 12px;color:var(--muted)}
+details {margin-top:12px;color:var(--muted)}
+summary {cursor:pointer;font-weight:550}
+dl {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 12px;margin:10px 0}
+dt {color:var(--ink);font-weight:550}
+dd {margin:0}
+.stage {position:relative}
+.grid-shell {width:100%;border:1px solid var(--line);border-radius:11px;background:var(--surface);max-height:min(65dvh,530px);overflow:auto;scrollbar-width:thin;scrollbar-color:#c5d2dc #f5f8fa}
+.grid {display:grid;position:relative;min-width:100%;max-height:none;overflow:visible;font-size:12px;font-variant-numeric:tabular-nums}
+.cell {position:relative;display:flex;align-items:center;min-width:0;min-height:0;padding:0 9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cell.h,.cell.strip {background:var(--head);font-weight:650}
+.cell.band {background:var(--band)}
+.cell.dim {background:#f3f8fc}
+.cell.num {justify-content:center;position:sticky;left:0;z-index:2;background:#eaf2f7;color:var(--muted)}
+.cell.numc {justify-content:flex-end}
+.cell.total {background:#ebf4fa;font-weight:650}
+.cell.grab-cell,.cell.strip {padding:0}
+.cell.strip {display:grid;grid-template-columns:subgrid}
+.cell>.in,.seg,.sub-grab {display:flex;align-items:center;gap:4px;width:100%;height:100%;padding:0 7px 0 4px;min-width:0}
+.cell>.chain {padding-left:0;gap:0}
+.seg,.sub-grab {padding-right:3px}
+.grab-title,.axis-tag,.vt {min-width:0;overflow:hidden;text-overflow:ellipsis}
+.axis-tag {margin-left:auto;color:var(--muted);font-size:11px;font-weight:500;flex:none}
+[data-grab] {cursor:grab}
+[data-locked],[data-locked] .grip {cursor:not-allowed}
+.grip {width:21px}
+.grip[data-grip-disabled] {color:var(--muted);background:transparent}
+.lkw {flex:none;margin:0 3px;color:var(--muted)}
+.cell.zone {color:#164863;font-weight:550;padding:0 9px}
+.zone-body {background:var(--surface)}
+.cell.strip .vrow {display:grid;grid-column:1/-1;grid-template-columns:subgrid;padding:0;gap:0}
+.vc {display:flex;height:100%;align-items:center;min-width:0;padding:0 9px;border-right:1px solid var(--line);font-weight:500;color:var(--muted)}
+.vc:last-child {border-right:0}
+.axis-lock {color:var(--muted);font-size:11px;font-weight:500}
+#preview {display:none}
+#preview .preview-card {flex:0 1 200px}
+#preview .preview-parts span {flex:1}
+#ghost {display:none;left:0;top:0}
+.dragging .cell.source {opacity:.4}
+#ovl {position:absolute;inset:0;pointer-events:none;z-index:4}
+.insertion.horizontal {width:auto;height:2px;transform:translateY(-50%)}
+.load {display:flex;align-items:center;justify-content:center;gap:8px;position:absolute;inset:0;z-index:6;background:#f2f5f8dc;color:var(--muted);font-weight:600}
+.load i {width:14px;height:14px;border:2px solid var(--line);border-top-color:#0b7ecb;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin {to {transform:rotate(360deg)}}
+#outside {height:28px}
+.report-state {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px;color:var(--muted);font-size:12px}
+.report-state button {padding:4px 8px;border:0;border-radius:5px;background:var(--head);color:#164863}
+.settings {display:flex;gap:8px;flex-wrap:wrap}
+.settings section {background:var(--head);border-radius:6px;padding:6px 9px}
+.settings p {margin:2px 0}
+#status:empty {display:none}
+#status {margin:8px 0 0;color:var(--muted)}
+#status.ok {color:#17643e}
+#status.bad {color:#a6362e}
+.mask {position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:#13263866;padding:16px}
+.modal {width:min(100%,420px);border-radius:12px;padding:18px;background:var(--surface);box-shadow:0 8px 30px #13263855}
+.modal h2 {margin:0 0 8px;font-size:17px}
+.modal p {margin:0 0 14px}
+.modal .example-actions {justify-content:flex-end}
+@media (max-width:600px) {
+  .scenario-control {grid-template-columns:1fr}
+  .example-header {gap:8px}
+  dl {grid-template-columns:1fr;gap:3px}
+  dd {margin-bottom:5px}
+}
+@media (prefers-reduced-motion:reduce) {.load i {animation:none}}
 </style>
 </head>
 <body>
-<main aria-label="Примеры перемещения колонок">
-  <section class="example" id="independent" aria-labelledby="independent-title">
-    <div class="example-header">
-      <h2 id="independent-title">Обычные колонки</h2>
+<main>
+  <section class="example" aria-labelledby="page-title">
+    <header class="example-header">
+      <h1 id="page-title">Перемещение колонок</h1>
+    </header>
+    <div class="scenario-control">
+      <label>Сценарий<select id="case-picker"></select></label>
       <div class="example-actions">
-        <button type="button" data-demo></button>
-        <button type="button" class="secondary" data-reset></button>
+        <button type="button" id="btnPlay">Показать жест</button>
+        <button type="button" class="secondary" id="btnReset">Сбросить</button>
       </div>
     </div>
-  </section>
-  <section class="example" id="key-text" aria-labelledby="key-text-title">
-    <div class="example-header">
-      <h2 id="key-text-title">Связанная колонка «Ключ и текст»</h2>
-      <div class="example-actions">
-        <button type="button" data-demo></button>
-        <button type="button" class="secondary" data-reset></button>
-      </div>
-    </div>
+    <p id="description"></p>
+    <div id="stage"></div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <details id="case-details">
+      <summary>Условия и ожидаемый результат</summary>
+      <dl id="card"></dl>
+    </details>
   </section>
 </main>
-<template id="example-ui">
-  <div class="grid-shell">
-    <div class="grid" role="region" tabindex="0"></div>
-    <div class="overlay" aria-hidden="true">
-      <i class="insertion" hidden></i>
-    </div>
-  </div>
-  <div class="preview" hidden aria-hidden="true">
-    <div class="preview-card"></div>
-    <span class="preview-delete" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></span>
-  </div>
-  <div class="preview-pointer" hidden aria-hidden="true"><svg width="18" height="20" viewBox="0 0 18 20" fill="currentColor" stroke="white" stroke-width="1.15" stroke-linejoin="round"><path d="M2.2 1.4v15l4.1-4.1 2.9 5.8 2-1-2.9-5.6h5.8z"/></svg></div>
-  <div class="hint" hidden aria-hidden="true"></div>
-  <div class="pop" hidden aria-label="Действия с колонкой"></div>
-  <div class="toast" hidden></div>
-  <div class="sr-only" data-announcement role="status" aria-live="polite"></div>
-</template>
+<div id="preview" class="preview" aria-hidden="true"></div>
+<div id="ghost" class="preview-pointer" aria-hidden="true"></div>
+<div id="modalRoot"></div>
 <script>
 'use strict';
-const gripIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg>';
+/* ================= утилиты ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const sig = (o) => JSON.stringify(o);
+/* пауза по таймеру; пауза 0 мс (ускоренный режим самопроверки) идёт через очередь сообщений —
+   таймеры фоновой вкладки браузер выравнивает по секунде, и проверка заняла бы минуты */
+const tickQueue = [];
+const tickPort = new MessageChannel();
+tickPort.port1.onmessage = () => { const f = tickQueue.shift(); if (f) f(); };
+const tick = (fn) => { tickQueue.push(fn); tickPort.port2.postMessage(0); };
+const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : new Promise((r) => tick(r)));
 
-const names = {
-  portfolio:'Проекты', budget:'Бюджет',
-  tribe:'Трайб', status:'Статус', plan:'План', fact:'Факт'
-};
-const leaf = id => ({id});
-const originalTree = [
-  {id:'portfolio',children:[leaf('tribe'),leaf('status')]},
-  {id:'budget',children:[leaf('plan'),leaf('fact')]}
-];
-const keyText = [{label:'Ключ',width:76,field:0},{label:'Текст',width:87,field:1}];
-const controlIcons = {
-  play:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v11l8-5.5z"/></svg>',
-  stop:'<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1"/></svg>',
-  reset:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5a5.8 5.8 0 1 1-.3 5.4M4.2 3.9v4.2h4.3"/></svg>'
-};
-const columnsById = {
-  tribe:{width:88,field:1},status:{width:96,field:2},
-  plan:{width:80},fact:{width:80}
-};
-const sourceData = [
-  ['TR-01', 'Альфа', 'В работе'],
-  ['TR-01', 'Альфа', 'В работе'],
-  ['TR-02', 'Бета', 'Согласовано'],
-  ['TR-02', 'Бета', 'Черновик'],
-  ['TR-03', 'Гамма', 'В работе'],
-  ['TR-03', 'Гамма', 'Согласовано'],
-  ['TR-04', 'Дельта', 'В работе'],
-  ['TR-04', 'Дельта', 'Черновик'],
-];
-const number = new Intl.NumberFormat('ru-RU');
-const rowNumberWidth = 28;
-const clone = value => JSON.parse(JSON.stringify(value));
-let activeExample = null;
-let focusedExample = null;
-let visibleToast = null;
+const AXES = ['rows', 'columns', 'metrics'];
+const AXIS_RU = { rows: 'Строки', columns: 'Столбцы', metrics: 'Значения' };
+const START_DRAG_TIMEOUT = 200; // как START_DRAG_TIMEOUT в features/ColumnDrag
+const RESIZE_EDGE = 5;          // полоса правой границы заголовка, как в useCanvasHeaderDrag
+const SHIFT_TOLERANCE = 1;
+const EDGE = 0.25;              // края заголовка родителя для сброса «в аналитику» (допущение по D9)
 
-function mountExample(root,withKeyText) {
-  root.append(document.getElementById('example-ui').content.cloneNode(true));
-  const shell = root.querySelector('.grid-shell'), grid = root.querySelector('.grid'), overlay = root.querySelector('.overlay');
-  const preview = root.querySelector('.preview'), previewCard = root.querySelector('.preview-card');
-  const previewDelete = root.querySelector('.preview-delete'), previewPointer = root.querySelector('.preview-pointer');
-  const hint = root.querySelector('.hint'), popup = root.querySelector('.pop'), toast = root.querySelector('.toast');
-  const insertion = root.querySelector('.insertion');
-  const demoButton = root.querySelector('[data-demo]'), resetButton = root.querySelector('[data-reset]');
-  const announcement = root.querySelector('[data-announcement]');
-  grid.setAttribute('aria-labelledby',root.id+'-title');
-  popup.id = root.id+'-menu';
-  demoButton.innerHTML = controlIcons.play+'Показать жест';
-  resetButton.innerHTML = controlIcons.reset+'Сбросить';
-  resetButton.title = 'Восстановить исходную таблицу';
-  let state = {tree:clone(originalTree),mode:'key-text'};
-  let layout, session = null, popupAnchor = null, popupActions = [], autoFrame = 0, demoFrame = 0;
-  let undoState = null, toastTimer = 0, suppressClickUntil = 0;
-  let headCells = new Map(), headRows = [];
-  const announce = message => { announcement.textContent = message; };
-  const example = {cancel:()=>endDrag(false)};
+const LOCK = '<svg class="lkw" width="11" height="11" viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2h1.5v7.5h-11V7H4zm2 0h4V5a2 2 0 0 0-4 0v2z" fill="currentColor"/></svg>';
+const TRASH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg>';
+const GRIP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg>';
+const CURSOR = '<svg width="20" height="23" viewBox="0 0 20 23"><path d="M2 1v17l4.2-4.3 2.9 6.8 3-1.3-2.9-6.7H17z" fill="#111827" stroke="#fff" stroke-width="1.5"/></svg>';
 
-  function partsFor(id,mode) {
-    if (!withKeyText||id!=='tribe') return [columnsById[id]];
-    return mode==='text-key'?[keyText[1],keyText[0]]:keyText;
+/* ================= данные для таблицы ================= */
+const VALUES = {
+  'Трайб': ['Альфа', 'Бета'], 'Продукт': ['Виджет', 'Платформа'], 'Год': ['2024', '2025'], 'Квартал': ['1 кв.', '2 кв.'],
+  'Канал': ['Веб', 'Мобильный'], 'Команда': ['Команда 1', 'Команда 2'], 'Подразделение': ['Блок А', 'Блок Б'],
+  Title: ['Задача A', 'Задача B'], ID: ['EPM-1', 'EPM-2'], Developer: ['Иванов', 'Петрова'], Status: ['New', 'Done'], Author: ['Сидоров', 'Лебедев'],
+  'Активно': ['да', 'нет'], 'Код': ['101', '202'],
+};
+const KEYS = { 'Трайб': ['TRB-1', 'TRB-2'], 'Продукт': ['PRD-1', 'PRD-2'] };
+const val = (name) => VALUES[name] || [name + ' 1', name + ' 2'];
+const keyOf = (name, i) => (KEYS[name] || [name + '-1', name + '-2'])[i];
+const dval = (name, i) => val(name)[i % val(name).length];
+
+/* ================= модель view_params ================= */
+const entry = (id, name, type, o = {}) => ({
+  id, name, type, parent: o.parent || null, display: o.display || 'KEY', group: o.group || null,
+  groupParent: o.groupParent || null, locked: !!o.locked, sort: o.sort || null, aggregate: o.aggregate || null,
+});
+const A = (id, name, o = {}) => entry(id, name, 'ANALYTIC', o);
+const DA = (id, name, parent, o = {}) => entry(id, name, 'DISPLAY', { ...o, parent });
+const NAV = (id, name, parent, o = {}) => entry(id, name, 'NAV', { ...o, parent });
+const M = (id, name, o = {}) => entry(id, name, 'METRIC', { ...o, aggregate: 'SUM' });
+
+function st(o = {}) {
+  return {
+    mode: o.mode || 'olap',
+    rows: o.rows || [], columns: o.columns || [], metrics: o.metrics || [],
+    locks: { rows: false, columns: false, metrics: false, ...(o.locks || {}) },
+    filters: o.filters || [],
+    edit: { enabled: false, unsaved: false, ...(o.edit || {}) },
+    pinned: !!o.pinned, slowLoad: !!o.slowLoad,
+    widths: o.widths || {},
+  };
+}
+const axesOf = (s) => ({ rows: s.rows, columns: s.columns, metrics: s.metrics });
+
+let state, rt, current = null, marks = {}, loadToken = 0, runToken = 0, testToken = 0, FAST = false, demoActive = false;
+function resetRt() {
+  rt = { loading: false, dirty: false, requests: 0, dragsStarted: 0, gestures: 0, checks: [], modals: 0, warnings: 0, toasts: [], snapshot: '', t0: Date.now(), modal: null, toast: null };
+}
+
+/* ---- блоки оси: аналитика с дисплейными атрибутами, группировка, навигационная запись, метрика ---- */
+function blocks(list) {
+  const out = [];
+  for (const e of list) {
+    const owner = e.type === 'DISPLAY' || (e.type === 'ANALYTIC' && e.group && e.groupParent)
+      ? out.find((b) => b.entries.some((x) => x.id === (e.type === 'DISPLAY' ? e.parent : e.groupParent)) || b.entries[0].group === e.group && e.group) : null;
+    if (owner) { owner.entries.push(e); continue; }
+    const kind = e.type === 'METRIC' ? 'metric' : e.type === 'NAV' ? 'nav' : e.type === 'ANALYTIC' && e.group ? 'group' : 'analytic';
+    out.push({ id: e.id, kind, entries: [e] });
   }
-  function describeTree(tree,mode) {
-    const nodes = new Map(), columns = [];
-    let rowCount = 1;
-    function walk(items,parentId,baseLevel) {
-      items.forEach((node,index)=>{
-        const start = columns.length;
-        const depth = baseLevel+(node.offset||0);
-        const parts = node.children?[]:partsFor(node.id,mode);
-        const entry = {node,id:node.id,parentId,depth,index,parts};
-        nodes.set(node.id,entry);
-        if (node.children) {
-          walk(node.children,node.id,depth+1);
-        } else {
-          parts.forEach(col=>columns.push({...col,id:node.id}));
-          rowCount = Math.max(rowCount,depth+(parts.length>1?2:1));
-        }
-        entry.span = columns.length-start;
+  let i = 0;
+  for (const b of out) { b.start = i; i += b.entries.length; b.end = i; }
+  return out;
+}
+function findEntry(s, id) {
+  for (const ax of AXES) { const e = s[ax].find((x) => x.id === id); if (e) return { entry: e, axis: ax }; }
+  return null;
+}
+const blockOf = (list, id) => blocks(list).find((b) => b.entries.some((e) => e.id === id)) || null;
+const nm = (s, id) => { const f = findEntry(s, id); return f ? f.entry.name : id; };
+const names = (l) => l.map((e) => e.name).join('», «');
+const idsOf = (l) => l.map((e) => e.id).join(',');
+
+/* ---- что взятый заголовок означает как перенос ---- */
+const parseGrab = (str) => { const [t, id] = str.split(':'); return { t, id }; };
+function describeGrab(s, g) {
+  const f = findEntry(s, g.id);
+  const b = blockOf(s[f.axis], g.id);
+  return { g, id: g.id, entry: clone(f.entry), axis: f.axis, blockId: b.id, kind: f.entry.type === 'DISPLAY' ? 'da' : b.kind, title: f.entry.name };
+}
+/* ---- canDragEntity, расширенный по D11 ---- */
+function canStartDrag(s, g) {
+  const f = findEntry(s, g.id);
+  if (!f) return { ok: false, reason: 'запись не найдена' };
+  const e = f.entry;
+  if (s.locks[f.axis]) return { ok: false, reason: `ось «${AXIS_RU[f.axis]}» заблокирована (${f.axis}AreLocked)` };
+  if (e.locked) return { ok: false, reason: `у «${e.name}» is_locked = true` };
+  const b = blockOf(s[f.axis], e.id);
+  if (g.t === 'da') {
+    const p = findEntry(s, e.parent);
+    if (p && p.entry.locked) return { ok: false, reason: `дисплейный атрибут «${e.name}» не открепляется: у его аналитики is_locked = true` };
+    return { ok: true };
+  }
+  const lm = b ? b.entries.find((x) => x.locked && x.id !== e.id) : null;
+  if (lm) return { ok: false, reason: `в ${b.kind === 'group' ? 'группировке' : 'блоке аналитики'} есть элемент с is_locked = true («${lm.name}»)` };
+  return { ok: true };
+}
+
+/* ---- планировщик одиночного переноса в слот «между» (модель раздела 7 olap-settings) ---- */
+function planner(s, d, place) {
+  const ax = { rows: clone(s.rows), columns: clone(s.columns), metrics: clone(s.metrics) };
+  const src = ax[d.axis];
+  const idx = src.findIndex((e) => e.id === d.id);
+  if (idx < 0) return null;
+  let moved;
+  if (d.kind === 'analytic' || d.kind === 'group') {
+    moved = blockOf(src, d.id).entries;
+    moved.forEach((e) => src.splice(src.indexOf(e), 1));
+  } else {
+    moved = [src.splice(idx, 1)[0]];
+    if (d.kind === 'da') moved[0].type = 'NAV'; // вне блока своей аналитики дисплейный атрибут становится навигационной записью
+  }
+  if (place.type === 'into') {
+    const f = findEntry(ax, place.parentId);
+    const tgt = ax[f.axis];
+    let i = tgt.findIndex((x) => x.id === place.parentId) + 1;
+    while (i < tgt.length && tgt[i].type === 'DISPLAY' && tgt[i].parent === place.parentId) i++;
+    tgt.splice(i, 0, { ...moved[0], type: 'DISPLAY', parent: place.parentId });
+    return ax;
+  }
+  const tgt = ax[place.axis];
+  if (d.kind === 'group' && tgt.some((e) => e.group)) return { rejected: 'groupLimit' };
+  if (place.type === 'zone') { tgt.push(...moved); return ax; }
+  const anchor = blocks(tgt).find((b) => b.id === place.anchor);
+  if (!anchor) return null;
+  tgt.splice(place.edge === 'after' ? anchor.end : anchor.start, 0, ...moved);
+  return ax;
+}
+function diffKind(s, ax, d) {
+  if (sig(axesOf(s)) === sig(ax)) return 'same';
+  const norm = (list) => list.map((e) => (e.id === d.id ? { ...e, type: 'X' } : e));
+  for (const k of AXES) if (sig(norm(s[k])) !== sig(norm(ax[k]))) return 'change';
+  return 'typeOnly';
+}
+
+/* ---- место под курсором ---- */
+function unitsOf(axis, id) {
+  const u = $$(`[data-unit="${axis}:${id}"]`).map((el) => ({ el, own: el.dataset.own === '1', r: el.getBoundingClientRect() }));
+  u.sort((a, b) => (axis === 'rows' ? a.r.left - b.r.left : a.r.top - b.r.top));
+  return u;
+}
+function placeAt(d, hit, x, y) {
+  const u = unitsOf(hit.axis, hit.id);
+  if (!u.length) return null;
+  const horiz = hit.axis === 'rows';
+  let best = 0, bd = Infinity;
+  u.forEach((it, i) => {
+    const c = horiz ? it.r.left + it.r.width / 2 : it.r.top + it.r.height / 2;
+    const dist = Math.abs((horiz ? x : y) - c);
+    if (dist < bd) { bd = dist; best = i; }
+  });
+  const it = u[best], last = u.length - 1;
+  const p = horiz ? (x - it.r.left) / it.r.width : (y - it.r.top) / it.r.height;
+  
+  const point = horiz ? x : y;
+  const seam = u.slice(0,-1).some((item, index) => {
+    const next = u[index+1].r;
+    const edge = horiz ? (item.r.right+next.left)/2 : (item.r.bottom+next.top)/2;
+    return Math.abs(point-edge)<=3;
+  });
+  if (seam) return {type:'inside', axis:hit.axis, anchor:hit.id};
+  if (d.kind === 'nav' && d.entry.parent === hit.id && it.own && p > EDGE && p < 1 - EDGE) return { type: 'into', parentId: hit.id };
+  const firstHalf = p < 0.5;
+  if (best === 0 && firstHalf) return { type: 'slot', axis: hit.axis, anchor: hit.id, edge: 'before' };
+  if (best === last && !firstHalf) return { type: 'slot', axis: hit.axis, anchor: hit.id, edge: 'after' };
+  return { type: 'inside', axis: hit.axis, anchor: hit.id };
+}
+function planCheck(s, d, place) {
+  const plan = planner(s, d, place);
+  if (!plan) return { accept: false, reason: 'Планировщик не вернул результат' };
+  if (plan.rejected) return { accept: false, reason: 'Планировщик правой панели отклоняет: в целевой оси уже настроена группировка', reject: 'groupLimit', place };
+  const k = diffKind(s, plan, d);
+  if (k === 'same') return { accept: false, reason: 'Без изменений: место сразу перед или сразу после самого переносимого блока', place };
+  if (k === 'typeOnly') return { accept: false, reason: 'Без изменений по положению: атрибут уже стоит на этом месте', place };
+  return { accept: true, place, plan };
+}
+function evaluate(s, d, x, y, hit) {
+  const no = (reason, extra = {}) => ({ accept: false, reason, ...extra });
+  if (hit.kind === 'outside') return no('Вне таблицы: сброс удалит аналитику из развёртки', { outside: true });
+  if (s.mode === 'olap' && d.axis === 'metrics') return no('Метрики OLAP не меняют порядок в таблице');
+  if (hit.kind === 'zone') {
+    if (s.locks[hit.axis]) return no(`Пустая ось «${AXIS_RU[hit.axis]}» заблокирована — зона переноса не показывается`);
+    const r = planCheck(s, d, { type: 'zone', axis: hit.axis });
+    if (r.reject === 'groupLimit') r.reason = 'Планировщик правой панели отклоняет: в целевой оси уже настроена группировка';
+    return r;
+  }
+  if (hit.kind === 'metric') return no('Заголовки метрик OLAP — не место вставки');
+  if (hit.kind !== 'block') {
+    const ta = $('#tableArea');
+    if (s.mode === 'olap' && !s.columns.length && s.locks.columns && ta && y < ta.getBoundingClientRect().top + 44) {
+      return no('Пустая ось «Столбцы» заблокирована — зона переноса не показывается, место не обозначается');
+    }
+    return no('Область не является местом вставки (данные, номера строк, угловая область шапки)');
+  }
+  if (s.locks[hit.axis]) return no(`Целевая ось «${AXIS_RU[hit.axis]}» заблокирована — ось не принимает перенос`);
+  if (hit.axis === d.axis && hit.id === d.blockId) return no('Собственный блок: перенос не изменит развёртку');
+  const place = placeAt(d, hit, x, y);
+  if (!place) return no('Область не является местом вставки');
+  if (place.type === 'inside') return no('Место внутри блока аналитики (группировки): не принимается');
+  if (place.type === 'into') {
+    if (findEntry(s, place.parentId).entry.locked) return no('Сброс «в аналитику» на аналитику с is_locked = true не принимается');
+    return { accept: true, place, plan: planner(s, d, place) };
+  }
+  return planCheck(s, d, place);
+}
+function coarseHit(x, y) {
+  const el = document.elementFromPoint(x, y);
+  if (x<0 || y<0 || x>=innerWidth || y>=innerHeight) return {kind:'none'};
+  if (!el || !el.closest('#tableArea')) return {kind:'outside'};
+  const z = el.closest('[data-zone]');
+  if (z) return { kind: 'zone', axis: z.dataset.zone };
+  const b = el.closest('[data-block],[data-unit]');
+  if (b) { const [axis, id] = (b.dataset.unit || b.dataset.block).split(':'); if (axis) return { kind: 'block', axis, id }; }
+  if (el.closest('[data-metric]')) return { kind: 'metric' };
+  return { kind: 'none' };
+}
+function placeLabel(s, p) {
+  if (!p) return '';
+  if (p.type === 'zone') return `в зону «${AXIS_RU[p.axis]}»`;
+  if (p.type === 'into') return `в аналитику «${nm(s, p.parentId)}»`;
+  return `${p.edge === 'before' ? 'перед' : 'после'} «${nm(s, p.anchor)}» (${AXIS_RU[p.axis]})`;
+}
+
+const displayParts = (e) => e.display === 'KEY_TEXT' ? ['key', 'text'] : e.display === 'TEXT_KEY' ? ['text', 'key'] : [];
+const partLabels = {key: 'Ключ', text: 'Текст'};
+const entityType = (e) => ({DISPLAY: 'da', NAV: 'nav', METRIC: 'm', ANALYTIC: 'a'})[e.type];
+const orderedValues = (e) => {
+  const values = val(e.name).map((value, i) => ({value, i}));
+  return e.sort === 'desc' ? values.reverse() : values;
+};
+const visAttr = (axis, e, blockId) => `data-owner="${axis}:${blockId}" data-entity="${e.id}"`;
+const grabAttr = (s, e) => {
+  const type = entityType(e);
+  const check = canStartDrag(s, {t: type, id: e.id});
+  return `data-grab="${type}:${e.id}" data-title="${esc(e.name)}"${check.ok ? '' : ' data-locked title="' + esc(check.reason) + '"'}`;
+};
+const grip = (s, e, part) => {
+  const check = canStartDrag(s, {t: entityType(e), id: e.id});
+  const label = `Переместить «${e.name}»${part ? ' · ' + partLabels[part] : ''}`;
+  return `<button type="button" class="grip" aria-label="${esc(label)}"${check.ok ? '' : ' data-grip-disabled aria-disabled="true" tabindex="-1"'}>${check.ok ? GRIP : LOCK}</button>`;
+};
+function heading(s, e, part) {
+  const text = part ? partLabels[part] : e.name;
+  return grip(s, e, part) + `<span class="grab-title">${esc(text)}</span>`
+    + (!part && e.sort ? `<span class="axis-tag" title="Сортировка ${e.sort === 'desc' ? 'по убыванию' : 'по возрастанию'}">${e.sort === 'desc' ? '↓' : '↑'}</span>` : '');
+}
+function combos(s) {
+  let out = [{indices: {}, labels: {}}];
+  for (const {e, b} of columnEntries(blocks(s.columns))) {
+    if (e.type === 'DISPLAY') {
+      out = out.map(({indices, labels}) => ({indices, labels: {...labels, [e.id]: dval(e.name, indices[e.parent] ?? indices[b.id] ?? 0)}}));
+      continue;
+    }
+    const group = b.kind === 'group' ? b.entries.filter((item) => item.type === 'ANALYTIC') : [];
+    out = out.flatMap(({indices, labels}) => orderedValues(e).map(({value, i}) => ({
+      indices: {...indices, [e.id]: i},
+      labels: {...labels, [e.id]: group.length ? group.map((item) => dval(item.name, i)).join(' / ') : value},
+    }))).slice(0, 6);
+  }
+  return out;
+}
+function stripHtml(e, part, combinations, metricCount) {
+  const cells = [];
+  for (const c of combinations) {
+    const label = part === 'key' ? keyOf(e.name, c.indices[e.id] || 0) : c.labels[e.id];
+    const last = cells.at(-1);
+    if (last && last.label === label) last.count++;
+    else cells.push({label, count: 1});
+  }
+  return `<span class="in vrow">${cells.map(({label, count}) =>
+    `<span class="vc" style="grid-column:span ${count * metricCount}" data-value="${esc(label)}" title="${esc(label)}"><span class="vt">${esc(label)}</span></span>`
+  ).join('')}</span>`;
+}
+function columnEntries(axisBlocks) {
+  return axisBlocks.flatMap((b) => b.entries.filter((e) => b.kind !== 'group' || !e.groupParent || e.type === 'DISPLAY').map((e) => ({e, b})));
+}
+function dataRows(entries) {
+  let rows = [{cells: {}, labels: {}}];
+  for (const {e, b} of entries) {
+    if (e.type === 'METRIC') continue;
+    if (e.type === 'DISPLAY') {
+      rows = rows.map(({cells, labels}) => ({cells, labels: {...labels, [e.id]: dval(e.name, cells[e.parent]?.i ?? cells[b.id]?.i ?? 0)}}));
+      continue;
+    }
+    const chain = b.kind === 'group' ? b.entries.filter((item) => item.type === 'ANALYTIC') : [];
+    rows = rows.flatMap(({cells, labels}) => orderedValues(e).flatMap(({value, i}) => {
+      const group = chain.length ? chain : [e];
+      return group.map((entry, depth) => ({
+        cells: {...cells, [e.id]: {i, depth}},
+        labels: {...labels, [e.id]: depth ? dval(entry.name, i) : value},
+      }));
+    })).slice(0, 9);
+  }
+  return rows;
+}
+function tableHtml(s) {
+  const drag = Drag.phase === 'dragging' ? Drag.drag : null;
+  const olap = s.mode === 'olap';
+  const entries = columnEntries(blocks(s.rows));
+  const rowsZone = !!(olap && drag && drag.kind !== 'metric' && !s.rows.length && !s.locks.rows);
+  const colsZone = !!(olap && drag && drag.kind !== 'metric' && !s.columns.length && !s.locks.columns);
+  const combinations = olap ? combos(s) : [];
+  const metrics = olap ? s.metrics : [];
+  const axisColumns = olap ? columnEntries(blocks(s.columns)) : [];
+  const tracks = [{id: '#', width: olap && !entries.length && axisColumns.length ? 114 : 30}];
+  const positions = new Map();
+  if (rowsZone) tracks.push({id: 'zone', width: 110});
+  for (const {e, b} of entries) {
+    positions.set(e.id, tracks.length + 1);
+    if (displayParts(e).length) {
+      tracks.push({id: e.id + ':a', width: 80}, {id: e.id + ':b', width: 80});
+    } else {
+      const width = b.kind === 'group' && b.id === e.id ? 205 : e.type === 'ANALYTIC' ? 124 : 112;
+      tracks.push({id: e.id, width});
+    }
+  }
+  const metricsStart = tracks.length + 1;
+  const metricCells = combinations.flatMap((combination) => metrics.map((metric) => ({combination, metric})));
+  metricCells.forEach((_, i) => tracks.push({id: 'm' + i, width: 110}));
+  const empty = !entries.length && !metricCells.length;
+  if (empty || olap && !metricCells.length && (axisColumns.length || colsZone)) {
+    tracks.push({id: 'empty', width: 174});
+  }
+  const end = tracks.length + 1;
+  const columnLevels = axisColumns.flatMap(({e, b}) => {
+    const parts = displayParts(e);
+    return parts.length ? parts.map((part) => ({e, b, part})) : [{e, b, part: null}];
+  });
+  const colLevelCount = columnLevels.length + (colsZone ? 1 : 0);
+  const labelsRow = colLevelCount + 1;
+  const dual = entries.some(({e}) => displayParts(e).length);
+  const headingRows = dual ? 2 : 1;
+  const firstDataRow = labelsRow + headingRows;
+  const data = dataRows(entries);
+  const out = [];
+  function put(content, x, y, cls = '', attrs = '', width = 1, height = 1) {
+    if (width < 1) return;
+    out.push(`<div class="cell ${cls}" ${attrs} style="grid-column:${x} / span ${width};grid-row:${y} / span ${height}">${content}</div>`);
+  }
+
+  columnLevels.forEach(({e, b, part}, i) => {
+    const row = i + 1;
+    const type = visAttr('columns', e, b.id);
+    const chain = b.kind === 'group' && e.id === b.id ? b.entries.filter((item) => item.type === 'ANALYTIC') : [];
+    const label = chain.length
+      ? `<span class="in chain">${chain.map((item) => `<span class="seg" ${grabAttr(s, item)}>${heading(s, item)}</span>`).join('<span aria-hidden="true">›</span>')}</span>`
+      : `<span class="in">${heading(s, e, part)}${part ? '<span class="axis-tag">' + esc(e.name) + '</span>' : ''}</span>`;
+    put(label, 1, row, 'h band grab-cell', type + (chain.length ? '' : ' ' + grabAttr(s, e)), metricsStart - 1);
+    put(stripHtml(e, part, combinations, Math.max(metrics.length, 1)), metricsStart, row,
+      'strip', `${type} data-unit="columns:${b.id}" data-own="${e.type === 'DISPLAY' ? 0 : 1}"`, end - metricsStart);
+  });
+  if (colsZone) put('Столбцы · перетащите сюда', 1, colLevelCount, 'h zone', 'data-zone="columns"', end - 1);
+
+  put('', 1, labelsRow, 'h num', '', 1, headingRows);
+  if (rowsZone) put('Строки', 2, labelsRow, 'h zone', 'data-zone="rows"', 1, headingRows);
+  for (const {e, b} of entries) {
+    const pos = positions.get(e.id);
+    const type = visAttr('rows', e, b.id);
+    const parts = displayParts(e);
+    const own = e.type === 'DISPLAY' ? 0 : 1;
+    const unit = `data-unit="rows:${b.id}" data-own="${own}"`;
+    const item = grabAttr(s, e);
+    if (b.kind === 'group' && e.id === b.id) {
+      const analyses = b.entries.filter((entry) => entry.type === 'ANALYTIC');
+      const labels = analyses.map((item) =>
+        `<span class="seg" ${grabAttr(s, item)} ${unit}>${heading(s, item)}</span>`);
+      put(`<span class="in chain">${labels.join('<span aria-hidden="true">›</span>')}</span>`,
+        pos, labelsRow, 'h band grab-cell', `${type} data-block="rows:${b.id}"`, 1, headingRows);
+    } else if (parts.length) {
+      put(`<span class="in">${heading(s, e)}</span>`,
+        pos, labelsRow, 'h band grab-cell', `${type} ${item} data-block="rows:${b.id}"`, 2);
+      parts.forEach((part, i) => {
+        put(`<span class="in">${heading(s, e, part)}</span>`, pos+i, labelsRow+1, 'h grab-cell',
+          `${type} ${item} ${unit} data-sub="${part}" data-leaf="1" data-col="${e.id}:${i ? 'b' : 'a'}"`);
+      });
+    } else {
+      put(`<span class="in">${heading(s, e)}${e.type === 'METRIC' ? '<span class="axis-tag">Σ</span>' : ''}</span>`,
+        pos, labelsRow, 'h grab-cell', `${type} ${item} ${unit} data-leaf="1" data-col="${e.id}"`, 1, headingRows);
+    }
+  }
+  metricCells.forEach(({metric}, i) => {
+    put(`<span class="in">${heading(s, metric)}</span>`, metricsStart+i, labelsRow, 'h grab-cell',
+      `${visAttr('metrics', metric, metric.id)} ${grabAttr(s, metric)} data-metric data-leaf="1" data-col="m${i}"`, 1, headingRows);
+  });
+  if (empty) put('Нет колонок', end-1, labelsRow, 'h', '', 1, headingRows);
+  else if (!metricCells.length && end > metricsStart && olap) put('Нет метрик', end-1, labelsRow, 'h', '', 1, headingRows);
+
+  function metricValue(row, metric, combination = {labels: {}}) {
+    // Значения привязаны к координатам аналитик, а не к позиции столбца.
+    const labels = {...row.labels, ...combination.labels};
+    const key = [metric.id, ...Object.keys(labels).sort().map((id) => id + ':' + labels[id])].join('|');
+    const hash = Array.from(key).reduce((n, ch) => (Math.imul(n, 31) + ch.codePointAt(0)) >>> 0, 0);
+    return 40 + hash % 900;
+  }
+  if (!empty) data.forEach((row, i) => {
+    const y = firstDataRow + i;
+    put(String(i+1), 1, y, 'num');
+    if (rowsZone) put('', 2, y, 'zone-body');
+    entries.forEach(({e, b}) => {
+      const x = positions.get(e.id);
+      const attrs = visAttr('rows', e, b.id) + ' data-data';
+      const parts = displayParts(e);
+      if (parts.length) {
+        parts.forEach((part, j) => put(esc(part === 'key' ? keyOf(e.name,row.cells[e.id].i) : row.labels[e.id]), x+j, y, 'dim', attrs));
+      } else if (e.type === 'METRIC') {
+        put(String(metricValue(row,e)), x, y, 'numc', attrs);
+      } else {
+        const content = esc(row.labels[e.id] ?? '');
+        const depth = row.cells[e.id]?.depth || 0;
+        put(depth ? `<span style="padding-left:12px">${content}</span>` : content, x, y, 'dim', attrs);
+      }
+    });
+    metricCells.forEach(({combination, metric}, j) =>
+      put(String(metricValue(row,metric,combination)), metricsStart+j, y, 'numc', visAttr('metrics',metric,metric.id) + ' data-data'));
+  });
+
+  if (!empty && (metricCells.length || entries.some(({e}) => e.type === 'METRIC'))) {
+    const y = firstDataRow + data.length;
+    put('', 1, y, 'num total');
+    const left = metricsStart - 2;
+    if (left > 0 && metricCells.length) put('Итого', 2, y, 'total', '', left);
+    metricCells.forEach(({combination, metric}, j) => put(String(data.reduce((sum,row) => sum + metricValue(row,metric,combination),0)),
+      metricsStart+j, y, 'numc total', visAttr('metrics',metric,metric.id)));
+    if (!metricCells.length) {
+      entries.forEach(({e},j) => {
+        const x = positions.get(e.id);
+        const value = e.type === 'METRIC' ? data.reduce((sum,row) => sum + metricValue(row,e),0) : j === 0 ? 'Итого' : '';
+        put(String(value), x, y, e.type === 'METRIC' ? 'numc total' : 'total', visAttr('rows',e,e.id), displayParts(e).length || 1);
       });
     }
-    walk(tree,null,0);
-    return {nodes,columns,rowCount};
   }
-  function format(col,index) {
-    if (col.field!==undefined) return sourceData[index][col.field];
-    const base = 8300+(index*3167)%31700;
-    const diff = (index*547)%5353-1900;
-    return col.id==='plan'?base:base+diff;
+  const widths = tracks.map(({id,width}) => s.widths[id] || width);
+  const minimumWidth = widths.reduce((total,width) => total+width,0);
+  const gridWidths = widths.map((width,i) => i === 0 || s.widths[tracks[i].id]
+    ? width + 'px' : `minmax(${width}px,${width}fr)`).join(' ');
+  return `<div id="tableArea" class="grid-shell" role="region" aria-label="Таблица" tabindex="0"><div class="grid" id="grid" style="width:max(100%,${minimumWidth}px);grid-template-columns:${gridWidths};grid-auto-rows:var(--row)">${out.join('')}<div id="ovl" aria-hidden="true"></div>${rt.loading ? '<div class="load" role="status"><i></i>Загрузка данных…</div>' : ''}</div></div>`;
+}
+
+function stageHtml(s) {
+  const showReport = ['Ж10.1','Ж10.2','Ж10.3','Ж10.4','Ж11.1'].includes(current.id);
+  const marker = rt.dirty ? 'Ракурс изменён' : 'Мой ракурс';
+  const pinned = s.pinned ? 'Области закреплены' : rt.dirty ? 'Закрепление сброшено' : '';
+  const report = showReport ? `<div class="report-state"><span>${marker}</span>
+    ${current.id === 'Ж10.4' ? '<button type="button" data-tab="other">Другой ракурс</button>' : ''}
+    ${s.edit.unsaved ? '<span>Есть несохранённые изменения ячеек</span>' : ''}
+    ${pinned ? '<span>' + pinned + '</span>' : ''}</div>` : '';
+  const settings = ['Ж10.1','Ж11.1'].includes(current.id) ? `<details><summary>Настройка таблицы</summary>
+    <div class="settings">${AXES.map((axis) => `<section><b>${AXIS_RU[axis]}</b>
+      <p>${s[axis].map((e) => esc(e.name)).join(', ') || 'Пусто'}</p></section>`).join('')}</div></details>` : '';
+  const message = rt.toast ? `<div class="toast" role="status">${esc(rt.toast)}${rt.undo ? '<button type="button" id="undo">Отменить</button>' : ''}</div>` : '';
+  return `${report}${tableHtml(s)}<div id="outside" aria-hidden="true"></div>${settings}${message}`;
+}
+function renderStage() {
+  const old = $('#tableArea');
+  const top = old?.scrollTop || 0, left = old?.scrollLeft || 0;
+  const settingsOpen = $('#stage details')?.open || false;
+  const focusLabel = document.activeElement?.closest('#grid button')?.getAttribute('aria-label');
+  const stage = $('#stage');
+  stage.innerHTML = stageHtml(state);
+  const area = $('#tableArea');
+  area.scrollLeft = left;
+  area.scrollTop = top;
+  if (settingsOpen && $('#stage details')) $('#stage details').open = true;
+  if (focusLabel) {
+    $$('#grid button').find((button) => button.getAttribute('aria-label') === focusLabel)?.focus({preventScroll:true});
   }
-  function headerMarkup(entry,rowCount) {
-    const {id,node,depth,span} = entry;
-    const classes = node.children||span>1?' class="group"':'';
-    const rows = node.children||span>1?1:rowCount-depth;
-    return '<th'+classes+' data-node="'+id+'" colspan="'+span+'" rowspan="'+rows+'" scope="col">'+
-      '<div class="label"><button type="button" class="grip" data-handle="'+id+'" aria-controls="'+popup.id+'" aria-expanded="false" aria-label="Переместить «'+names[id]+'»" title="Переместить «'+names[id]+'»">'+gripIcon+'</button><span>'+names[id]+'</span></div></th>';
-  }
-  function fitColumns() {
-    const table = grid.querySelector('table');
-    const tableColumns = table.querySelectorAll('col');
-    const minDataWidth = layout.columns.reduce((sum,col)=>sum+col.width,0);
-    const dataWidth = Math.max(minDataWidth,grid.clientWidth-rowNumberWidth);
-    table.style.width = (rowNumberWidth+dataWidth)+'px';
-    let minEdge = 0, edge = 0;
-    layout.columns.forEach((col,i)=>{
-      minEdge += col.width;
-      const nextEdge = Math.round(dataWidth*minEdge/minDataWidth);
-      tableColumns[i+1].style.width = (nextEdge-edge)+'px';
-      edge = nextEdge;
+  document.body.classList.toggle('dragging', Drag.phase === 'dragging');
+  if (Drag.phase === 'dragging') {
+    const d = Drag.drag;
+    $$('#grid [data-owner]').forEach((el) => {
+      const match = d.kind === 'da' ? el.dataset.entity === d.id : el.dataset.owner === d.axis + ':' + d.blockId;
+      if (match) el.classList.add('source');
     });
+    area.addEventListener('scroll', () => {
+      if (!demoActive && Drag.phase === 'dragging' && Drag.last) Drag.update(Drag.last.x,Drag.last.y);
+    }, {passive:true});
   }
-  function render() {
-    const left = grid.scrollLeft, top = grid.scrollTop;
-    layout = describeTree(state.tree,state.mode);
-    const {nodes,columns,rowCount} = layout;
-    const rows = Array.from({length:rowCount},()=>[]);
-    rows[0].push('<th class="index" aria-label="Номер строки" rowspan="'+rowCount+'"></th>');
-    for (const entry of nodes.values()) {
-      const {id,node,depth,span,parts} = entry;
-      if (node.offset) {
-        rows[depth-node.offset].push('<th class="level-gap" data-gap="'+id+'" colspan="'+span+'" rowspan="'+node.offset+'" aria-hidden="true"></th>');
-      }
-      rows[depth].push(headerMarkup(entry,rowCount));
-      if (parts.length>1) {
-        for (const part of parts) {
-          rows[depth+1].push('<th class="part" data-part="'+id+'" rowspan="'+(rowCount-depth-1)+'" scope="col">'+part.label+'</th>');
-        }
-      }
+  $('#undo')?.addEventListener('click', () => {
+    const undo = rt.undo;
+    rt.toast = null;
+    rt.undo = null;
+    undo();
+  });
+}
+function renderAll() { renderList(); renderCard(); renderStage(); }
+function log(kind, text) {
+  (rt.events ||= []).push({kind,text});
+}
+function hidePreview() { $('#preview').style.display = 'none'; }
+function showPreview(x, y) {
+  const d = Drag.drag;
+  const block = blockOf(state[d.axis], d.id);
+  const related = d.kind === 'group'
+    ? block.entries.filter((entry) => entry.id !== d.id).map((entry) => entry.name)
+    : d.kind === 'analytic'
+      ? [...displayParts(d.entry).map((part) => partLabels[part]), ...block.entries.filter((entry) => entry.type === 'DISPLAY').map((entry) => entry.name)]
+      : [];
+  const preview = $('#preview');
+  preview.innerHTML = `<div class="preview-card"><span class="preview-title">${esc(d.title)}</span>
+    ${related.length ? '<div class="preview-parts">' + related.map((name) => '<span>' + esc(name) + '</span>').join('') + '</div>' : ''}
+    </div><span class="preview-delete" hidden>${TRASH}</span>`;
+  preview.style.display = 'flex';
+  movePreview(x,y);
+}
+function movePreview(x,y) {
+  const preview = $('#preview');
+  const {width,height} = preview.getBoundingClientRect();
+  const left = x + 14 + width <= innerWidth - 8 ? x + 14 : x - width - 14;
+  const top = y + 9 + height <= innerHeight - 8 ? y + 9 : y - height - 9;
+  preview.style.left = Math.max(8,Math.min(innerWidth-width-8,left)) + 'px';
+  preview.style.top = Math.max(8,Math.min(innerHeight-height-8,top)) + 'px';
+}
+let toastTimer = 0, pendingLoad = null;
+function toast(text, key, undo = null) {
+  rt.toast = text;
+  rt.undo = undo;
+  rt.toasts.push(key);
+  renderStage();
+  if (FAST) return;
+  const active = rt;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    if (rt !== active) return;
+    rt.toast = null;
+    rt.undo = null;
+    renderStage();
+  }, 6200);
+}
+function openModal(o) {
+  rt.modal = o;
+  rt.modals++;
+  $('#modalRoot').innerHTML = `<div class="mask"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title">${esc(o.title)}</h2><p>${esc(o.text)}</p>
+    <div class="example-actions"><button id="mCancel" type="button" class="secondary">${esc(o.cancel || 'Отмена')}</button>
+    <button id="mConfirm" type="button">${esc(o.confirm || 'ОК')}</button></div></div></div>`;
+  $('#mCancel').onclick = () => closeModal('cancel');
+  $('#mConfirm').onclick = () => closeModal('confirm');
+  $('#mCancel').focus();
+}
+function closeModal(how) {
+  const m = rt.modal;
+  rt.modal = null;
+  $('#modalRoot').innerHTML = '';
+  if (how === 'confirm') m?.onConfirm?.();
+  if (how === 'cancel') m?.onCancel?.();
+}
+function insertionLine(overlay, horizontal, x, y, extent) {
+  const rect = overlay.getBoundingClientRect();
+  const line = document.createElement('i');
+  line.className = 'insertion' + (horizontal ? ' horizontal' : '');
+  line.style.left = x-rect.left+'px';
+  line.style.top = y-rect.top+'px';
+  line.style[horizontal ? 'width' : 'height'] = extent+'px';
+  overlay.appendChild(line);
+}
+function drawOverlays(target) {
+  const overlay = $('#ovl');
+  overlay.replaceChildren();
+  if (!target.accept) return;
+  const p = target.place;
+  if (p.type === 'zone') {
+    const zone = $(`[data-zone="${p.axis}"]`).getBoundingClientRect();
+    const columns = p.axis === 'columns';
+    insertionLine(overlay, columns, zone.left+1, columns ? zone.bottom-1 : zone.top, columns ? zone.width-2 : zone.height);
+    return;
+  }
+  const parent = p.type === 'into' ? findEntry(state,p.parentId) : null;
+  const axis = parent ? parent.axis : p.axis;
+  const units = unitsOf(axis,p.anchor || p.parentId).filter((it) => !parent || it.own);
+  if (!units.length) return;
+  const entireHeader = (unit) => unit.el.closest('.cell')?.getBoundingClientRect() || unit.r;
+  const first = axis === 'rows' ? entireHeader(units[0]) : units[0].r;
+  const last = axis === 'rows' ? entireHeader(units.at(-1)) : units.at(-1).r;
+  if (p.type === 'into') {
+    insertionLine(overlay,true,first.left+6,last.bottom-4,last.right-first.left-12);
+  } else if (axis === 'columns') {
+    insertionLine(overlay,true,first.left,p.edge === 'before' ? first.top+1 : last.bottom-1,last.width);
+  } else {
+    const x = p.edge === 'before' ? units[0].r.left : units.at(-1).r.right - 1;
+    insertionLine(overlay,false,x,first.top,last.bottom-first.top);
+  }
+}
+let autoScrollFrame = 0;
+function scheduleAutoScroll() {
+  cancelAnimationFrame(autoScrollFrame);
+  const tick = () => {
+    if (Drag.phase !== 'dragging' || demoActive || !Drag.last) return;
+    const {x,y} = Drag.last;
+    const area = $('#tableArea');
+    const r = area.getBoundingClientRect();
+    if (y >= r.top && y <= r.bottom && x >= r.left && x <= r.right) {
+      const edge = 24;
+      const dx = x < r.left+edge ? Math.floor((x-r.left-edge)/4)
+        : x > r.right-edge ? Math.ceil((x-r.right+edge)/4) : 0;
+      if (dx) area.scrollLeft += dx;
     }
-    const header = rows.map((row,i)=>'<tr data-level="'+i+'">'+row.join('')+'</tr>').join('');
-    const totalsLabelIndex = columns.findIndex(col=>col.field!==undefined);
-    const totals = columns.map((col,i)=>{
-      const numeric = col.field===undefined;
-      const value = numeric?number.format(sourceData.reduce((sum,_,j)=>sum+format(col,j),0)):i===totalsLabelIndex?'Итого':'';
-      return '<td data-column="'+col.id+'"'+(numeric?' class="num"':'')+'>'+value+'</td>';
-    }).join('');
-    const body = sourceData.map((_,i)=>'<tr><td class="index">'+(i+1)+'</td>'+columns.map(col=>{
-      const value = format(col,i);
-      const numeric = col.field===undefined;
-      const css = numeric?'num':col.id==='tribe'?'dim':'';
-      return '<td class="'+css+'" data-column="'+col.id+'">'+(numeric?number.format(value):value)+'</td>';
-    }).join('')+'</tr>').join('');
-    grid.innerHTML = '<table aria-label="Отчёт"><colgroup><col style="width:'+rowNumberWidth+'px">'+
-      '<col>'.repeat(columns.length)+'</colgroup><thead>'+header+'</thead><tbody>'+
-      body+'<tr class="total"><td class="index"></td>'+totals+'</tr></tbody></table>';
-    fitColumns();
-    headCells = new Map([...grid.querySelectorAll('th[data-node]')].map(el=>[el.dataset.node,el]));
-    headRows = [...grid.querySelectorAll('thead tr')];
-    grid.scrollLeft = left;
-    grid.scrollTop = top;
-    resetButton.disabled = state.mode==='key-text'&&JSON.stringify(state.tree)===JSON.stringify(originalTree);
-  }
-  function siblings(parentId,nodes=layout.nodes) {
-    return parentId===null?state.tree:nodes.get(parentId).node.children;
-  }
-  function baseLevel(parentId,nodes=layout.nodes) {
-    return parentId===null?0:nodes.get(parentId).depth+1;
-  }
-  function setOffset(node,offset) {
-    if (offset>0) node.offset = offset;
-    else delete node.offset;
-  }
-  function statusFor(id,target) {
-    const origin = layout.nodes.get(id);
-    if (!origin) return 'invalid';
-    if (target.kind==='hide') return origin.parts.length<layout.columns.length?'hide':'last';
-    if (target.kind==='wrap') return target.anchorId===id?'same':'place';
-    if (target.kind!=='place') return target.kind;
-    if (origin.parentId===target.parentId&&origin.depth===target.level&&
-        (origin.index===target.index||origin.index+1===target.index)) return 'same';
-    return 'place';
-  }
-  function removeEmptyGroups(items) {
-    return items.filter(node=>{
-      if (!node.children) return true;
-      node.children = removeEmptyGroups(node.children);
-      return node.children.length>0;
-    });
-  }
-  function apply(id,target,focus=false) {
-    const status = statusFor(id,target);
-    if (status!=='place'&&status!=='hide') return false;
-    const origin = layout.nodes.get(id);
-    const from = siblings(origin.parentId);
-    const node = origin.node;
-    undoState = clone(state);
-    // A group header changes which columns it describes. Its old columns stay in place.
-    from.splice(origin.index,1,...(node.children||[]));
-    if (target.kind==='wrap') {
-      const {nodes} = describeTree(state.tree,state.mode);
-      const anchor = nodes.get(target.anchorId);
-      const level = Math.max(target.level,baseLevel(anchor.parentId,nodes));
-      setOffset(node,level-baseLevel(anchor.parentId,nodes));
-      setOffset(anchor.node,anchor.depth-level-1);
-      node.children = [anchor.node];
-      siblings(anchor.parentId,nodes).splice(anchor.index,1,node);
-    } else if (target.kind==='place') {
-      const to = siblings(target.parentId);
-      const index = target.index-(from===to&&origin.index<target.index?1:0);
-      setOffset(node,target.level-baseLevel(target.parentId));
-      to.splice(index,0,node);
+    autoScrollFrame = requestAnimationFrame(tick);
+  };
+  autoScrollFrame = requestAnimationFrame(tick);
+}
+
+/* ================= машина состояний жеста (как features/ColumnDrag) ================= */
+const Drag = {
+  phase: 'idle', timer: 0, down: null, drag: null, target: null, resize: null, hover: null,
+  track(x, y) {
+    const el = document.elementFromPoint(x, y);
+    const g = el && el.closest('#tableArea') ? el.closest('[data-grab]') : null;
+    this.hover = g ? { el: g, x: g.getBoundingClientRect().left } : null;
+  },
+  pointerDown(x, y) {
+    if (this.phase !== 'idle') return;
+    if (rt.modal) { log('warn', 'Открыт диалог подтверждения — перенос не начинается'); return; }
+    const el = document.elementFromPoint(x, y);
+    if (!el || !el.closest('#tableArea')) return;
+    rt.gestures++;
+    if (rt.loading) { log('warn', 'Таблица загружает данные: новое перетаскивание не начинается (D6)'); checkScenario(); return; }
+    const grabEl = el.closest('[data-grab]');
+    if (!grabEl) {
+      log('warn', 'Под курсором нет заголовка аналитики или метрики (значение, данные, номера строк, угловая область) — заголовок не захвачен, превью не появляется');
+      checkScenario(); return;
     }
-    state.tree = removeEmptyGroups(state.tree);
-    render();
-    if (focus) (headCells.get(id)?.querySelector('.grip')||grid).focus({preventScroll:true});
-    if (status==='hide') notify('«'+names[id]+'» скрыто');
-    else announce('«'+names[id]+'» перемещено на уровень '+(layout.nodes.get(id).depth+1));
-    return true;
-  }
-  function viewportRect() {
-    const rect = grid.getBoundingClientRect();
-    return {top:rect.top,left:rect.left,right:rect.left+grid.clientWidth,bottom:rect.top+grid.clientHeight};
-  }
-  function inside(rect,x,y) {
-    return x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom;
-  }
-  function dropAt(id,entry,level,after=false) {
-    while (entry.parentId!==null&&baseLevel(entry.parentId)>level) {
-      entry = layout.nodes.get(entry.parentId);
-    }
-    if (layout.nodes.get(id).node.children) {
-      const anchorId = entry.id===id&&level!==entry.depth?entry.node.children[0].id:entry.id;
-      return {kind:'wrap',anchorId,after,level};
-    }
-    return {kind:'place',parentId:entry.parentId,index:entry.index+(after?1:0),anchorId:entry.id,after,level};
-  }
-  function rowBounds(level) {
-    const row = headRows[level];
-    if (row) return row.getBoundingClientRect();
-    const last = headRows.at(-1).getBoundingClientRect();
-    return {top:last.bottom,bottom:last.bottom+last.height};
-  }
-  function pickTarget(id,x,y,viewport) {
-    if (x<0||y<0||x>innerWidth||y>innerHeight) return {kind:'invalid'};
-    if (!inside(viewport,x,y)) {
-      return {kind:inside(shell.getBoundingClientRect(),x,y)?'invalid':'hide'};
-    }
-    const cell = document.elementFromPoint(x,y)?.closest('th,td');
-    const row = headRows.findIndex(row=>y<row.getBoundingClientRect().bottom);
-    const level = row===-1?headRows.length:row;
-    if (level===headRows.length&&y>=rowBounds(level).bottom) return {kind:'invalid'};
-    const targetId = cell?.dataset.node||cell?.dataset.part||cell?.dataset.gap||cell?.dataset.column;
-    const entry = layout.nodes.get(targetId);
-    if (!entry) return {kind:'invalid'};
-    const rect = headCells.get(targetId).getBoundingClientRect();
-    return dropAt(id,entry,level,x>=rect.left+rect.width/2);
-  }
-  function markSource(id) {
-    headCells.get(id).classList.add('source');
-    grid.querySelectorAll('th[data-part="'+id+'"],td[data-column="'+id+'"]')
-      .forEach(el=>el.classList.add('source'));
-  }
-  function paintInsertion(target,status,viewport) {
-    insertion.hidden = status!=='place';
-    if (insertion.hidden) return;
-    const targetRect = headCells.get(target.anchorId).getBoundingClientRect();
-    const rowRect = rowBounds(target.level);
-    const indexRight = grid.querySelector('th.index').getBoundingClientRect().right;
-    const x = target.after?targetRect.right:targetRect.left;
-    const top = Math.max(viewport.top,rowRect.top), bottom = Math.min(viewport.bottom,rowRect.bottom);
-    const bounds = overlay.getBoundingClientRect();
-    if (x<indexRight-1||x>viewport.right+1||bottom<=top) {
-      insertion.hidden = true;
+    const r = grabEl.getBoundingClientRect();
+    const title = grabEl.dataset.title || grabEl.textContent.trim();
+    if (grabEl.dataset.leaf && r.right - x <= RESIZE_EDGE) {
+      this.phase = 'resizing';
+      this.resize = { key: grabEl.dataset.col, base: state.widths[grabEl.dataset.col] || r.width, x0: x };
+      log('info', `Курсор в полосе ${RESIZE_EDGE} px у правой границы заголовка «${title}»: начато изменение ширины колонки, перенос заголовка не начинается`);
       return;
     }
-    const halfLine = insertion.getBoundingClientRect().width/2;
-    const edge = Math.min(viewport.right-halfLine,Math.max(indexRight+halfLine,x));
-    insertion.style.cssText = 'left:'+(edge-bounds.left)+'px;top:'+(top-bounds.top)+'px;height:'+(bottom-top)+'px';
-  }
-  function updateDrag(x,y) {
-    if (!session?.active) return;
-    const drag = session;
-    drag.x = x;
-    drag.y = y;
-    const viewport = viewportRect();
-    drag.target = pickTarget(drag.id,x,y,viewport);
-    const status = statusFor(drag.id,drag.target);
-    paintInsertion(drag.target,status,viewport);
-    const messages = {hide:'Отпустите, чтобы скрыть «'+names[drag.id]+'»',last:'В таблице должна остаться хотя бы одна колонка'};
-    const message = status==='place'?(drag.target.level===headRows.length?'Новый уровень шапки':'Уровень '+(drag.target.level+1)):messages[status];
-    hint.hidden = !message;
-    if (message) hint.textContent = message;
-    previewDelete.hidden = status!=='hide';
-    const rect = preview.getBoundingClientRect();
-    const left = x+14+rect.width<=innerWidth-8?x+14:x-rect.width-14;
-    const top = y+9+rect.height<=innerHeight-8?y+9:y-rect.height-9;
-    preview.style.left = Math.max(8,Math.min(innerWidth-rect.width-8,left))+'px';
-    preview.style.top = Math.max(8,Math.min(innerHeight-rect.height-8,top))+'px';
-    if (drag.demo) {
-      previewPointer.style.left = (x-2)+'px';
-      previewPointer.style.top = (y-1)+'px';
+    const hv = this.hover;
+    const stale = !!hv && hv.el.isConnected && (hv.el !== grabEl || Math.abs(hv.x - r.left) > SHIFT_TOLERANCE);
+    if (!hv || stale) {
+      log('warn', stale ? 'Таблицу прокрутили после наведения: под курсором другой заголовок. Перенос не начинается, пока курсор не сдвинется' : 'Наведения на заголовок не было — заголовок не захвачен');
+      checkScenario(); return;
     }
-  }
-  function autoScroll() {
-    if (!session?.active) return;
-    const {x,y} = session;
-    const rect = viewportRect();
-    const edge = 34;
-    if (inside(rect,x,y)) {
-      const left = x-rect.left, right = rect.right-x;
-      const dx = left<edge?-Math.ceil((edge-left)/3):right<edge?Math.ceil((edge-right)/3):0;
-      if (dx) grid.scrollBy(dx,0);
+    const g = parseGrab(grabEl.dataset.grab);
+    const chk = canStartDrag(state, g);
+    if (!chk.ok) {
+      log('warn', `pointerdown на «${title}»: canDragEntity → false (${chk.reason}). Нажатие обработано как обычный клик, превью не появилось`);
+      checkScenario(); return;
     }
-    autoFrame = requestAnimationFrame(autoScroll);
-  }
-  function startDrag(x,y) {
-    closePopup();
-    toast.hidden = true;
-    session.active = true;
-    document.body.classList.add('dragging');
-    activeExample = example;
-    const id = session.id;
-    markSource(id);
-    const columns = layout.nodes.get(id).parts;
-    const parts = columns.length>1?'<div class="preview-parts">'+columns
-      .map(part=>'<span style="flex:'+part.width+'">'+part.label+'</span>').join('')+'</div>':'';
-    previewCard.innerHTML = '<span class="preview-title">'+names[id]+'</span>'+parts;
-    preview.hidden = false;
-    previewPointer.hidden = !session.demo;
-    updateDrag(x,y);
-    if (!session.demo) autoFrame = requestAnimationFrame(autoScroll);
-  }
-  function endDrag(commit) {
-    const drag = session;
-    session = null;
-    if (!drag) return;
-    if (activeExample===example) activeExample = null;
-    if (!drag.active) return;
-    cancelAnimationFrame(autoFrame);
-    cancelAnimationFrame(demoFrame);
-    demoButton.innerHTML = controlIcons.play+'Показать жест';
-    document.body.classList.remove('dragging');
-    grid.querySelectorAll('.source').forEach(el=>el.classList.remove('source'));
-    preview.hidden = previewPointer.hidden = previewDelete.hidden = hint.hidden = insertion.hidden = true;
-    if (commit&&drag.target) apply(drag.id,drag.target,document.activeElement===drag.handle);
-    else announce('Перемещение отменено');
-  }
-  function notify(text) {
-    announce(text);
-    clearTimeout(toastTimer);
-    const message = document.createElement('span');
-    message.textContent = text;
-    const undo = document.createElement('button');
-    undo.type = 'button';
-    undo.textContent = 'Отменить';
-    undo.addEventListener('click',restoreUndo);
-    toast.replaceChildren(message,undo);
-    if (visibleToast&&visibleToast!==toast) visibleToast.hidden = true;
-    visibleToast = toast;
-    toast.hidden = false;
-    toastTimer = setTimeout(()=>{if(!toast.contains(document.activeElement))toast.hidden=true;},5800);
-  }
-  function restoreUndo() {
-    if (!undoState) return;
-    state = undoState;
-    undoState = null;
-    toast.hidden = true;
-    render();
-    grid.focus({preventScroll:true});
-    announce('Действие отменено');
-  }
-  function closePopup(restoreFocus=false) {
-    const anchor = popupAnchor;
-    popupAnchor = null;
-    popup.hidden = true;
-    popupActions = [];
-    if (!anchor) return;
-    anchor.setAttribute('aria-expanded','false');
-    if (restoreFocus&&anchor.isConnected) anchor.focus({preventScroll:true});
-  }
-  function targetName(target) {
-    const entry = layout.nodes.get(target.anchorId);
-    const position = target.kind==='wrap'?'Над':target.after?'После':'Перед';
-    return position+' «'+names[entry.id]+'» · уровень '+(target.level+1);
-  }
-  function openColumnMenu(handle) {
-    if (popupAnchor===handle) {closePopup(true);return;}
-    closePopup();
-    const id = handle.dataset.handle;
-    const entry = layout.nodes.get(id);
-    const fragment = document.createDocumentFragment();
-    function label(text) {
-      const heading = document.createElement('div');
-      heading.className = 'pop-title';
-      heading.textContent = text;
-      fragment.append(heading);
+    this.down = { g, x, y, rect: r };
+    this.phase = 'pressing';
+    if (FAST) { this.timer = 0; tick(() => this.start()); } else this.timer = setTimeout(() => this.start(), START_DRAG_TIMEOUT);
+    log('info', `pointerdown левой кнопкой на заголовке «${title}»: canDragEntity → true, таймер ${START_DRAG_TIMEOUT} мс`);
+  },
+  start() {
+    const d = this.down;
+    if (!d) return;
+    this.drag = describeGrab(state, d.g);
+    this.phase = 'dragging';
+    this.target = null;
+    rt.dragsStarted++;
+    renderStage();
+    showPreview(d.x, d.y);
+    this.last = {x:d.x,y:d.y};
+    if (!demoActive) scheduleAutoScroll();
+    this.update(d.x, d.y);
+  },
+  pointerMove(x, y) {
+    if (this.phase === 'idle') { this.track(x, y); return; }
+    if (this.phase === 'resizing') {
+      const w = Math.max(44, Math.round(this.resize.base + x - this.resize.x0));
+      if (state.widths[this.resize.key] !== w) { state.widths[this.resize.key] = w; renderStage(); }
+      return;
     }
-    function button(text,action,disabled=false) {
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.textContent = text;
-      el.disabled = disabled;
-      el.dataset.action = String(popupActions.push(action)-1);
-      fragment.append(el);
+    if (this.phase !== 'dragging') return;
+    this.last = { x, y };
+    this.update(x, y);
+  },
+  update(x, y) {
+    const hit = coarseHit(x, y);
+    const t = evaluate(state, this.drag, x, y, hit);
+    this.target = t;
+    $('#preview .preview-delete').hidden = !t.outside;
+    movePreview(x,y);
+    drawOverlays(t);
+  },
+  pointerUp(x, y) {
+    if (this.phase === 'pressing') {
+      clearTimeout(this.timer);
+      this.phase = 'idle';
+      this.down = null;
+      log('info', `Кнопка отпущена раньше ${START_DRAG_TIMEOUT} мс — это клик, переноса нет`);
+      checkScenario();
+      return;
     }
-    label(names[id]);
-    const family = siblings(entry.parentId);
-    const previous = family[entry.index-1];
-    const next = family[entry.index+1];
-    button('Переместить влево',()=>apply(id,dropAt(id,layout.nodes.get(previous.id),entry.depth),true),!previous);
-    button('Переместить вправо',()=>apply(id,dropAt(id,layout.nodes.get(next.id),entry.depth,true),true),!next);
-    button('На уровень выше',()=>apply(id,dropAt(id,entry,entry.depth-1),true),entry.depth===0);
-    const lower = entry.node.children?layout.nodes.get(entry.node.children[0].id):entry;
-    button('На уровень ниже',()=>apply(id,dropAt(id,lower,entry.depth+1),true));
-    const hide = {kind:'hide'};
-    button('Скрыть из таблицы',()=>apply(id,hide,true),statusFor(id,hide)!=='hide');
-    if (withKeyText&&id==='tribe') {
-      button(state.mode==='key-text'?'Показать «Текст и ключ»':'Показать «Ключ и текст»',()=>{
-        undoState = clone(state);
-        state.mode = state.mode==='key-text'?'text-key':'key-text';
-        render();
-        headCells.get(id).querySelector('.grip').focus({preventScroll:true});
-        announce(state.mode==='key-text'?'Ключ и текст':'Текст и ключ');
-      });
+    if (this.phase === 'resizing') {
+      this.phase = 'idle';
+      log('ok', `Ширина колонки изменена до ${state.widths[this.resize.key]} px, перетаскивание заголовка не начиналось`);
+      this.resize = null;
+      checkScenario();
+      return;
     }
-    const offered = new Set();
-    const destinations = [...layout.nodes.values()].flatMap(dest=>{
-      const candidates = [dropAt(id,dest,dest.depth)];
-      if (!entry.node.children) candidates.push(dropAt(id,dest,dest.depth,true));
-      return candidates.filter(target=>{
-        const key = target.kind==='wrap'?target.anchorId:
-          [target.parentId,target.index,target.level].join(':');
-        if (offered.has(key)||statusFor(id,target)!=='place') return false;
-        offered.add(key);
-        return true;
-      });
-    }).sort((a,b)=>a.level-b.level);
-    if (destinations.length) {
-      fragment.append(document.createElement('hr'));
-      label('Место вставки');
-      destinations.forEach(target=>button(targetName(target),()=>apply(id,target,true)));
+    if (this.phase !== 'dragging') return;
+    const drag = this.drag;
+    this.phase = 'idle';
+    this.drag = null;
+    this.down = null;
+    hidePreview();
+    const hit = coarseHit(x, y);
+    const t = evaluate(state, drag, x, y, hit);
+    renderStage();
+    if (hit.kind === 'outside') {
+      log('warn', `pointerup вне таблицы: dropOutside(«${drag.title}»)`);
+      executeWithResetConfirmation(() => dropOutside(drag));
+      return;
     }
-    popupAnchor = handle;
-    handle.setAttribute('aria-expanded','true');
-    popup.replaceChildren(fragment);
-    popup.hidden = false;
-    const a = handle.getBoundingClientRect(), p = popup.getBoundingClientRect();
-    const below = a.bottom+5+p.height<=innerHeight-8;
-    const y = below?a.bottom+5:a.top-p.height-5;
-    popup.style.left = Math.max(8,Math.min(innerWidth-p.width-8,a.left))+'px';
-    popup.style.top = Math.max(8,y)+'px';
-    popup.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
-  }
-  popup.addEventListener('click',event=>{
-    const button = event.target.closest('button[data-action]');
-    if (!button||button.disabled) return;
-    const action = popupActions[Number(button.dataset.action)];
-    closePopup(true);
-    action?.();
-  });
-  function resetExample() {
-    endDrag(false);
-    closePopup();
-    undoState = null;
-    clearTimeout(toastTimer);
-    toast.hidden = true;
-    state = {tree:clone(originalTree),mode:'key-text'};
-    render();
-    grid.scrollLeft = grid.scrollTop = 0;
-    announce('Исходная таблица восстановлена');
-  }
-  function demoTarget(id) {
-    const source = layout.nodes.get(id);
-    const status = layout.nodes.get('status');
-    const level = withKeyText?2:1;
-    if (!source||!status||source.depth>=level) return null;
-    return dropAt(id,status,level);
-  }
-  function showGesture() {
-    if (session) {
-      const wasDemo = session.demo;
-      endDrag(false);
-      if (wasDemo) return;
-    }
-    if (activeExample!==example) activeExample?.cancel();
-    closePopup();
-    const id = withKeyText?'status':'portfolio';
-    let target = demoTarget(id);
-    if (!target) {
-      resetExample();
-      target = demoTarget(id);
-      if (!target) return;
-    }
-    const handle = headCells.get(id).querySelector('.grip');
-    handle.scrollIntoView({block:'nearest',inline:'nearest'});
-    function points() {
-      const from = handle.getBoundingClientRect();
-      const anchor = headCells.get(target.anchorId).getBoundingClientRect();
-      const row = rowBounds(target.level);
-      const viewport = viewportRect();
-      const indexRight = grid.querySelector('th.index').getBoundingClientRect().right;
-      const margin = Math.min(16,anchor.width*.2);
-      const x = target.after?anchor.right-margin:anchor.left+margin;
-      return {
-        x0:from.left+from.width/2,y0:from.top+from.height/2,
-        x1:Math.max(indexRight+4,Math.min(viewport.right-4,x)),
-        y1:Math.max(viewport.top+4,Math.min(viewport.bottom-4,row.top+15))
-      };
-    }
-    const drag = {id,handle,demo:true};
-    session = drag;
-    demoButton.innerHTML = controlIcons.stop+'Остановить показ';
-    const {x0,y0} = points();
-    startDrag(x0,y0);
-    const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    const delay = reduced?0:280, travel = reduced?0:850, hold = reduced?950:1250;
-    let started;
-    function tick(now) {
-      if (session!==drag) return;
-      started ??= now;
-      const elapsed = now-started;
-      const step = travel?Math.min(1,Math.max(0,(elapsed-delay)/travel)):1;
-      const position = step*step*(3-2*step);
-      const {x0,y0,x1,y1} = points();
-      updateDrag(x0+(x1-x0)*position,y0+(y1-y0)*position);
-      if (step===1) {
-        drag.target = target;
-        paintInsertion(target,statusFor(id,target),viewportRect());
+    if (!t.accept) {
+      if (t.reject === 'groupLimit') {
+        log('warn', `Отпускание не на принимаемом месте: ${t.reason}. Развёртка без изменений, запрос данных не отправляется`);
+        toast('В одной оси может быть настроена только одна группировка', 'groupLimit');
+        log('warn', 'Показано уведомление о лимите группировки — то же, что в правой панели');
+      } else {
+        log('warn', `Отпускание не на принимаемом месте (${t.reason}). Развёртка, данные и выделение без изменений, запрос данных не отправляется`);
+        renderStage();
       }
-      if (elapsed<delay+travel+hold) demoFrame = requestAnimationFrame(tick);
-      else endDrag(true);
+      checkScenario();
+      return;
     }
-    demoFrame = requestAnimationFrame(tick);
-  }
-  demoButton.addEventListener('click',showGesture);
-  resetButton.addEventListener('click',()=>{
-    if (activeExample!==example) activeExample?.cancel();
-    resetExample();
-    demoButton.focus({preventScroll:true});
+    log('info', `pointerup на принимаемом месте: ${placeLabel(state, t.place)}`);
+    executeWithResetConfirmation(() => applyMove(t.plan, drag));
+  },
+  cancel() {
+    clearTimeout(this.timer);
+    const was = this.phase;
+    this.phase = 'idle';
+    this.down = null;
+    this.drag = null;
+    this.resize = null;
+    hidePreview();
+    if (was === 'dragging') renderStage();
+  },
+};
+
+function executeWithResetConfirmation(fn) {
+  if (!(state.edit.enabled && state.edit.unsaved)) { fn(); return; }
+  log('info', 'executeWithResetConfirmation (EditSession): есть несохранённые изменения сессии редактирования — показано подтверждение');
+  openModal({
+    title: 'Сбросить сессию редактирования?',
+    text: 'В таблице есть несохранённые изменения ячеек. Чтобы применить новый состав осей, сессию редактирования нужно сбросить. Несохранённые изменения будут потеряны.',
+    cancel: 'Отмена',
+    confirm: 'Сбросить и применить',
+    onCancel: () => { log('warn', 'Отмена: развёртка, данные и несохранённые изменения остались без изменений'); renderStage(); checkScenario(); },
+    onConfirm: () => { state.edit.unsaved = false; log('ok', 'Подтверждение сброса сессии редактирования: несохранённые изменения ячеек сброшены'); fn(); },
   });
-  root.addEventListener('focusin',()=>{focusedExample=example;});
-  grid.addEventListener('dragstart',event=>{if(event.target.closest('.grip'))event.preventDefault();});
-  grid.addEventListener('pointerdown',event=>{
-    const handle = event.target.closest('.grip');
-    if (!handle||event.button!==0||!event.isPrimary) return;
-    if (session?.demo) endDrag(false);
-    if (session) return;
-    if (activeExample!==example) activeExample?.cancel();
-    activeExample = focusedExample = example;
-    session = {id:handle.dataset.handle,handle,pointer:event.pointerId,startX:event.clientX,startY:event.clientY};
-    handle.setPointerCapture(event.pointerId);
-  });
-  grid.addEventListener('click',event=>{
-    const handle = event.target.closest('.grip');
-    if (handle&&(event.detail===0||performance.now()>suppressClickUntil)) openColumnMenu(handle);
-  });
-  grid.addEventListener('scroll',()=>{
-    if (session?.active) updateDrag(session.x,session.y);
-    else closePopup();
-  },{passive:true});
-  window.addEventListener('pointermove',event=>{
-    if (session?.pointer!==event.pointerId) return;
-    if (session.active) updateDrag(event.clientX,event.clientY);
-    else if (Math.hypot(event.clientX-session.startX,event.clientY-session.startY)>=5) startDrag(event.clientX,event.clientY);
-  });
-  window.addEventListener('pointerup',event=>{
-    if (session?.pointer!==event.pointerId) return;
-    if (session.active) {
-      updateDrag(event.clientX,event.clientY);
-      suppressClickUntil = performance.now()+300;
-    }
-    endDrag(true);
-  });
-  for (const name of ['pointercancel','lostpointercapture']) {
-    window.addEventListener(name,event=>{if(session?.pointer===event.pointerId)endDrag(false);});
-  }
-  window.addEventListener('blur',()=>endDrag(false));
-  window.addEventListener('resize',()=>{
-    closePopup();
-    if (session?.demo) endDrag(false);
-    else if (session?.active) updateDrag(session.x,session.y);
-  });
-  window.addEventListener('scroll',()=>{
-    closePopup();
-    if (session?.active&&!session.demo) updateDrag(session.x,session.y);
-  },{passive:true});
-  document.addEventListener('pointerdown',event=>{
-    if (popupAnchor&&!popup.contains(event.target)&&!popupAnchor.contains(event.target)) closePopup();
-  });
-  document.addEventListener('focusin',event=>{
-    if (popupAnchor&&!popup.contains(event.target)&&!popupAnchor.contains(event.target)) closePopup();
-  });
-  document.addEventListener('keydown',event=>{
-    if (event.key==='Escape') {
-      if (popupAnchor) closePopup(true);
-      else if (session) {
-        if (session.active&&!session.demo) suppressClickUntil = performance.now()+800;
-        endDrag(false);
-      }
-    }
-    if ((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'&&focusedExample===example&&undoState&&!activeExample) {
-      event.preventDefault();
-      closePopup();
-      restoreUndo();
-    }
-    if (popup.hidden||!popup.contains(document.activeElement)||!['ArrowDown','ArrowUp'].includes(event.key)) return;
-    const buttons = [...popup.querySelectorAll('button:not(:disabled)')];
-    const current = buttons.indexOf(document.activeElement), delta = event.key==='ArrowDown'?1:-1;
-    buttons[(current+delta+buttons.length)%buttons.length]?.focus();
-    event.preventDefault();
-  });
-  render();
-  new ResizeObserver(fitColumns).observe(grid);
 }
-mountExample(document.getElementById('independent'),false);
-mountExample(document.getElementById('key-text'),true);
+function lockBrief(s) {
+  const ents = [...s.rows, ...s.columns, ...s.metrics];
+  const any = ents.some((e) => e.locked) || s.filters.some((f) => f.locked) || s.locks.rows || s.locks.columns || s.locks.metrics;
+  if (!any) return '';
+  const parts = ents.map((e) => `«${e.name}» is_locked = ${!!e.locked}`);
+  s.filters.forEach((f) => parts.push(`фильтр «${f.name}» is_locked = ${!!f.locked}`));
+  return '; ' + parts.join(', ');
+}
+function brief(s) {
+  return `rows = [${s.rows.map((e) => '«' + e.name + '»').join(', ')}], columns = [${s.columns.map((e) => '«' + e.name + '»').join(', ')}]`;
+}
+function applyMove(plan, drag) {
+  state.rows = plan.rows;
+  state.columns = plan.columns;
+  state.metrics = plan.metrics;
+  rt.dirty = true;
+  const wasPinned = state.pinned;
+  state.pinned = false;
+  log('ok', `Развёртка применена: ${brief(state)}`);
+  rt.requests++;
+  log('info', `DataRequest → AE Data (№ ${rt.requests}): ${brief(state)}${lockBrief(state)}`);
+  startLoading(() => {
+    log('ok', `Данные получены, таблица перестроена${drag ? `: «${drag.title}» — ${drag.kind === 'metric' && state.mode === 'flat' ? 'метрика на новом месте' : 'на новом месте'}` : ''}. Правая панель «Настройка таблицы» синхронизирована, отчёт изменён относительно закладки${wasPinned ? '; закрепление областей сброшено правилом перезагрузки данных (EPMPOLAP-9402)' : ''}`);
+
+  });
+}
+function startLoading(done) {
+  const tok = loadToken;
+  rt.loading = true;
+  pendingLoad = { tok, done };
+  renderStage();
+  // в ускоренном режиме (самопроверка) загрузка завершается не по таймеру, а при первом ожидании готовности
+  if (FAST) return;
+  const ms = state.slowLoad ? 2500 : 500;
+  const request = pendingLoad;
+  setTimeout(() => { if (pendingLoad === request) finishLoad(); }, ms);
+}
+function finishLoad() {
+  const p = pendingLoad;
+  pendingLoad = null;
+  if (!p || p.tok !== loadToken) return;
+  rt.loading = false;
+  if (p.done) p.done();
+  renderStage();
+  checkScenario();
+}
+function dropOutside(d) {
+  const f = findEntry(state, d.id), list = state[f.axis], e = f.entry;
+  const before = clone(state);
+  const notes = [];
+  if (f.axis !== 'metrics' || e.type !== 'METRIC') {
+    if (e.sort) { e.sort = null; notes.push(`удалена сортировка по «${e.name}»`); }
+    if (e.group) {
+      const child = list.find((x) => x.group === e.group && x.groupParent === e.id);
+      if (child) { child.groupParent = null; notes.push(`корнем группировки стала «${child.name}»`); }
+      const parent = list.find((x) => x.id === e.groupParent);
+      if (parent && !list.some((x) => x.groupParent === parent.id && x.id !== e.id)) { parent.group = null; notes.push(`у «${parent.name}» не осталось детей — группировка удалена`); }
+    }
+    const das = list.filter((x) => x.type === 'DISPLAY' && x.parent === e.id);
+    if (das.length) { das.forEach((x) => list.splice(list.indexOf(x), 1)); notes.push(`удалены дисплейные атрибуты: ${das.map((x) => x.name).join(', ')}`); }
+  }
+  list.splice(list.indexOf(e), 1);
+  if (notes.length) log('info', 'Каскадная очистка: ' + notes.join('; '));
+  rt.dirty = true;
+  rt.requests++;
+  log('info', `DataRequest → AE Data (№ ${rt.requests}): ${brief(state)}`);
+  startLoading(() => toast('«' + d.title + '» скрыто', 'hidden', () => {
+    state = before;
+    rt.dirty = true;
+    renderStage();
+  }));
+}
+
+/* ================= сценарии ================= */
+const AX = (axis, ...ids) => (s) => (idsOf(s[axis]) === ids.join(',') ? null : `${AXIS_RU[axis]}: «${names(s[axis])}», ожидалось «${ids.map((i) => nm(s, i)).join('», «')}»`);
+const noChange = () => (s) => (rt.snapshot === sig(axesOf(s)) ? null : 'развёртка изменилась, хотя не должна была');
+const reqs = (n) => () => (rt.requests === n ? null : `запросов данных: ${rt.requests}, ожидалось ${n}`);
+const drags = (n) => () => (rt.dragsStarted === n ? null : `начато переносов: ${rt.dragsStarted}, ожидалось ${n}`);
+const has = (id, pred, what) => (s) => { const f = findEntry(s, id); return f && pred(f.entry) ? null : `«${nm(s, id)}»: ожидалось ${what}`; };
+const flag = (fn, what) => () => (fn() ? null : what);
+const base = (o = {}) => st({ rows: [A('tribe', 'Трайб'), A('product', 'Продукт')], columns: [A('year', 'Год')], metrics: [M('rev', 'Выручка')], ...o });
+
+const GROUPS = [
+  ['Дополнительные случаи', [
+    { id:'Ж12.1', title:'Закрытый стык «Ключ» и «Текст»',
+      spec:'Целостность связанной колонки',
+      given:'«Трайб» показан как два связанных столбца. Рядом есть «Продукт» и «Канал».',
+      when:'Возьмите «Канал», наведите на стык «Ключа» и «Текста» и отпустите.',
+      then:'На стыке нет синей линии. Таблица не меняется. Линия показывается только в доступном месте снаружи связки.',
+      make: () => base({rows:[A('tribe','Трайб',{display:'KEY_TEXT'}),A('product','Продукт'),A('channel','Канал')]}),
+      steps:[{drag:{from:'a:channel',via:[{axis:'rows',block:'tribe',edge:'before'}],to:{inside:'rows:tribe'}}}],
+      expect:[noChange(),reqs(0),drags(1)] },
+    { id:'Ж12.2', title:'Захват связки за «Ключ»',
+      spec:'Ж1.1 · Ключ и текст',
+      given:'«Трайб» показан в режиме «Ключ и текст».',
+      when:'Возьмите «Ключ» и перетащите за «Продукт».',
+      then:'Переносятся оба столбца. Порядок «Ключ → Текст» сохраняется.',
+      make: () => base({rows:[A('tribe','Трайб',{display:'KEY_TEXT'}),A('product','Продукт')]}),
+      steps:[{drag:{from:['a:tribe','key'],to:{axis:'rows',block:'product',edge:'after'}}}],
+      expect:[AX('rows','product','tribe'),has('tribe',(e)=>e.display==='KEY_TEXT','Ключ и текст'),reqs(1)] },
+    { id:'Ж12.3', title:'Отпускание над первой строкой данных',
+      spec:'Ж8.4 · Данные вне зоны вставки',
+      given:'В таблице есть аналитики «Трайб» и «Продукт».',
+      when:'Возьмите «Продукт» и отпустите на ячейке первой строки сразу под шапкой.',
+      then:'Линии вставки нет. Данные не принимают перенос, таблица сохраняет исходный вид.',
+      make: () => base(),
+      steps:[{drag:{from:'a:product',to:{data:0}}}],
+      expect:[noChange(),reqs(0),drags(1)] },
+  ]],
+
+  ['Старт жеста: что и когда можно взять', [
+    { id: 'Ж1.1', title: 'Захват за «Текст» и за общий заголовок',
+      spec: 'column-drag, «Перенос начинается за заголовок аналитики», сценарий «Перенос за заголовок текста»',
+      given: 'OLAP. В «Строках» стоят «Трайб» в режиме «Ключ и текст» (два столбца) и «Продукт».',
+      when: 'Пользователь берёт заголовок столбца текста «Трайб» и отпускает его справа от «Продукт». Затем берёт общий заголовок «Трайб» и возвращает его перед «Продукт».',
+      then: 'В «Строках» стоят «Продукт», «Трайб»; у «Трайб» по-прежнему два столбца — ключ и текст — в прежнем порядке. После второго жеста порядок исходный.',
+      note: 'Ключевой столбец, столбец текста и общий заголовок — один заголовок аналитики: переносится вся аналитика.',
+      make: () => base({ rows: [A('tribe', 'Трайб', { display: 'KEY_TEXT' }), A('product', 'Продукт')] }),
+      steps: [
+        { drag: { from: ['a:tribe', 'text'], to: { axis: 'rows', block: 'product', edge: 'after' } } },
+        { check: [AX('rows', 'product', 'tribe'), has('tribe', (e) => e.display === 'KEY_TEXT', 'режим «Ключ и текст»')] },
+        { drag: { from: 'a:tribe', to: { axis: 'rows', block: 'product', edge: 'before' } } },
+      ],
+      expect: [AX('rows', 'tribe', 'product'), has('tribe', (e) => e.display === 'KEY_TEXT', 'режим «Ключ и текст»'), reqs(2)] },
+    { id: 'Ж1.2', title: 'Значение аналитики не начинает перенос',
+      spec: 'column-drag, «Перенос начинается за заголовок аналитики»; вопрос Q4 proposal.md',
+      given: 'OLAP. В «Столбцах» стоят «Год», «Квартал».',
+      when: 'Пользователь зажимает кнопку мыши на значении «2024» в уровне «Год» и тянет его.',
+      then: 'Перенос не начинается: значение — не заголовок аналитики. Перенос за значение будет определён отдельно (Q4).',
+      make: () => base({ columns: [A('year', 'Год'), A('quarter', 'Квартал')] }),
+      steps: [{ drag: { from: { value: '2024' }, to: { axis: 'rows', block: 'tribe', edge: 'before' } } }],
+      expect: [noChange(), reqs(0), drags(0)] },
+    { id: 'Ж1.3', title: 'Во время загрузки данных перенос не начинается',
+      spec: 'column-drag, «Перенос применяется сразу»; решение D6 design.md',
+      given: 'OLAP, загрузка данных после переноса длится 2,5 с (флажок «Медленная загрузка»).',
+      when: 'Пользователь переносит «Продукт» в «Столбцы» и, не дожидаясь загрузки, берёт «Трайб».',
+      then: 'Первый перенос применён, запрос данных отправлен. Второй перенос не начинается: иначе он считался бы по устаревшей шапке. После загрузки заголовки снова берутся.',
+      make: () => base({ slowLoad: true }),
+      steps: [
+        { drag: { from: 'a:product', to: { axis: 'columns', block: 'year', edge: 'after' }, noWait: true } },
+        { wait: 250 },
+        { drag: { from: 'a:tribe', to: { axis: 'columns', block: 'year', edge: 'after' } } },
+      ],
+      expect: [AX('rows', 'tribe'), AX('columns', 'year', 'product'), reqs(1), drags(1)] },
+    { id: 'Ж1.4', title: 'Устаревший заголовок после прокрутки',
+      spec: 'table, «Перетаскивание заголовков», сценарий «Устаревший заголовок после прокрутки» (регресс, AC9)',
+      given: 'Курсор над заголовком «ID». Таблица шире области таблицы и прокручивается по горизонтали.',
+      when: 'Пользователь прокручивает таблицу колесом, не двигая мышь: под курсором оказывается заголовок «Developer». Он зажимает кнопку и удерживает — переноса нет. Затем двигает мышь, зажимает кнопку снова и переносит «Developer».',
+      then: 'После прокрутки не захватывается устаревший заголовок «ID», а перенос начинается только после движения мыши и захватывает заголовок под курсором. «Developer» перенесён после «Author».',
+      make: () => st({ rows: [A('title', 'Title'), A('id', 'ID'), A('developer', 'Developer'), A('status', 'Status'), A('author', 'Author')], metrics: [M('sum', 'Сумма')], widths: { title: 260, id: 260, developer: 260, status: 260, author: 260 } }),
+      steps: [
+        { hover: 'a:id' }, { wheel: 260 },
+        { pressAt: { hold: 380 } },
+        { note: 'Нажатие после прокрутки не начало перенос: захвачен был бы устаревший заголовок «ID»' },
+        { moveBy: { dx: 5, dy: 0 } },
+        { drag: { at: 'hover', to: { axis: 'rows', block: 'author', edge: 'after' } } },
+      ],
+      expect: [drags(1), AX('rows', 'title', 'id', 'status', 'author', 'developer'), reqs(1)] },
+    { id: 'Ж1.5', title: 'Правая граница заголовка меняет ширину колонки',
+      spec: 'table, «Перетаскивание заголовков», сценарий «Растягивание за правую границу заголовка» (регресс, AC9)',
+      given: 'Курсор на правой границе заголовка «Продукт» (полоса 5 px).',
+      when: 'Пользователь зажимает кнопку мыши и тянет вправо на 46 px.',
+      then: 'Ширина колонки увеличилась, перетаскивание заголовка не началось.',
+      make: () => base(),
+      steps: [{ resize: { from: 'a:product', dx: 46 } }],
+      expect: [noChange(), drags(0), reqs(0), (s) => ((s.widths.product || 0) >= 150 ? null : 'ширина столбца «Продукт» не изменилась')] },
+  ]],
+  ['Порядок внутри оси', [
+    { id: 'Ж2.1', title: 'Перестановка аналитик строк OLAP',
+      spec: 'column-drag, «Изменение порядка аналитик внутри оси», сценарий «Перестановка аналитик строк OLAP» (AC1); table, сценарий «Сброс на место вставки в шапке»',
+      given: 'OLAP. В «Строках» стоят «Трайб», «Продукт», в «Столбцах» — «Год».',
+      when: 'Пользователь берёт заголовок «Продукт» и отпускает его над левой половиной заголовка «Трайб».',
+      then: 'В «Строках» стоят «Продукт», «Трайб». Отправлен запрос данных, таблица перестроена. Аналитика не удалена из развёртки.',
+      note: 'Место вставки считается по половине столбца: левая — «перед», правая — «после».',
+      make: () => base(),
+      steps: [{ drag: { from: 'a:product', to: { axis: 'rows', block: 'tribe', edge: 'before' } } }],
+      expect: [AX('rows', 'product', 'tribe'), reqs(1)] },
+    { id: 'Ж2.2', title: 'Перестановка уровней столбцов OLAP',
+      spec: 'column-drag, «Изменение порядка аналитик внутри оси», сценарий «Перестановка уровней столбцов OLAP» (AC1)',
+      given: 'OLAP. В «Столбцах» стоят «Год», «Квартал».',
+      when: 'Пользователь берёт подпись «Квартал» и отпускает её над верхней половиной уровня «Год».',
+      then: 'В «Столбцах» стоят «Квартал», «Год»; колонки метрик соответствуют новому порядку.',
+      note: 'В оси «Столбцы» место считается по вертикали: верхняя половина уровня — «перед», нижняя — «после». Обозначение места — горизонтальная палочка.',
+      make: () => base({ rows: [A('tribe', 'Трайб')], columns: [A('year', 'Год'), A('quarter', 'Квартал')] }),
+      steps: [{ drag: { from: 'a:quarter', to: { axis: 'columns', block: 'year', edge: 'before' } } }],
+      expect: [AX('columns', 'quarter', 'year'), reqs(1)] },
+    { id: 'Ж2.3', title: 'Перестановка аналитик FLAT',
+      spec: 'column-drag, «Изменение порядка аналитик внутри оси», сценарий «Перестановка аналитик FLAT» (AC1)',
+      given: 'FLAT. В rows стоят «Title», «ID», «Developer».',
+      when: 'Пользователь берёт заголовок «Developer» и отпускает его над левой половиной заголовка «ID».',
+      then: 'В rows стоят «Title», «Developer», «ID».',
+      note: 'Во FLAT оси «Столбцы» нет: места вставки — только между столбцами, переноса между осями нет.',
+      make: () => st({ mode: 'flat', rows: [A('title', 'Title'), A('id', 'ID'), A('developer', 'Developer')] }),
+      steps: [{ drag: { from: 'a:developer', to: { axis: 'rows', block: 'id', edge: 'before' } } }],
+      expect: [AX('rows', 'title', 'developer', 'id'), reqs(1)] },
+  ]],
+  ['Перенос между «Строками» и «Столбцами»', [
+    { id: 'Ж3.1', title: 'Из строк в столбцы',
+      spec: 'column-drag, «Перенос аналитики между «Строками» и «Столбцами» в OLAP», сценарий «Из строк в столбцы» (AC2)',
+      given: 'OLAP. В «Строках» стоят «Трайб», «Продукт».',
+      when: 'Пользователь берёт заголовок «Продукт» и отпускает его над нижней половиной уровня «Год».',
+      then: 'В «Строках» стоит «Трайб», в «Столбцах» — «Год», «Продукт».',
+      make: () => base(),
+      steps: [{ drag: { from: 'a:product', to: { axis: 'columns', block: 'year', edge: 'after' } } }],
+      expect: [AX('rows', 'tribe'), AX('columns', 'year', 'product'), reqs(1)] },
+    { id: 'Ж3.2', title: 'Из столбцов в строки',
+      spec: 'column-drag, «Перенос аналитики между «Строками» и «Столбцами» в OLAP», сценарий «Из столбцов в строки» (AC2)',
+      given: 'OLAP. В «Строках» стоит «Трайб», в «Столбцах» — «Год», «Квартал».',
+      when: 'Пользователь берёт подпись «Квартал» и отпускает её над правой половиной заголовка «Трайб».',
+      then: 'В «Строках» стоят «Трайб», «Квартал», в «Столбцах» — «Год».',
+      make: () => base({ rows: [A('tribe', 'Трайб')], columns: [A('year', 'Год'), A('quarter', 'Квартал')] }),
+      steps: [{ drag: { from: 'a:quarter', to: { axis: 'rows', block: 'tribe', edge: 'after' } } }],
+      expect: [AX('rows', 'tribe', 'quarter'), AX('columns', 'year'), reqs(1)] },
+    { id: 'Ж3.3', title: 'Режим отображения и сортировка сохраняются',
+      spec: 'column-drag, «Перенос аналитики между «Строками» и «Столбцами» в OLAP», сценарий «Перенос сохраняет режим отображения и сортировку»',
+      given: 'OLAP. «Продукт» в «Строках» показывается в режиме «Текст и ключ», по нему задана сортировка по убыванию. В «Столбцах» — «Год».',
+      when: 'Пользователь переносит «Продукт» в «Столбцы».',
+      then: 'В «Столбцах» «Продукт» показывается в режиме «Текст и ключ», сортировка по нему сохранена.',
+      make: () => base({ rows: [A('product', 'Продукт', { display: 'TEXT_KEY', sort: 'desc' })] }),
+      steps: [{ drag: { from: 'a:product', to: { axis: 'columns', block: 'year', edge: 'after' } } }],
+      expect: [AX('columns', 'year', 'product'), has('product', (e) => e.display === 'TEXT_KEY' && e.sort === 'desc', 'режим «Текст и ключ» и сортировка по убыванию'), reqs(1)] },
+  ]],
+  ['Метрики', [
+    { id: 'Ж4.1', title: 'Метрика между аналитиками FLAT',
+      spec: 'column-drag, «Метрики: перемещение только во FLAT, без создания метрики из аналитики», сценарий «Метрика между аналитиками FLAT» (AC3)',
+      given: 'FLAT. В rows стоят «Title», «ID», метрика «Сумма».',
+      when: 'Пользователь берёт заголовок «Сумма» и отпускает его над правой половиной заголовка «Title».',
+      then: 'В rows стоят «Title», «Сумма», «ID»; «Сумма» остаётся метрикой с прежними настройками.',
+      make: () => st({ mode: 'flat', rows: [A('title', 'Title'), A('id', 'ID'), M('sum', 'Сумма')] }),
+      steps: [{ drag: { from: 'm:sum', to: { axis: 'rows', block: 'title', edge: 'after' } } }],
+      expect: [AX('rows', 'title', 'sum', 'id'), has('sum', (e) => e.type === 'METRIC' && e.aggregate === 'SUM', 'метрика с прежней агрегацией'), reqs(1)] },
+    { id: 'Ж4.2', title: 'Метрика OLAP не перемещается',
+      spec: 'column-drag, «Метрики: перемещение только во FLAT, без создания метрики из аналитики», сценарий «Метрика OLAP не перемещается» (AC3)',
+      given: 'OLAP с метриками «Выручка», «Маржа».',
+      when: 'Пользователь берёт заголовок «Маржа» и отпускает его над заголовком «Выручка», затем — над заголовками оси «Строки».',
+      then: 'Развёртка не меняется, запрос данных не отправляется.',
+      note: 'Заголовок метрики берётся: за пределы таблицы её по-прежнему можно вынести (удаление). Над таблицей мест вставки для метрики нет, и заголовки метрик не принимают аналитику.',
+      make: () => base({ rows: [A('tribe', 'Трайб')], metrics: [M('rev', 'Выручка'), M('margin', 'Маржа')] }),
+      steps: [
+        { drag: { from: 'm:margin', to: { metric: 'rev' } } },
+        { drag: { from: 'm:margin', to: { axis: 'rows', block: 'tribe', edge: 'before' } } },
+      ],
+      expect: [noChange(), reqs(0), drags(2)] },
+    { id: 'Ж4.3', title: 'Аналитика среди метрик FLAT не становится метрикой',
+      spec: 'column-drag, «Метрики: перемещение только во FLAT, без создания метрики из аналитики», сценарий «Аналитика среди метрик FLAT не становится метрикой» (AC3)',
+      given: 'FLAT. В rows стоят «Title», метрики «Сумма», «Количество».',
+      when: 'Пользователь ставит «Title» между «Сумма» и «Количество».',
+      then: '«Title» стоит между ними и остаётся аналитикой без агрегации.',
+      make: () => st({ mode: 'flat', rows: [A('title', 'Title'), M('sum', 'Сумма'), M('cnt', 'Количество')] }),
+      steps: [{ drag: { from: 'a:title', to: { axis: 'rows', block: 'sum', edge: 'after' } } }],
+      expect: [AX('rows', 'sum', 'title', 'cnt'), has('title', (e) => e.type === 'ANALYTIC' && !e.aggregate, 'аналитика без агрегации'), reqs(1)] },
+  ]],
+  ['Пустая ось', [
+    { id: 'Ж5.1', title: 'Перенос в пустые «Столбцы»',
+      spec: 'column-drag, «Зона переноса для пустой оси», сценарий «Перенос в пустые «Столбцы»» (AC4)',
+      given: 'OLAP. В «Строках» стоят «Трайб», «Год», ось «Столбцы» пустая.',
+      when: 'Пользователь берёт заголовок «Год» и отпускает его в зоне переноса оси «Столбцы».',
+      then: 'Во время перетаскивания видна зона переноса оси «Столбцы». В «Строках» стоит «Трайб», в «Столбцах» — «Год».',
+      note: 'Зона переноса — допущение макета (Q2): полоса над заголовками метрик.',
+      make: () => base({ rows: [A('tribe', 'Трайб'), A('year', 'Год')], columns: [] }),
+      steps: [{ drag: { from: 'a:year', to: { zone: 'columns' } } }],
+      expect: [AX('rows', 'tribe'), AX('columns', 'year'), reqs(1)] },
+    { id: 'Ж5.2', title: 'Перенос в пустые «Строки»',
+      spec: 'column-drag, «Зона переноса для пустой оси», сценарий «Перенос в пустые «Строки»» (AC4)',
+      given: 'OLAP. Ось «Строки» пустая, в «Столбцах» стоят «Год», «Квартал».',
+      when: 'Пользователь берёт подпись «Квартал» и отпускает её в зоне переноса оси «Строки».',
+      then: 'В «Строках» стоит «Квартал», в «Столбцах» — «Год».',
+      note: 'Зона переноса — допущение макета (Q2): столбец справа от номеров строк.',
+      make: () => base({ rows: [], columns: [A('year', 'Год'), A('quarter', 'Квартал')] }),
+      steps: [{ drag: { from: 'a:quarter', to: { zone: 'rows' } } }],
+      expect: [AX('rows', 'quarter'), AX('columns', 'year'), reqs(1)] },
+    { id: 'Ж5.3', title: 'Пустая ось заблокирована: зоны переноса нет',
+      spec: 'column-drag, «Зона переноса для пустой оси»: зона показывается, только если ось может принять перенос',
+      given: 'OLAP. Ось «Столбцы» пустая и заблокирована. В «Строках» стоят «Трайб», «Год».',
+      when: 'Пользователь берёт «Год» и ведёт его к месту оси «Столбцы».',
+      then: 'Зона переноса не показывается, место не обозначается. После отпускания развёртка не меняется, запрос данных не отправляется.',
+      make: () => base({ rows: [A('tribe', 'Трайб'), A('year', 'Год')], columns: [], locks: { columns: true } }),
+      steps: [{ drag: { from: 'a:year', to: { zone: 'columns' } } }],
+      expect: [noChange(), reqs(0), drags(1)] },
+  ]],
+  ['Тексты и атрибуты', [
+    { id: 'Ж6.1', title: 'Аналитика переносится с текстами и дисплейными атрибутами',
+      spec: 'column-drag, «Аналитика переносится с текстами и атрибутами», сценарий «Перенос аналитики с атрибутами в другую ось» (AC5)',
+      given: 'OLAP. В «Строках» стоят «Продукт» в режиме «Ключ и текст», его дисплейный атрибут «Активно» и его навигационный атрибут «Код».',
+      when: 'Пользователь переносит заголовок «Продукт» на уровни оси «Столбцы».',
+      then: 'В «Столбцах» стоят «Продукт» в режиме «Ключ и текст» и сразу за ним «Активно». В «Строках» осталась самостоятельная запись навигационного атрибута «Код».',
+      note: 'Переносимые аналитика и её дисплейные атрибуты становятся прозрачными. Навигационный атрибут остаётся в исходной оси, как в правой панели (Q5).',
+      make: () => base({ rows: [A('product', 'Продукт', { display: 'KEY_TEXT' }), DA('active', 'Активно', 'product'), NAV('code', 'Код', 'product')] }),
+      steps: [{ drag: { from: 'a:product', to: { axis: 'columns', block: 'year', edge: 'after' } } }],
+      expect: [AX('columns', 'year', 'product', 'active'), AX('rows', 'code'), has('active', (e) => e.type === 'DISPLAY' && e.parent === 'product', 'дисплейный атрибут «Продукт»'), has('code', (e) => e.type === 'NAV', 'навигационная запись'), has('product', (e) => e.display === 'KEY_TEXT', 'режим «Ключ и текст»'), reqs(1)] },
+    { id: 'Ж6.2', title: 'Место внутри блока аналитики закрыто',
+      spec: 'column-drag, «Аналитика переносится с текстами и атрибутами», сценарий «Место внутри блока аналитики закрыто»',
+      given: 'В «Строках» стоят «Трайб», «Продукт» и дисплейный атрибут «Продукт» — «Активно».',
+      when: 'Пользователь тянет заголовок «Трайб» над стыком столбцов «Продукт» и «Активно».',
+      then: 'Место вставки не обозначено, после отпускания развёртка не меняется.',
+      note: 'Принято: «перед» — левая половина первого столбца блока, «после» — правая половина последнего, между столбцами блока место закрыто. В D1 сказано о половинах всего блока — согласовать.',
+      make: () => base({ rows: [A('tribe', 'Трайб'), A('product', 'Продукт'), DA('active', 'Активно', 'product')] }),
+      steps: [{ drag: { from: 'a:tribe', to: { inside: 'rows:product' } } }],
+      expect: [noChange(), reqs(0), drags(1)] },
+    { id: 'Ж6.3', title: 'Дисплейный атрибут вынесен из аналитики в своей оси',
+      spec: 'column-drag, «Дисплейный и навигационный атрибуты меняют роль по месту сброса», сценарий «Дисплейный атрибут вынесен из аналитики в своей оси» (AC5)',
+      given: 'В «Строках» стоят «Продукт» с дисплейным атрибутом «Активно» и «Канал».',
+      when: 'Пользователь берёт заголовок «Активно» и отпускает его справа от «Канал».',
+      then: 'В «Строках» стоят «Продукт», «Канал», «Активно»; «Активно» — навигационная запись с типом ATTRIBUTE, у «Продукт» дисплейного атрибута «Активно» нет.',
+      make: () => base({ rows: [A('product', 'Продукт'), DA('active', 'Активно', 'product'), A('channel', 'Канал')] }),
+      steps: [{ drag: { from: 'da:active', to: { axis: 'rows', block: 'channel', edge: 'after' } } }],
+      expect: [AX('rows', 'product', 'channel', 'active'), has('active', (e) => e.type === 'NAV', 'навигационная запись ATTRIBUTE'), reqs(1)] },
+    { id: 'Ж6.4', title: 'Дисплейный атрибут перенесён в другую ось',
+      spec: 'column-drag, «Дисплейный и навигационный атрибуты меняют роль по месту сброса», сценарий «Дисплейный атрибут перенесён в другую ось» (AC5)',
+      given: 'OLAP. В «Строках» стоит «Продукт» с дисплейным атрибутом «Активно», в «Столбцах» — «Год».',
+      when: 'Пользователь переносит заголовок «Активно» на уровни оси «Столбцы».',
+      then: '«Активно» стоит в оси «Столбцы» навигационной записью, «Продукт» остался в «Строках» без этого дисплейного атрибута.',
+      make: () => base({ rows: [A('product', 'Продукт'), DA('active', 'Активно', 'product')] }),
+      steps: [{ drag: { from: 'da:active', to: { axis: 'columns', block: 'year', edge: 'after' } } }],
+      expect: [AX('columns', 'year', 'active'), AX('rows', 'product'), has('active', (e) => e.type === 'NAV', 'навигационная запись'), reqs(1)] },
+    { id: 'Ж6.5', title: 'Навигационный атрибут возвращён в родительскую аналитику',
+      spec: 'column-drag, «Дисплейный и навигационный атрибуты меняют роль по месту сброса», сценарий «Навигационный атрибут возвращён в родительскую аналитику» (AC5)',
+      given: 'В «Строках» стоят «Продукт» и самостоятельная навигационная запись его атрибута «Активно».',
+      when: 'Пользователь берёт заголовок «Активно» и отпускает его на заголовок «Продукт».',
+      then: '«Активно» — дисплейный атрибут «Продукт» и стоит в его блоке, самостоятельной записи «Активно» в оси нет.',
+      note: 'Над заголовком родителя показана горизонтальная линия вложения — отдельно от мест «перед» и «после». Края заголовка (25%) остаются обычными местами: допущение по D9 и Q2.',
+      make: () => base({ rows: [A('product', 'Продукт'), NAV('active', 'Активно', 'product')] }),
+      steps: [{ drag: { from: 'nav:active', to: { axis: 'rows', block: 'product', edge: 'into' } } }],
+      expect: [AX('rows', 'product', 'active'), has('active', (e) => e.type === 'DISPLAY' && e.parent === 'product', 'дисплейный атрибут «Продукт»'), reqs(1)] },
+    { id: 'Ж6.6', title: 'Навигационный атрибут возвращён в свою ось мимо родителя',
+      spec: 'column-drag, «Дисплейный и навигационный атрибуты меняют роль по месту сброса», сценарий «Навигационный атрибут возвращён в свою ось мимо родителя» (AC5)',
+      given: 'OLAP. В «Строках» стоят «Продукт», «Канал», навигационный атрибут «Продукт» — «Активно» стоит в оси «Столбцы».',
+      when: 'Пользователь переносит «Активно» в ось «Строки» справа от «Канал».',
+      then: '«Активно» стоит в «Строках» после «Канал» навигационной записью, у «Продукт» дисплейного атрибута «Активно» нет.',
+      note: 'Сброс «в аналитику» принимает только родительская аналитика атрибута; над другими аналитиками — обычные места вставки.',
+      make: () => base({ rows: [A('product', 'Продукт'), A('channel', 'Канал')], columns: [A('year', 'Год'), NAV('active', 'Активно', 'product')] }),
+      steps: [{ drag: { from: 'nav:active', to: { axis: 'rows', block: 'channel', edge: 'after' } } }],
+      expect: [AX('rows', 'product', 'channel', 'active'), AX('columns', 'year'), has('active', (e) => e.type === 'NAV', 'навигационная запись'), reqs(1)] },
+    { id: 'Ж6.7', title: 'Карта мест: что открыто, что закрыто',
+      spec: 'column-drag, «Доступные места вставки обозначаются» и список мест, которые не принимаются (S7, AC7)',
+      given: 'OLAP. В «Строках» стоят «Трайб», «Продукт» в режиме «Ключ и текст» с дисплейным атрибутом «Активно», «Канал» и группировка «Подразделение» → «Команда». В «Столбцах» — «Год». Курсор проходит по закрытым и доступным местам.',
+      when: 'Пользователь ведёт «Канал» по местам: перед «Трайб», по стыку внутри блока «Продукт», по стыку внутри группировки, по собственному месту — и отпускает после уровня «Год».',
+      then: 'Синяя линия появляется только у доступных мест. «Канал» перенесён в «Столбцы».',
+      make: () => base({
+        rows: [A('tribe', 'Трайб'), A('product', 'Продукт', { display: 'KEY_TEXT' }), DA('active', 'Активно', 'product'), A('channel', 'Канал'), A('dept', 'Подразделение', { group: 'g1' }), A('team', 'Команда', { group: 'g1', groupParent: 'dept' })],
+        widths: { tribe: 84, 'product:a': 52, 'product:b': 52, active: 80, channel: 84, dept: 200 },
+      }),
+      steps: [{ drag: { from: 'a:channel', via: [{ axis: 'rows', block: 'tribe', edge: 'after' }, { inside: 'rows:product' }, { inside: 'rows:dept' }, { axis: 'rows', block: 'channel', edge: 'before' }], to: { axis: 'columns', block: 'year', edge: 'after' } } }],
+      expect: [AX('rows', 'tribe', 'product', 'active', 'dept', 'team'), AX('columns', 'year', 'channel'), reqs(1)] },
+  ]],
+  ['Группировка', [
+    { id: 'Ж7.1', title: 'Перенос группировки в другую ось',
+      spec: 'column-drag, «Группировка переносится как единая аналитика», сценарий «Перенос группировки в другую ось» (AC6)',
+      given: 'OLAP. В «Строках» настроена группировка «Трайб» → «Команда», в «Столбцах» стоит «Год» без группировки.',
+      when: 'Пользователь берёт заголовок «Команда» и отпускает его над нижней половиной уровня «Год».',
+      then: 'В «Столбцах» стоят «Год» и группировка «Трайб» → «Команда» с прежней структурой, в «Строках» её нет.',
+      note: 'Взятый заголовок заменяется на корень цепочки: за «Команда» переносится всё дерево (D10).',
+      make: () => base({ rows: [A('tribe', 'Трайб', { group: 'g1' }), A('team', 'Команда', { group: 'g1', groupParent: 'tribe' })] }),
+      steps: [{ drag: { from: 'a:team', to: { axis: 'columns', block: 'year', edge: 'after' } } }],
+      expect: [AX('rows'), AX('columns', 'year', 'tribe', 'team'), has('team', (e) => e.group === 'g1' && e.groupParent === 'tribe', 'узел под «Трайб»'), reqs(1)] },
+    { id: 'Ж7.2', title: 'Перестановка группировки в своей оси',
+      spec: 'column-drag, «Группировка переносится как единая аналитика»: группировку можно переставлять относительно других блоков оси (S6)',
+      given: 'В «Строках» стоят группировка «Трайб» → «Команда» и «Канал».',
+      when: 'Пользователь берёт заголовок «Трайб» и отпускает его над правой половиной заголовка «Канал».',
+      then: 'В «Строках» стоят «Канал», затем группировка «Трайб» → «Команда» без изменений.',
+      make: () => base({ rows: [A('tribe', 'Трайб', { group: 'g1' }), A('team', 'Команда', { group: 'g1', groupParent: 'tribe' }), A('channel', 'Канал')] }),
+      steps: [{ drag: { from: 'a:tribe', to: { axis: 'rows', block: 'channel', edge: 'after' } } }],
+      expect: [AX('rows', 'channel', 'tribe', 'team'), has('team', (e) => e.groupParent === 'tribe', 'структура группировки'), reqs(1)] },
+    { id: 'Ж7.3', title: 'Место внутри группировки закрыто',
+      spec: 'column-drag, «Группировка переносится как единая аналитика», сценарий «Место внутри группировки закрыто» (AC6)',
+      given: 'В «Строках» стоят «Канал» и группировка «Трайб» → «Команда».',
+      when: 'Пользователь тянет заголовок «Канал» над стыком «Трайб» и «Команда».',
+      then: 'Место вставки не обозначено; после отпускания «Канал» на прежнем месте, группировка не изменилась.',
+      note: 'Подписи цепочки в одной ячейке заголовка — допущение макета; за любую из них переносится вся группировка.',
+      make: () => base({ rows: [A('channel', 'Канал'), A('tribe', 'Трайб', { group: 'g1' }), A('team', 'Команда', { group: 'g1', groupParent: 'tribe' })] }),
+      steps: [{ drag: { from: 'a:channel', to: { inside: 'rows:tribe' } } }],
+      expect: [noChange(), reqs(0), drags(1)] },
+    { id: 'Ж7.4', title: 'Лимит: в целевой оси уже есть группировка',
+      spec: 'column-drag, «Недопустимый перенос не меняет развёртку», сценарий «Лимит группировки» (AC6, AC7)',
+      given: 'OLAP. В «Строках» настроена группировка «Трайб» → «Команда», в «Столбцах» — группировка «Год» → «Квартал».',
+      when: 'Пользователь переносит заголовок «Трайб» на уровни оси «Столбцы».',
+      then: 'Развёртка не меняется, запрос данных не отправляется. Показано уведомление: в одной оси может быть настроена только одна группировка.',
+      make: () => base({ rows: [A('tribe', 'Трайб', { group: 'g1' }), A('team', 'Команда', { group: 'g1', groupParent: 'tribe' })], columns: [A('year', 'Год', { group: 'g2' }), A('quarter', 'Квартал', { group: 'g2', groupParent: 'year' })] }),
+      steps: [{ drag: { from: 'a:tribe', to: { axis: 'columns', block: 'year', edge: 'after' } } }],
+      expect: [noChange(), reqs(0), flag(() => rt.toasts.includes('groupLimit'), 'уведомление о лимите группировки не показано')] },
+  ]],
+  ['Обозначение мест и отказ', [
+    { id: 'Ж8.1', title: 'Обозначение места между заголовками строк',
+      spec: 'column-drag, «Доступные места вставки обозначаются», сценарий «Обозначение места между заголовками строк» (AC7)',
+      given: 'В «Строках» стоят «Трайб», «Продукт», «Канал».',
+      when: 'Пользователь тянет заголовок «Канал» над левой половиной заголовка «Продукт».',
+      then: 'Между «Трайб» и «Продукт» обозначено место вставки. После отпускания «Канал» стоит вторым.',
+      note: 'Обозначение показывается, только пока курсор над принимаемым местом; над остальными местами ничего не появляется.',
+      make: () => base({ rows: [A('tribe', 'Трайб'), A('product', 'Продукт'), A('channel', 'Канал')] }),
+      steps: [{ drag: { from: 'a:channel', to: { axis: 'rows', block: 'product', edge: 'before' } } }],
+      expect: [AX('rows', 'tribe', 'channel', 'product'), reqs(1)] },
+    { id: 'Ж8.2', title: 'Нет обозначения на месте без изменений',
+      spec: 'column-drag, «Доступные места вставки обозначаются», сценарий «Нет обозначения на месте без изменений» (AC7)',
+      given: 'В «Строках» стоят «Трайб», «Продукт».',
+      when: 'Пользователь тянет заголовок «Продукт» над правую половину заголовка «Трайб» (место сразу перед «Продукт»).',
+      then: 'Место не обозначено; после отпускания развёртка не меняется, запрос данных не отправляется.',
+      make: () => base(),
+      steps: [{ drag: { from: 'a:product', to: { axis: 'rows', block: 'tribe', edge: 'after' } } }],
+      expect: [noChange(), reqs(0), drags(1)] },
+    { id: 'Ж8.3', title: 'Заблокированная целевая ось',
+      spec: 'column-drag, «Доступные места вставки обозначаются», сценарий «Заблокированная целевая ось» (AC7)',
+      given: 'OLAP. Ось «Столбцы» заблокирована, в «Строках» стоят «Трайб», «Продукт».',
+      when: 'Пользователь тянет заголовок «Продукт» над уровнями оси «Столбцы».',
+      then: 'Место не обозначено; после отпускания «Продукт» на прежнем месте в «Строках».',
+      make: () => base({ locks: { columns: true } }),
+      steps: [{ drag: { from: 'a:product', to: { axis: 'columns', block: 'year', edge: 'after' } } }],
+      expect: [noChange(), reqs(0), drags(1)] },
+    { id: 'Ж8.4', title: 'Отпускание над данными',
+      spec: 'column-drag, «Недопустимый перенос не меняет развёртку», сценарий «Отпускание над данными» (AC7)',
+      given: 'OLAP. В «Строках» стоят «Трайб», «Продукт».',
+      when: 'Пользователь тянет заголовок аналитики и отпускает его над ячейками данных таблицы.',
+      then: 'Развёртка не меняется, запрос данных не отправляется.',
+      make: () => base(),
+      steps: [{ drag: { from: 'a:product', to: { data: 3 } } }],
+      expect: [noChange(), reqs(0), drags(1)] },
+    { id: 'Ж8.5', title: 'Сброс за пределами таблицы удаляет аналитику',
+      spec: 'table, «Перетаскивание заголовков», сценарий «Сброс за пределами таблицы» (регресс, AC9); column-drag, dropOutside',
+      given: 'В «Строках» стоят «Трайб» и «Продукт» с дисплейным атрибутом «Активно»; по «Продукт» задана сортировка по убыванию.',
+      when: 'Пользователь берёт заголовок «Продукт» и отпускает его за пределами таблицы.',
+      then: 'Аналитика убрана из развёртки, как до EPMPOLAP-9686: «Продукт» и его дисплейный атрибут удалены, сортировка по «Продукт» удалена.',
+      note: 'Вне таблицы превью показывает значок корзины. Правила удаления сбросом не меняются.',
+      make: () => base({ rows: [A('tribe', 'Трайб'), A('product', 'Продукт', { sort: 'desc' }), DA('active', 'Активно', 'product')] }),
+      steps: [{ drag: { from: 'a:product', to: { outside: true } } }],
+      expect: [AX('rows', 'tribe'), reqs(1)] },
+  ]],
+  ['Блокировка is_locked', [
+    { id: 'Ж9.1', title: 'Заблокированная аналитика не перетаскивается',
+      spec: 'column-drag, «Элементы с is_locked не меняются переносом в таблице», сценарий «Заблокированная аналитика не перетаскивается» (AC11)',
+      given: 'В «Строках» стоят «Трайб» с is_locked = true и «Продукт».',
+      when: 'Пользователь зажимает кнопку мыши на заголовке «Трайб» и тянет его над таблицей, затем — за её пределы.',
+      then: 'Перетаскивание не начинается, превью переноса не появляется. «Трайб» остаётся на прежнем месте, развёртка не меняется, запрос данных не отправляется.',
+      note: 'Значок замка и курсор «нельзя» у заблокированного заголовка — предложение по Q9.',
+      make: () => base({ rows: [A('tribe', 'Трайб', { locked: true }), A('product', 'Продукт')] }),
+      steps: [
+        { drag: { from: 'a:tribe', to: { axis: 'rows', block: 'product', edge: 'after' } } },
+        { drag: { from: 'a:tribe', to: { outside: true } } },
+      ],
+      expect: [noChange(), drags(0), reqs(0)] },
+    { id: 'Ж9.2', title: 'Группировка с заблокированной аналитикой не переносится',
+      spec: 'column-drag, «Элементы с is_locked не меняются переносом в таблице», сценарий «Группировка с заблокированной аналитикой не переносится» (AC11)',
+      given: 'В «Строках» настроена группировка «Трайб» → «Команда», у «Команда» is_locked = true.',
+      when: 'Пользователь пытается перетащить заголовок «Трайб», затем — вынести заголовок «Команда» за пределы таблицы.',
+      then: 'Перетаскивание не начинается, группировка остаётся в «Строках» без изменений.',
+      make: () => base({ rows: [A('tribe', 'Трайб', { group: 'g1' }), A('team', 'Команда', { group: 'g1', groupParent: 'tribe', locked: true })] }),
+      steps: [
+        { drag: { from: 'a:tribe', to: { axis: 'columns', block: 'year', edge: 'after' } } },
+        { drag: { from: 'a:team', to: { outside: true } } },
+      ],
+      expect: [noChange(), drags(0), reqs(0)] },
+    { id: 'Ж9.3', title: 'Навигационный атрибут не присоединяется к заблокированной аналитике',
+      spec: 'column-drag, «Элементы с is_locked не меняются переносом в таблице», сценарий «Навигационный атрибут не присоединяется к заблокированной аналитике» (AC11)',
+      given: 'В «Строках» стоят «Продукт» с is_locked = true и самостоятельная навигационная запись его атрибута «Активно» без блокировки.',
+      when: 'Пользователь тянет заголовок «Активно» на заголовок «Продукт».',
+      then: 'Сброс «в аналитику» не обозначен; после отпускания «Активно» остаётся навигационной записью, «Продукт» не изменился.',
+      make: () => base({ rows: [A('product', 'Продукт', { locked: true }), NAV('active', 'Активно', 'product')] }),
+      steps: [{ drag: { from: 'nav:active', to: { axis: 'rows', block: 'product', edge: 'into' } } }],
+      expect: [noChange(), drags(1), reqs(0)] },
+    { id: 'Ж9.4', title: 'Флаг is_locked сохраняется после переноса соседней аналитики',
+      spec: 'column-drag, «Элементы с is_locked не меняются переносом в таблице», сценарий «Флаг сохраняется после переноса соседней аналитики» (AC11)',
+      given: 'OLAP. В «Строках» стоят «Трайб» с is_locked = true и «Продукт» с is_locked = false; у локального фильтра «Версия» is_locked = true.',
+      when: 'Пользователь переносит «Продукт» в ось «Столбцы».',
+      then: 'В отправленных view_params у «Трайб» и у фильтра «Версия» is_locked = true, у «Продукт» — is_locked = false.',
+      note: 'Значения флага — в журнале (запрос данных) и в правой колонке (view_params).',
+      make: () => base({ rows: [A('tribe', 'Трайб', { locked: true }), A('product', 'Продукт')], filters: [{ name: 'Версия', locked: true }] }),
+      steps: [{ drag: { from: 'a:product', to: { axis: 'columns', block: 'year', edge: 'after' } } }],
+      expect: [AX('columns', 'year', 'product'), has('tribe', (e) => e.locked === true, 'is_locked = true'), has('product', (e) => e.locked === false, 'is_locked = false'), flag(() => state.filters[0].locked === true, 'у фильтра «Версия» is_locked = true'), reqs(1)] },
+    { id: 'Ж9.5', title: 'Заблокированная метрика FLAT',
+      spec: 'column-drag, «Элементы с is_locked не меняются переносом в таблице», сценарий «Заблокированная метрика FLAT» (AC11)',
+      given: 'FLAT. В rows стоят «Title», метрика «Сумма» с is_locked = true, «ID».',
+      when: 'Пользователь пытается перетащить заголовок «Сумма», затем — вынести его за пределы таблицы.',
+      then: 'Перетаскивание не начинается, «Сумма» остаётся между «Title» и «ID».',
+      make: () => st({ mode: 'flat', rows: [A('title', 'Title'), M('sum', 'Сумма', { locked: true }), A('id', 'ID')] }),
+      steps: [
+        { drag: { from: 'm:sum', to: { axis: 'rows', block: 'title', edge: 'before' } } },
+        { drag: { from: 'm:sum', to: { outside: true } } },
+      ],
+      expect: [noChange(), drags(0), reqs(0)] },
+    { id: 'Ж9.6', title: 'Блок с заблокированным дисплейным атрибутом не переносится',
+      spec: 'column-drag, «Элементы с is_locked не меняются переносом в таблице»: блок аналитики не переносится, если хотя бы один его элемент заблокирован',
+      given: 'В «Строках» стоят «Продукт» с дисплейным атрибутом «Активно» (is_locked = true) и «Канал».',
+      when: 'Пользователь пытается перетащить заголовок «Продукт».',
+      then: 'Перенос сдвинул бы заблокированный элемент, поэтому не начинается.',
+      make: () => base({ rows: [A('product', 'Продукт'), DA('active', 'Активно', 'product', { locked: true }), A('channel', 'Канал')] }),
+      steps: [{ drag: { from: 'a:product', to: { axis: 'rows', block: 'channel', edge: 'after' } } }],
+      expect: [noChange(), drags(0), reqs(0)] },
+    { id: 'Ж9.7', title: 'Дисплейный атрибут заблокированной аналитики не открепляется',
+      spec: 'column-drag, «Элементы с is_locked не меняются переносом в таблице»: дисплейный атрибут аналитики с is_locked = true не открепляется',
+      given: 'В «Строках» стоят «Продукт» с is_locked = true, его дисплейный атрибут «Активно» без блокировки и «Канал».',
+      when: 'Пользователь пытается перенести заголовок «Активно» справа от «Канал».',
+      then: 'Перетаскивание не начинается: открепление изменило бы заблокированную аналитику.',
+      make: () => base({ rows: [A('product', 'Продукт', { locked: true }), DA('active', 'Активно', 'product'), A('channel', 'Канал')] }),
+      steps: [{ drag: { from: 'da:active', to: { axis: 'rows', block: 'channel', edge: 'after' } } }],
+      expect: [noChange(), drags(0), reqs(0)] },
+    { id: 'Ж9.8', title: 'Место рядом с заблокированной аналитикой',
+      spec: 'proposal.md, открытый вопрос Q8',
+      given: 'В «Строках» стоят «Трайб» с is_locked = true и «Продукт».',
+      when: 'Пользователь переносит «Продукт» перед «Трайб».',
+      then: 'Перенос принят: сам заблокированный элемент не сдвинут, изменился его индекс в оси.',
+      note: 'Q8 открыт. В макете перенос рядом с заблокированным элементом разрешён — «как в правой панели, если принимает планировщик». Во FLAT позиция заблокированной аналитики-индикатора не меняется (flat-tab).',
+      make: () => base({ rows: [A('tribe', 'Трайб', { locked: true }), A('product', 'Продукт')] }),
+      steps: [{ drag: { from: 'a:product', to: { axis: 'rows', block: 'tribe', edge: 'before' } } }],
+      expect: [AX('rows', 'product', 'tribe'), has('tribe', (e) => e.locked === true, 'is_locked = true'), reqs(1)] },
+  ]],
+  ['Применение', [
+    { id: 'Ж10.1', title: 'Перенос применяется сразу: запрос данных, правая панель, закладка',
+      spec: 'column-drag, «Перенос применяется сразу», сценарий «Применение без сессии редактирования» (AC8)',
+      given: 'Режим редактирования выключен. Закрепление областей включено.',
+      when: 'Пользователь переносит «Продукт» из «Строк» в «Столбцы».',
+      then: 'Сразу отправлен запрос данных с новой развёрткой, кнопка подтверждения не показывается. В правой панели «Продукт» стоит в зоне «Столбцы». Отчёт изменён относительно закладки, закрепление областей сброшено.',
+      make: () => base({ pinned: true }),
+      steps: [{ drag: { from: 'a:product', to: { axis: 'columns', block: 'year', edge: 'after' } } }],
+      expect: [AX('rows', 'tribe'), AX('columns', 'year', 'product'), reqs(1), flag(() => rt.dirty && !state.pinned && rt.modals === 0, 'без подтверждения: отчёт изменён, закрепление сброшено')] },
+    { id: 'Ж10.2', title: 'Отмена подтверждения сброса сессии редактирования',
+      spec: 'column-drag, «Перенос применяется сразу», сценарий «Отмена при несохранённых изменениях сессии редактирования» (AC8)',
+      given: 'В режиме редактирования есть несохранённые изменения ячеек.',
+      when: 'Пользователь переставляет аналитику в таблице и в подтверждении сброса сессии нажимает «Отмена».',
+      then: 'Развёртка, данные и несохранённые изменения остаются без изменений.',
+      make: () => base({ edit: { enabled: true, unsaved: true } }),
+      steps: [
+        { drag: { from: 'a:product', to: { axis: 'columns', block: 'year', edge: 'after' } } },
+        { click: '#mCancel' },
+      ],
+      expect: [noChange(), reqs(0), flag(() => state.edit.unsaved === true && rt.modals === 1, 'несохранённые изменения остались')] },
+    { id: 'Ж10.3', title: 'Подтверждение сброса сессии редактирования',
+      spec: 'column-drag, «Перенос применяется сразу»: при подтверждении сброса развёртка применяется (AC8)',
+      given: 'В режиме редактирования есть несохранённые изменения ячеек.',
+      when: 'Пользователь переставляет аналитику в таблице и в подтверждении нажимает «Сбросить и применить».',
+      then: 'Несохранённые изменения ячеек сброшены, перенос применён: запрос данных отправлен, «Продукт» стоит в «Столбцах».',
+      make: () => base({ edit: { enabled: true, unsaved: true } }),
+      steps: [
+        { drag: { from: 'a:product', to: { axis: 'columns', block: 'year', edge: 'after' } } },
+        { click: '#mConfirm' },
+      ],
+      expect: [AX('rows', 'tribe'), AX('columns', 'year', 'product'), reqs(1), flag(() => state.edit.unsaved === false, 'несохранённые изменения сброшены')] },
+    { id: 'Ж10.4', title: 'Изменённая развёртка относительно закладки',
+      spec: 'column-drag, «Перенос применяется сразу», сценарий «Изменённая развёртка относительно закладки»',
+      given: 'Открыта закладка «Мой ракурс».',
+      when: 'Пользователь переставляет аналитику в таблице и переключается на другую закладку.',
+      then: 'При переключении показывается предупреждение о несохранённых настройках, как после изменения развёртки в правой панели.',
+      make: () => base(),
+      steps: [
+        { drag: { from: 'a:product', to: { axis: 'columns', block: 'year', edge: 'after' } } },
+        { click: '[data-tab="other"]' },
+        { click: '#mCancel' },
+      ],
+      expect: [AX('columns', 'year', 'product'), flag(() => rt.warnings === 1, 'предупреждение о несохранённых настройках не показано')] },
+    { id: 'Ж10.5', title: 'Заблокированная ось-источник: заголовки не берутся',
+      spec: 'Критерий AC7: заблокированные аналитика или ось не начинают перетаскивание; column-drag, canDragEntity',
+      given: 'OLAP. Ось «Строки» заблокирована, в ней стоят «Трайб», «Продукт».',
+      when: 'Пользователь пытается перетащить заголовок «Трайб» на уровни оси «Столбцы», затем — за пределы таблицы.',
+      then: 'Перетаскивание не начинается ни для переноса, ни для удаления.',
+      make: () => base({ locks: { rows: true } }),
+      steps: [
+        { drag: { from: 'a:tribe', to: { axis: 'columns', block: 'year', edge: 'after' } } },
+        { drag: { from: 'a:tribe', to: { outside: true } } },
+      ],
+      expect: [noChange(), drags(0), reqs(0)] },
+  ]],
+  ['Паритет с правой панелью', [
+    { id: 'Ж11.1', title: 'Таблица и правая панель дают одинаковые оси',
+      spec: 'column-drag, «Перенос в таблице даёт результат переноса в «Настройке таблицы»», сценарий «Одинаковый результат в таблице и в правой панели» (AC5, AC6, AC11)',
+      given: 'OLAP. У «Продукт» в «Строках» есть дисплейный и навигационный атрибуты; за ним стоит «Канал». В «Столбцах» — «Год».',
+      when: 'В таблице «Продукт» перенесён после «Год». Во второй копии отчёта тот же перенос сделан в правой панели: в слот после «Год» зоны «Столбцы» — и применён.',
+      then: 'view_params.rows и view_params.columns обеих копий совпадают: в «Столбцах» — «Год», «Продукт», «Активно»; в «Строках» — «Код», «Канал».',
+      note: 'Планировщик правой панели в макете — модель по разделу 7 olap-settings. Совпадение подтверждает разработчик на фазе Б и E2E-сценариями задачи.',
+      make: () => base({ rows: [A('product', 'Продукт'), DA('active', 'Активно', 'product'), NAV('code', 'Код', 'product'), A('channel', 'Канал')] }),
+      steps: [{ drag: { from: 'a:product', to: { axis: 'columns', block: 'year', edge: 'after' } } }],
+      expect: [AX('columns', 'year', 'product', 'active'), AX('rows', 'code', 'channel'), reqs(1)] },
+  ]],
+];
+const SCENARIOS = GROUPS.flatMap(([g, list]) => list.map((x) => Object.assign({ group: g }, x)));
+
+/* ================= проверка результата сценария ================= */
+function violations() {
+  if (!current) return [];
+  return current.expect.map((f) => f(state, rt)).filter(Boolean).concat(rt.checks);
+}
+function checkScenario() {
+  if (!current || !$('#status')) return;
+  const el = $('#status');
+  if (rt.gestures === 0 || !demoActive && rt.loading) { el.className = ''; el.textContent = ''; el.title = ''; return; }
+  const v = violations();
+  if (!v.length) { el.className = 'ok'; el.textContent = 'Сценарий выполнен'; el.title = ''; return; }
+  el.className = 'bad';
+  el.textContent = 'Сценарий ещё не завершён';
+  el.title = v.join('\n');
+
+}
+
+/* ================= список, карточка, загрузка сценария ================= */
+function renderList() {
+  const select = $('#case-picker');
+  if (!select.options.length) {
+    select.innerHTML = GROUPS.map(([label, scenarios]) =>
+      `<optgroup label="${esc(label)}">${scenarios.map((scenario) =>
+        `<option value="${scenario.id}">${esc(scenario.title)}</option>`).join('')}</optgroup>`).join('');
+  }
+  select.value = current.id;
+}
+function renderCard() {
+  const sc = current;
+  $('#description').textContent = sc.when;
+  $('#card').innerHTML = `<dt>Условия</dt><dd>${esc(sc.given)}</dd>
+    <dt>Результат</dt><dd>${esc(sc.then)}</dd>${sc.note ? '<dt>Уточнение</dt><dd>' + esc(sc.note) + '</dd>' : ''}`;
+  if ($('#status')) {
+    $('#status').textContent = '';
+    $('#status').className = '';
+  }
+}
+
+function stopDemo() {
+  runToken++;
+  demoActive = false;
+  Drag.cancel();
+  ghost.hide();
+}
+function loadScenario(sc, silent) {
+  resetRt();
+  pendingLoad = null;
+  stopDemo();
+  loadToken++;
+  closeModal('none');
+  // обозначения и журнал относятся к жесту, а не к списку: новый сценарий начинается с чистого листа
+  current = sc;
+  state = sc.make();
+  rt.snapshot = sig(axesOf(state));
+  renderAll();
+  $('#tableArea').scrollLeft = 0;
+  $('#tableArea').scrollTop = 0;
+  if (silent) return;
+  log('note', `Сценарий ${sc.id}: ${sc.title}. Исходная развёртка: ${brief(state)}`);
+  try { history.replaceState(null, '', '#' + sc.id); } catch (e) { /* для file:// без history адрес страницы не важен */ }
+}
+
+/* ================= демонстрационный курсор ================= */
+const ghost = {
+  x: 0, y: 0, visible: false, label: '',
+  show(x, y, label) { this.visible = true; this.moveTo(x, y, label); },
+  hide() { this.visible = false; this.paint(); },
+  moveTo(x, y, label) { this.x = x; this.y = y; if (label !== undefined) this.label = label; this.paint(); },
+  paint() {
+    const el = $('#ghost');
+    el.style.display = this.visible ? 'block' : 'none';
+    el.style.transform = `translate(${this.x}px, ${this.y}px)`;
+    el.innerHTML = CURSOR;
+  },
+};
+function animateGhost(to, ms, alive, onFrame) {
+  return new Promise((resolve) => {
+    const from = { x: ghost.x, y: ghost.y };
+    if (!ms || !alive()) { ghost.moveTo(to.x, to.y); if (onFrame) onFrame(to.x, to.y); resolve(); return; }
+    const t0 = performance.now();
+    // кадры анимации: requestAnimationFrame, а если страница не перерисовывается — запасной ход по таймеру
+    let raf = 0, watchdog = 0, done = false;
+    const finish = () => { done = true; cancelAnimationFrame(raf); clearTimeout(watchdog); resolve(); };
+    const step = () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(watchdog);
+      if (!alive()) { finish(); return; }
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const x = from.x + (to.x - from.x) * e, y = from.y + (to.y - from.y) * e;
+      ghost.moveTo(x, y);
+      if (onFrame) onFrame(x, y);
+      if (k < 1) { raf = requestAnimationFrame(step); watchdog = setTimeout(step, 48); }
+      else { ghost.moveTo(to.x, to.y); if (onFrame) onFrame(to.x, to.y); finish(); }
+    };
+    raf = requestAnimationFrame(step);
+    watchdog = setTimeout(step, 48);
+  });
+}
+const speedMs = (ms, fast) => fast ? 0 : matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.min(ms, 220) : ms;
+const rectOf = (el) => (el && el.getBoundingClientRect ? el.getBoundingClientRect() : el);
+const center = (el) => { const r = rectOf(el); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+function ensureVisible(el) {
+  const sc = $('#tableArea');
+  if (!el || !sc) return;
+  const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect();
+  if (r.left < s.left + 4) sc.scrollLeft -= s.left + 4 - r.left;
+  else if (r.right > s.right - 4) sc.scrollLeft += r.right - s.right + 4;
+  if (r.top < s.top + 4) sc.scrollTop -= s.top + 4 - r.top;
+  else if (r.bottom > s.bottom - 4) sc.scrollTop += r.bottom - s.bottom + 4;
+}
+const grabEl = (from) => (typeof from === 'string' ? $(`[data-grab="${from}"]`) : null);
+function fromPoint(from) {
+  let el = null;
+  if (Array.isArray(from)) el = $(`[data-grab="${from[0]}"][data-sub="${from[1]}"]`);
+  else if (typeof from === 'string') el = grabEl(from);
+  else if (from.resize) el = grabEl(from.resize);
+  else if (from.value) el = $$('[data-value]').find((x) => x.dataset.value.startsWith(from.value));
+  if (!el) return null;
+  const focus = el.querySelector('.grip') || el;
+  ensureVisible(from && from.resize ? el : focus);
+  const r = el.getBoundingClientRect();
+  if (from && from.resize) return { x: r.right - 2, y: r.top + r.height / 2 };
+  const button = el.matches('[data-grab]') ? el.querySelector('.grip') : null;
+  return center(button || el);
+}
+function zoneFallback(axis) {
+  // зоны нет (ось пустая и заблокирована): курсор ведётся туда, где она была бы
+  const r = rectOf($('#tableArea'));
+  if (axis === 'columns') {
+    const metric = $('[data-metric]');
+    if (metric) { ensureVisible(metric.querySelector('.grip') || metric); return center(metric.querySelector('.grip') || metric); }
+    return {x:r.left+16,y:r.top+14};
+  }
+  return { x: r.left + 110, y: r.top + r.height / 2 };
+}
+function targetPoint(t) {
+  if (t.outside) { const r = rectOf($('#outside')); return { x: r.left + Math.min(r.width / 2, 240), y: r.top + r.height / 2 }; }
+  if (t.data !== undefined) { const els = $$('#grid [data-data]'); const el = els[Math.min(t.data, els.length - 1)]; ensureVisible(el); return center(el); }
+  if (t.metric) { const el = $(`[data-grab="m:${t.metric}"]`); ensureVisible(el); return center(el); }
+  if (t.zone) {
+    const el = $(`[data-zone="${t.zone}"]`);
+    if (el) { ensureVisible(el); return center(el); }
+    return zoneFallback(t.zone);
+  }
+  const key = String(t.inside || `${t.axis}:${t.block}`).split(':');
+  const axis = key[0], id = key[1];
+  const pre = $$(`[data-unit="${axis}:${id}"]`);
+  if (pre.length) ensureVisible(pre[0]);
+  if (t.inside && pre.length > 1) ensureVisible(pre[1]);
+  const u = unitsOf(axis, id);
+  if (!u.length) return { x: 0, y: 0 };
+  const horiz = axis === 'rows';
+  if (t.inside) {
+    if (u.length < 2) return center(u[0].r);
+    const a = u[0].r, b = u[1].r;
+    return horiz ? { x: a.right + (b.left - a.right) / 2 + 2, y: a.top + a.height / 2 } : { x: a.left + Math.min(a.width / 2, 80), y: a.bottom + (b.top - a.bottom) / 2 + 2 };
+  }
+  if (t.edge === 'into') { const o = u.find((it) => it.own) || u[0]; return center(o.r); }
+  const r = t.edge === 'after' ? u[u.length - 1].r : u[0].r;
+  return horiz
+    ? { x: r.left + r.width * (t.edge === 'after' ? 0.8 : 0.2), y: r.top + r.height / 2 }
+    : { x: r.left + Math.min(r.width / 2, 120), y: r.top + r.height * (t.edge === 'after' ? 0.8 : 0.2) };
+}
+async function waitIdle(fast, alive) {
+  if (fast) { finishLoad(); return; }
+  for (let i = 0; i < 400 && alive() && rt.loading; i++) await sleep(40);
+}
+async function startFrom(p) {
+  const start = ghost.visible ? { x: ghost.x, y: ghost.y } : { x: p.x - 60, y: p.y + 50 };
+  ghost.show(start.x, start.y, '');
+}
+
+/* ================= шаги демонстрации ================= */
+async function doDrag(d, fast, alive) {
+  let p0;
+  if (d.at === 'hover') p0 = { x: ghost.x, y: ghost.y };
+  else {
+    p0 = fromPoint(d.from);
+    if (!p0) { log('bad', 'Не найдена точка захвата ' + JSON.stringify(d.from)); return; }
+    const start = ghost.visible ? { x: ghost.x, y: ghost.y } : { x: p0.x - 60, y: p0.y + 50 };
+    ghost.show(start.x, start.y, '');
+    await animateGhost(p0, speedMs(360, fast), alive, (x, y) => Drag.pointerMove(x, y));
+    if (!alive()) return;
+    Drag.pointerMove(p0.x, p0.y);
+  }
+  await sleep(speedMs(120, fast));
+  if (!alive()) return;
+  Drag.pointerDown(p0.x, p0.y);
+  const started = Drag.phase === 'pressing';
+  ghost.moveTo(p0.x, p0.y, started ? `удержание ${START_DRAG_TIMEOUT} мс` : 'нажатие: переноса нет');
+  await sleep(speedMs(started ? START_DRAG_TIMEOUT + 160 : 340, fast));
+  if (!alive()) return;
+  const stops = (d.via || []).concat([d.to]);
+  for (let i = 0; i < stops.length; i++) {
+    const lastStop = i === stops.length - 1;
+    const p = await targetPoint(stops[i]);
+    await animateGhost(p, speedMs(lastStop ? 620 : 460, fast), alive, (x, y) => Drag.pointerMove(x, y));
+    if (!alive()) return;
+    const t = Drag.target;
+    ghost.moveTo(p.x, p.y, Drag.phase === 'dragging'
+      ? (t && t.accept ? 'отпустить: ' + placeLabel(state, t.place) : '✕ ' + (t ? t.reason : ''))
+      : 'перенос не начался');
+    await sleep(speedMs(lastStop ? 800 : 700, fast));
+    if (!alive()) return;
+  }
+  Drag.pointerUp(ghost.x, ghost.y);
+  await sleep(speedMs(220, fast));
+  ghost.hide();
+  if (!d.noWait) await waitIdle(fast, alive);
+}
+async function doStep(step, fast, alive) {
+  if (step.drag) { await doDrag(step.drag, fast, alive); return; }
+  if (step.escape) { Drag.cancel(); checkScenario(); return; }
+  if (step.resize) {
+    const p0 = fromPoint({ resize: step.resize.from });
+    if (!p0) return;
+    const start = ghost.visible ? { x: ghost.x, y: ghost.y } : { x: p0.x - 60, y: p0.y + 50 };
+    ghost.show(start.x, start.y, '');
+    await animateGhost(p0, speedMs(360, fast), alive, (x, y) => Drag.pointerMove(x, y));
+    if (!alive()) return;
+    Drag.pointerDown(p0.x, p0.y);
+    await animateGhost({ x: p0.x + step.resize.dx, y: p0.y }, speedMs(600, fast), alive, (x, y) => Drag.pointerMove(x, y));
+    if (!alive()) return;
+    Drag.pointerUp(ghost.x, ghost.y);
+    await sleep(speedMs(300, fast));
+    ghost.hide();
+    return;
+  }
+  if (step.hover) {
+    const p = fromPoint(step.hover);
+    if (!p) return;
+    const start = ghost.visible ? { x: ghost.x, y: ghost.y } : { x: p.x - 60, y: p.y + 50 };
+    ghost.show(start.x, start.y, '');
+    await animateGhost(p, speedMs(360, fast), alive, (x, y) => Drag.pointerMove(x, y));
+    await sleep(speedMs(250, fast));
+    const g = grabEl(step.hover);
+    log('info', `Курсор наведён на заголовок «${g ? g.dataset.title : ''}»`);
+    return;
+  }
+  if (step.wheel) {
+    const sc = $('#tableArea');
+    sc.scrollLeft += step.wheel;
+    await sleep(speedMs(320, fast));
+    log('info', `Колесо без движения мыши: таблица прокручена по горизонтали на ${sc.scrollLeft} px. Под курсором — другой заголовок, наведение не обновилось`);
+    return;
+  }
+  if (step.pressAt) {
+    const p = { x: ghost.x, y: ghost.y };
+    Drag.pointerDown(p.x, p.y);
+    ghost.moveTo(p.x, p.y, 'удержание');
+    await sleep(speedMs(step.pressAt.hold || 350, fast));
+    if (!alive()) return;
+    Drag.pointerUp(p.x, p.y);
+    await sleep(speedMs(250, fast));
+    return;
+  }
+  if (step.moveBy) {
+    const p = { x: ghost.x + step.moveBy.dx, y: ghost.y + step.moveBy.dy };
+    Drag.pointerMove(p.x, p.y);
+    ghost.moveTo(p.x, p.y, 'движение мыши');
+    await sleep(speedMs(250, fast));
+    return;
+  }
+  if (step.click) {
+    const el = $(step.click);
+    if (el) {
+      const c = center(el);
+      ghost.show(c.x, c.y, '');
+      await sleep(speedMs(220, fast));
+      if (!alive()) return;
+      el.click();
+    }
+    await sleep(speedMs(260, fast));
+    return;
+  }
+  if (step.wait) { await sleep(speedMs(step.wait, fast)); return; }
+  if (step.note) { log('note', step.note); return; }
+  if (step.check) {
+    const v = step.check.map((f) => f(state, rt)).filter(Boolean);
+    if (v.length) rt.checks.push(...v);
+    log(v.length ? 'bad' : 'ok', v.length ? 'Промежуточная проверка: ' + v.join('; ') : 'Промежуточная проверка: развёртка соответствует ожиданию');
+  }
+}
+async function play(steps, fast) {
+  const token = ++runToken;
+  demoActive = true;
+  let complete = true;
+  for (const s of steps) {
+    if (token !== runToken) { complete = false; break; }
+    await doStep(s, fast, () => token === runToken);
+  }
+  if (token === runToken) { demoActive = false; if (fast) finishLoad(); checkScenario(); }
+  return complete;
+}
+async function playDemo() {
+  if (!current) return;
+  testToken++;
+  loadScenario(current);
+  log('note', 'Демонстрация: курсор выполняет жест. Тот же жест можно выполнить мышью');
+  await play(current.steps, false);
+}
+
+/* ================= самопроверка всех сценариев ================= */
+async function selfTest() {
+  const prevId = current ? current.id : null;
+  const my = ++testToken;
+  marks = {};
+  FAST = true;
+  let interrupted = false;
+  for (const sc of SCENARIOS) {
+    loadScenario(sc, true);
+    await play(sc.steps, true);
+    if (my !== testToken) { interrupted = true; break; }
+    const v = violations();
+    marks[sc.id] = { ok: !v.length, v };
+  }
+  FAST = false;
+  if (interrupted) return [];
+  const ids = Object.keys(marks);
+  const bad = ids.filter((k) => !marks[k].ok);
+  loadScenario(SCENARIOS.find((s) => s.id === prevId) || SCENARIOS[0], true);
+  renderAll();
+  log('note', `Самопроверка: ${ids.length - bad.length} из ${ids.length} сценариев дают результат, ожидаемый спекой${bad.length ? '. Расхождения: ' + bad.join(', ') : ''}. Метки — в списке жестов, подробности — в подсказке к ✕.`);
+  const results = ids.map((k) => k + (marks[k].ok ? ' ✔' : ' ✕ ' + marks[k].v.join('; ')));
+  window.__selfTestResults = results;
+  return results;
+}
+
+/* ================= привязка интерфейса ================= */
+window.__errors = [];
+window.addEventListener('error', (ev) => { window.__errors.push(String(ev.message || ev.error || ev)); });
+$('#case-picker').addEventListener('change', (event) => {
+  const sc = SCENARIOS.find((s) => s.id === event.target.value);
+  if (sc) { testToken++; loadScenario(sc); }
+});
+$('#btnPlay').addEventListener('click', async () => {
+  if (demoActive) { stopDemo(); $('#btnPlay').textContent = 'Показать жест'; return; }
+  $('#btnPlay').textContent = 'Остановить показ';
+  try { await playDemo(); }
+  finally { if (!demoActive) $('#btnPlay').textContent = 'Показать жест'; }
+});
+$('#btnReset').addEventListener('click', () => {
+  testToken++;
+  loadScenario(current);
+  $('#btnPlay').textContent = 'Показать жест';
+});
+let activePointer = null;
+$('#stage').addEventListener('pointerdown', (ev) => {
+  if (ev.button !== 0 || !ev.isPrimary || activePointer !== null || !ev.target.closest('#tableArea')) return;
+  const optingIn = ev.target.closest('.grip') || ev.pointerType === 'mouse';
+  if (!optingIn) return;
+  if (demoActive) { testToken++; stopDemo(); $('#btnPlay').textContent = 'Показать жест'; }
+  ghost.hide();
+  if (ev.pointerType !== 'mouse') Drag.track(ev.clientX,ev.clientY);
+  Drag.pointerDown(ev.clientX,ev.clientY);
+  if (Drag.phase === 'idle') return;
+  ev.preventDefault();
+  activePointer = ev.pointerId;
+  $('#stage').setPointerCapture(activePointer);
+});
+document.addEventListener('pointermove', (ev) => {
+  if (!demoActive && (activePointer === ev.pointerId || activePointer === null && ev.pointerType === 'mouse')) {
+    Drag.pointerMove(ev.clientX,ev.clientY);
+  }
+});
+document.addEventListener('pointerup', (ev) => {
+  if (activePointer !== ev.pointerId) return;
+  activePointer = null;
+  if (!demoActive) Drag.pointerUp(ev.clientX,ev.clientY);
+});
+function cancelPointer(ev) {
+  if (activePointer !== ev.pointerId) return;
+  activePointer = null;
+  Drag.cancel();
+}
+document.addEventListener('pointercancel', cancelPointer);
+document.addEventListener('lostpointercapture', cancelPointer);
+window.addEventListener('blur', () => {
+  if (activePointer === null) return;
+  activePointer = null;
+  Drag.cancel();
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') {
+    if (rt.modal) closeModal('cancel');
+    else if (demoActive) { stopDemo(); $('#btnPlay').textContent = 'Показать жест'; }
+    else if (Drag.phase !== 'idle') Drag.cancel();
+  }
+});
+$('#stage').addEventListener('click', (ev) => {
+  if (!ev.target.closest('[data-tab]') || !rt.dirty) return;
+  rt.warnings++;
+  openModal({
+    title: 'Несохранённые настройки',
+    text: 'Развёртка изменилась. При переключении ракурса текущие настройки не сохранятся.',
+    cancel: 'Остаться', confirm: 'Переключить',
+    onConfirm: () => loadScenario(current),
+  });
+});
+
+/* ================= запуск ================= */
+(function init() {
+  let id;
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { id = ''; }
+  loadScenario(SCENARIOS.find((s) => s.id === id) || SCENARIOS.find((s) => s.id === 'Ж1.1'));
+  window.wireframe = {
+    selfTest,
+    load: (sid) => loadScenario(SCENARIOS.find((s) => s.id === sid), true),
+    play: playDemo,
+    state: () => state,
+    rt: () => rt,
+    marks: () => marks,
+    scenarios: SCENARIOS.map((s) => s.id),
+  };
+})();
 </script>
 </body>
 </html>
