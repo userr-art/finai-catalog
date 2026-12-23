@@ -89,8 +89,8 @@ dd {margin:0}
 .grip {width:21px}
 .grip[data-grip-disabled] {color:var(--muted);background:transparent}
 .lkw {flex:none;margin:0 3px;color:var(--muted)}
-.cell.zone {background:#0b7ecb}
-.zone-body {background:var(--surface)}
+.cell.zone,.cell.zone-body {background:var(--head)}
+.cell.zone[data-zone="rows"],.cell.zone-body {border-bottom:0}
 .cell.strip .vrow {display:grid;grid-column:1/-1;grid-template-columns:subgrid;padding:0;gap:0}
 .vc {display:flex;height:100%;align-items:center;min-width:0;padding:0 9px;border-right:1px solid var(--line);font-weight:500;color:var(--muted)}
 .vc:last-child {border-right:0}
@@ -162,7 +162,7 @@ dd {margin:0}
       <dt>Прозрачность колонок</dt>
       <dd>У взятой колонки и связанных с ней частей прозрачность <strong>60%</strong> (<code>opacity: 0.4</code>).</dd>
       <dt>Место вставки</dt>
-      <dd>Синяя линия <strong>2 px</strong>, цвет <code>#0B7ECB</code>. Между колонками она вертикальная, между уровнями шапки — горизонтальная. Пустая ось выделяется синей заливкой.</dd>
+      <dd>Синяя линия <strong>2 px</strong>, цвет <code>#0B7ECB</code>. Между колонками она вертикальная, между уровнями шапки — горизонтальная. У пустой оси заливка как у шапки, а линия проходит вдоль всей границы с заполненной частью.</dd>
       <dt>Недоступное место</dt>
       <dd>Линия не появляется. Если отпустить колонку в таком месте внутри таблицы, она останется на исходной позиции.</dd>
       <dt>Связанные колонки</dt>
@@ -609,9 +609,10 @@ function tableHtml(s) {
 
   if (!empty && (metricCells.length || entries.some(({e}) => e.type === 'METRIC'))) {
     const y = firstDataRow + data.length;
-    put('', 1, y, 'num total');
+    put(rowsZone ? 'Итого' : '', 1, y, 'num total');
+    if (rowsZone) put('', 2, y, 'zone-body');
     const left = metricsStart - 2;
-    if (left > 0 && metricCells.length) put('Итого', 2, y, 'total', '', left);
+    if (left > 0 && metricCells.length && !rowsZone) put('Итого', 2, y, 'total', '', left);
     metricCells.forEach(({combination, metric}, j) => put(String(data.reduce((sum,row) => sum + metricValue(row,metric,combination),0)),
       metricsStart+j, y, 'numc total', visAttr('metrics',metric,metric.id)));
     if (!metricCells.length) {
@@ -749,8 +750,18 @@ function insertionLine(overlay, horizontal, x, y, extent) {
 function drawOverlays(target) {
   const overlay = $('#ovl');
   overlay.replaceChildren();
-  if (!target.accept || target.place.type === 'zone') return;
+  if (!target.accept) return;
   const p = target.place;
+  if (p.type === 'zone') {
+    const zone = $(`[data-zone="${p.axis}"]`).getBoundingClientRect();
+    if (p.axis === 'columns') {
+      insertionLine(overlay,true,zone.left,zone.bottom-1,zone.width);
+    } else {
+      const bottom = overlay.getBoundingClientRect().bottom;
+      insertionLine(overlay,false,zone.right-1,zone.top,bottom-zone.top);
+    }
+    return;
+  }
   const parent = p.type === 'into' ? findEntry(state,p.parentId) : null;
   const axis = parent ? parent.axis : p.axis;
   const units = unitsOf(axis,p.anchor || p.parentId).filter((it) => !parent || it.own);
