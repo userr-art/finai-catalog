@@ -89,8 +89,7 @@ dd {margin:0}
 .grip {width:21px}
 .grip[data-grip-disabled] {color:var(--muted);background:transparent}
 .lkw {flex:none;margin:0 3px;color:var(--muted)}
-.cell.zone,.cell.zone-body {background:var(--head)}
-.cell.zone[data-zone="rows"],.cell.zone-body {border-bottom:0}
+.cell.rows-drop-target {width:20px;justify-self:start;z-index:3;transform:translateX(-50%);padding:0;border:0;background:transparent}
 .cell.strip .vrow {display:grid;grid-column:1/-1;grid-template-columns:subgrid;padding:0;gap:0}
 .vc {display:flex;height:100%;align-items:center;min-width:0;padding:0 9px;border-right:1px solid var(--line);font-weight:500;color:var(--muted)}
 .vc:last-child {border-right:0}
@@ -162,7 +161,7 @@ dd {margin:0}
       <dt>Прозрачность колонок</dt>
       <dd>У взятой колонки и связанных с ней частей прозрачность <strong>60%</strong> (<code>opacity: 0.4</code>).</dd>
       <dt>Место вставки</dt>
-      <dd>Синяя линия <strong>2 px</strong>, цвет <code>#0B7ECB</code>. Между колонками она вертикальная, между уровнями шапки — горизонтальная. У пустой оси заливка как у шапки, а линия проходит вдоль всей границы с заполненной частью.</dd>
+      <dd>Синяя линия <strong>2 px</strong>, цвет <code>#0B7ECB</code>. Между колонками она вертикальная, между уровнями шапки — горизонтальная. Для пустых «Столбцов» линия проходит под полосой с заливкой как у шапки. Для пустых «Строк» видна только линия по левой границе первого столбца метрик.</dd>
       <dt>Недоступное место</dt>
       <dd>Линия не появляется. Если отпустить колонку в таком месте внутри таблицы, она останется на исходной позиции.</dd>
       <dt>Связанные колонки</dt>
@@ -497,7 +496,6 @@ function tableHtml(s) {
   const axisColumns = olap ? columnEntries(blocks(s.columns)) : [];
   const tracks = [{id: '#', width: olap && !entries.length && axisColumns.length ? 114 : 30}];
   const positions = new Map();
-  if (rowsZone) tracks.push({id: 'zone', width: 110});
   for (const {e, b} of entries) {
     positions.set(e.id, tracks.length + 1);
     if (displayParts(e).length) {
@@ -545,7 +543,6 @@ function tableHtml(s) {
   if (colsZone) put('', 1, colLevelCount, 'h zone', 'data-zone="columns" role="region" aria-label="Пустая ось «Столбцы»"', end - 1);
 
   put('', 1, labelsRow, 'h num', '', 1, headingRows);
-  if (rowsZone) put('', 2, labelsRow, 'h zone', 'data-zone="rows" role="region" aria-label="Пустая ось «Строки»"', 1, headingRows);
   for (const {e, b} of entries) {
     const pos = positions.get(e.id);
     const type = visAttr('rows', e, b.id);
@@ -577,6 +574,7 @@ function tableHtml(s) {
   });
   if (empty) put('Нет колонок', end-1, labelsRow, 'h', '', 1, headingRows);
   else if (!metricCells.length && end > metricsStart && olap) put('Нет метрик', end-1, labelsRow, 'h', '', 1, headingRows);
+  if (rowsZone) put('', metricsStart, labelsRow, 'rows-drop-target', 'data-zone="rows" role="region" aria-label="Пустая ось «Строки»"', 1, headingRows);
 
   function metricValue(row, metric, combination = {labels: {}}) {
     // Значения привязаны к координатам аналитик, а не к позиции столбца.
@@ -588,7 +586,6 @@ function tableHtml(s) {
   if (!empty) data.forEach((row, i) => {
     const y = firstDataRow + i;
     put(String(i+1), 1, y, 'num');
-    if (rowsZone) put('', 2, y, 'zone-body');
     entries.forEach(({e, b}) => {
       const x = positions.get(e.id);
       const attrs = visAttr('rows', e, b.id) + ' data-data';
@@ -609,10 +606,9 @@ function tableHtml(s) {
 
   if (!empty && (metricCells.length || entries.some(({e}) => e.type === 'METRIC'))) {
     const y = firstDataRow + data.length;
-    put(rowsZone ? 'Итого' : '', 1, y, 'num total');
-    if (rowsZone) put('', 2, y, 'zone-body');
+    put('', 1, y, 'num total');
     const left = metricsStart - 2;
-    if (left > 0 && metricCells.length && !rowsZone) put('Итого', 2, y, 'total', '', left);
+    if (left > 0 && metricCells.length) put('Итого', 2, y, 'total', '', left);
     metricCells.forEach(({combination, metric}, j) => put(String(data.reduce((sum,row) => sum + metricValue(row,metric,combination),0)),
       metricsStart+j, y, 'numc total', visAttr('metrics',metric,metric.id)));
     if (!metricCells.length) {
@@ -758,7 +754,7 @@ function drawOverlays(target) {
       insertionLine(overlay,true,zone.left,zone.bottom-1,zone.width);
     } else {
       const bottom = overlay.getBoundingClientRect().bottom;
-      insertionLine(overlay,false,zone.right-1,zone.top,bottom-zone.top);
+      insertionLine(overlay,false,zone.left+zone.width/2,zone.top,bottom-zone.top);
     }
     return;
   }
@@ -1208,9 +1204,9 @@ const GROUPS = [
     { id: 'Ж5.2', title: 'Перенос в пустые «Строки»',
       spec: 'column-drag, «Зона переноса для пустой оси», сценарий «Перенос в пустые «Строки»» (AC4)',
       given: 'OLAP. Ось «Строки» пустая, в «Столбцах» стоят «Год», «Квартал».',
-      when: 'Пользователь берёт подпись «Квартал» и отпускает её в зоне переноса оси «Строки».',
+      when: 'Возьмите «Квартал» и отпустите его у левой границы столбца «Выручка».',
       then: 'В «Строках» стоит «Квартал», в «Столбцах» — «Год».',
-      note: 'Зона переноса — допущение макета (Q2): столбец справа от номеров строк.',
+      note: 'Синяя линия вдоль границы «Выручки» обозначает место вставки в пустые «Строки».',
       make: () => base({ rows: [], columns: [A('year', 'Год'), A('quarter', 'Квартал')] }),
       steps: [{ drag: { from: 'a:quarter', to: { zone: 'rows' } } }],
       expect: [AX('rows', 'quarter'), AX('columns', 'year'), reqs(1)] },
