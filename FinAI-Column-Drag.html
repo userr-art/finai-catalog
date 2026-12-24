@@ -88,6 +88,7 @@ dd {margin:0}
 [data-locked] {cursor:not-allowed}
 .grip {width:21px}
 .cell.rows-drop-target {width:20px;justify-self:start;z-index:3;transform:translateX(-50%);padding:0;border:0;background:transparent}
+.columns-drop-target {position:absolute;inset:0 0 auto;height:12px;z-index:3}
 .cell.strip .vrow {display:grid;grid-column:1/-1;grid-template-columns:subgrid;padding:0;gap:0}
 .vc {display:flex;height:100%;align-items:center;min-width:0;padding:0 9px;border-right:1px solid var(--line);font-weight:500;color:var(--muted)}
 .vc:last-child {border-right:0}
@@ -159,7 +160,7 @@ dd {margin:0}
       <dt>Прозрачность колонок</dt>
       <dd>У взятой колонки и связанных с ней частей прозрачность <strong>60%</strong> (<code>opacity: 0.4</code>).</dd>
       <dt>Место вставки</dt>
-      <dd>Синяя линия <strong>2 px</strong>, цвет по токену <code>outline accent</code> (<code>#0B7ECB</code>). Между колонками она вертикальная, между уровнями шапки — горизонтальная. Для пустых «Столбцов» линия проходит под полосой с заливкой как у шапки. Для пустых «Строк» линия проходит по левой границе заголовка первой метрики на высоту этого заголовка.</dd>
+      <dd>Синяя линия <strong>2 px</strong>, цвет по токену <code>outline accent</code> (<code>#0B7ECB</code>). Между колонками она вертикальная, между уровнями шапки — горизонтальная. Для пустых «Столбцов» горизонтальная линия проходит по верхнему краю таблицы. Для пустых «Строк» линия проходит по левой границе заголовка первой метрики на высоту этого заголовка.</dd>
       <dt>Заблокированный заголовок</dt>
       <dd>Точки для перетаскивания скрыты. Перенос за этот заголовок недоступен.</dd>
       <dt>Недоступное место</dt>
@@ -509,7 +510,7 @@ function tableHtml(s) {
   const metricCells = combinations.flatMap((combination) => metrics.map((metric) => ({combination, metric})));
   metricCells.forEach((_, i) => tracks.push({id: 'm' + i, width: 110}));
   const empty = !entries.length && !metricCells.length;
-  if (empty || olap && !metricCells.length && (axisColumns.length || colsZone)) {
+  if (empty || olap && !metricCells.length && axisColumns.length) {
     tracks.push({id: 'empty', width: 174});
   }
   const end = tracks.length + 1;
@@ -517,8 +518,7 @@ function tableHtml(s) {
     const parts = displayParts(e);
     return parts.length ? parts.map((part) => ({e, b, part})) : [{e, b, part: null}];
   });
-  const colLevelCount = columnLevels.length + (colsZone ? 1 : 0);
-  const labelsRow = colLevelCount + 1;
+  const labelsRow = columnLevels.length + 1;
   const dual = entries.some(({e}) => displayParts(e).length);
   const headingRows = dual ? 2 : 1;
   const firstDataRow = labelsRow + headingRows;
@@ -540,8 +540,6 @@ function tableHtml(s) {
     put(stripHtml(e, part, combinations, Math.max(metrics.length, 1)), metricsStart, row,
       'strip', `${type} data-unit="columns:${b.id}" data-own="${e.type === 'DISPLAY' ? 0 : 1}"`, end - metricsStart);
   });
-  if (colsZone) put('', 1, colLevelCount, 'h zone', 'data-zone="columns" role="region" aria-label="Пустая ось «Столбцы»"', end - 1);
-
   put('', 1, labelsRow, 'h num', '', 1, headingRows);
   for (const {e, b} of entries) {
     const pos = positions.get(e.id);
@@ -623,6 +621,7 @@ function tableHtml(s) {
   const minimumWidth = widths.reduce((total,width) => total+width,0);
   const gridWidths = widths.map((width,i) => i === 0 || s.widths[tracks[i].id]
     ? width + 'px' : `minmax(${width}px,${width}fr)`).join(' ');
+  if (colsZone) out.push('<div class="columns-drop-target" data-zone="columns" role="region" aria-label="Пустая ось «Столбцы»"></div>');
   return `<div id="tableArea" class="grid-shell" role="region" aria-label="Таблица" tabindex="0"><div class="grid" id="grid" style="width:max(100%,${minimumWidth}px);grid-template-columns:${gridWidths};grid-auto-rows:var(--row)">${out.join('')}<div id="ovl" aria-hidden="true"></div>${rt.loading ? '<div class="load" role="status"><i></i>Загрузка данных…</div>' : ''}</div></div>`;
 }
 
@@ -751,7 +750,7 @@ function drawOverlays(target) {
   if (p.type === 'zone') {
     const zone = $(`[data-zone="${p.axis}"]`).getBoundingClientRect();
     if (p.axis === 'columns') {
-      insertionLine(overlay,true,zone.left,zone.bottom-1,zone.width);
+      insertionLine(overlay,true,zone.left,zone.top+1,zone.width);
     } else {
       insertionLine(overlay,false,zone.left+zone.width/2,zone.top,zone.height);
     }
@@ -1194,9 +1193,8 @@ const GROUPS = [
     { id: 'Ж5.1', title: 'Перенос в пустые «Столбцы»',
       spec: 'column-drag, «Зона переноса для пустой оси», сценарий «Перенос в пустые «Столбцы»» (AC4)',
       given: 'OLAP. В «Строках» стоят «Трайб», «Год», ось «Столбцы» пустая.',
-      when: 'Пользователь берёт заголовок «Год» и отпускает его в зоне переноса оси «Столбцы».',
-      then: 'Во время перетаскивания видна зона переноса оси «Столбцы». В «Строках» стоит «Трайб», в «Столбцах» — «Год».',
-      note: 'Зона переноса — допущение макета (Q2): полоса над заголовками метрик.',
+      when: 'Возьмите «Год» и отпустите его у верхнего края таблицы.',
+      then: 'Место вставки обозначает горизонтальная синяя линия по верхнему краю. После переноса «Трайб» остаётся в «Строках», а «Год» появляется в «Столбцах».',
       make: () => base({ rows: [A('tribe', 'Трайб'), A('year', 'Год')], columns: [] }),
       steps: [{ drag: { from: 'a:year', to: { zone: 'columns' } } }],
       expect: [AX('rows', 'tribe'), AX('columns', 'year'), reqs(1)] },
@@ -1761,7 +1759,16 @@ function targetPoint(t) {
   if (t.metric) { const el = $(`[data-grab="m:${t.metric}"]`); ensureVisible(el); return center(el); }
   if (t.zone) {
     const el = $(`[data-zone="${t.zone}"]`);
-    if (el) { ensureVisible(el); return center(el); }
+    if (el) {
+      if (t.zone === 'columns') {
+        $('#tableArea').scrollTop = 0;
+        const area = rectOf($('#tableArea'));
+        const zone = rectOf(el);
+        return { x: (Math.max(area.left, zone.left) + Math.min(area.right, zone.right)) / 2, y: zone.top + zone.height / 2 };
+      }
+      ensureVisible(el);
+      return center(el);
+    }
     return zoneFallback(t.zone);
   }
   const key = String(t.inside || `${t.axis}:${t.block}`).split(':');
