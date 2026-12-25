@@ -2305,14 +2305,22 @@ table.pv td.dim.mg{vertical-align:top;background:var(--head)}
 .study-summary.study-view-changed{background:var(--ok-soft)}
 .study-panel-actions .btn:disabled{opacity:.45;cursor:default}
 
-.fbar{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap;min-height:38px}
-.fbar .lbl{font-size:12px;color:var(--ink2);font-weight:500;margin-right:2px}
-.fchip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 4px 0 9px;border-radius:999px;background:var(--accent-soft);color:var(--ink);font-size:12px;border:1px solid rgba(25,154,240,.25);cursor:pointer;max-width:340px}
+/* Applied table filters share one pill style; each has separate edit/remove buttons. */
+.fbar{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap;min-height:40px}
+.fchip{display:inline-flex;align-items:center;gap:2px;min-height:28px;padding:0 4px 0 0;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:12px;border:0;max-width:340px}
+.fchip .fchip-trigger{display:inline-flex;align-items:center;gap:6px;min-width:0;min-height:28px;padding:0 5px 0 11px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.fchip .fchip-trigger:hover{background:rgba(25,154,240,.12)}
+.fchip .fchip-trigger:focus-visible,.fchip .x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .fchip span.v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fchip b{font-weight:600}
-.fchip .x{width:18px;height:18px;border-radius:50%;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink2)}
-.fchip .x:hover{background:rgba(255,255,255,.8);color:var(--ink)}
-.fchip.param{background:var(--chip);border-color:transparent;padding-right:9px}
+.fchip .filter-count{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:600;line-height:1}
+.fchip .x{width:20px;height:20px;padding:0;flex:none;border-radius:50%;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit}
+.fchip .x:hover{background:rgba(25,154,240,.15)}
+.fchip.param{padding:0 11px;gap:5px;cursor:pointer;font:inherit;font-size:12px}
+.fchip.param:hover{background:#d1eafb}
+.filter-reset{min-height:28px;border:0;border-radius:999px;background:var(--chip);color:var(--ink);padding:0 12px;font:inherit;font-size:12px;cursor:pointer}
+.filter-reset:hover{background:var(--chip2)}
+.filter-reset:disabled{opacity:.5;cursor:default}
+
 .linkbtn{border:0;background:transparent;color:var(--accent-ink);font-size:12px;font-weight:600;cursor:pointer;padding:3px 6px;border-radius:6px;display:inline-flex;align-items:center;gap:4px}
 .linkbtn:hover{background:var(--accent-soft)}
 .muted{color:var(--ink3);font-size:12px}
@@ -3557,7 +3565,7 @@ function FilterPop({dim,current,keyMode,onApply,onClose,compact}){
     if(mode==='in'){ if(sel.size===D.values.length) onApply(null); else onApply({mode:'in',vals:D.values.map(v=>v.k).filter(k=>sel.has(k))}); }
     else onApply(text.trim()?{mode,text:text.trim()}:null);
   };
-  return html`<div class=${'fpop'+(compact?' compact':'')}>
+  return html`<div class=${'fpop'+(compact?' compact':'')} role="dialog" aria-label=${'Фильтр: '+D.name}>
     ${compact?html`<div class="muted" style=${{fontWeight:600,color:'var(--ink2)'}}>${D.name}</div>`:html`<div class="row"><h4 style=${{flex:1}}>Фильтр: ${D.name}</h4><button class="ib" data-tip="Закрыть" onClick=${onClose}><${Icon} n="x" s=${15}/></button></div>`}
     ${compact?null:html`<div class="field"><label for="fmode">Условие</label>
       <select id="fmode" class="inp" value=${mode} onChange=${e=>setMode(e.target.value)}>
@@ -3901,7 +3909,7 @@ function App(){
     else update(c=>{c.values=c.values.filter(m=>m!==col.l.m);if(c.sort&&c.sort.col.endsWith('|'+col.l.m))c.sort=null;return c;},`Убран показатель «${MEAS[col.l.m].short}»`);
     toast(`Столбец «${col.kind==='dim'?col.label:MEAS[col.l.m].short}» убран`,{label:'Вернуть',on:()=>undo()});
   };
-  const openFilter=(dim,rect,compact)=>setOverlay({type:'filter',dim,compact:!!compact,pos:placePop(rect,compact?280:320,compact?360:420)});
+  const openFilter=(dim,rect,compact)=>{const height=compact?Math.min(360,150+DIMS[dim].values.length*30):420;setOverlay({type:'filter',dim,compact:!!compact,pos:placePop(rect,compact?292:344,height)});};
   const applyFilter=(dim,val)=>{if(val)gGoal('filter');update(c=>{if(val)c.filters[dim]=val;else delete c.filters[dim];return c;},val?`Фильтр «${DIMS[dim].name}»`:`Фильтр «${DIMS[dim].name}» снят`);setOverlay(null);};
   const colMenu=(col,rect)=>{
     const idx=allCols.findIndex(c=>c.id===col.id);
@@ -4184,16 +4192,17 @@ function App(){
   </div>`;
 
   /* filter bar */
-  const fdesc=(d,f)=>{if(f.mode==='in')return f.vals.map(k=>labelOf(d,k)).join(', ');if(f.mode==='notin')return 'кроме '+f.vals.map(k=>labelOf(d,k)).join(', ');if(f.mode==='contains')return 'содержит «'+f.text+'»';return 'не содержит «'+f.text+'»';};
-  const activeF=Object.entries(cfg.filters).filter(([d,f])=>f);
+  const activeF=Object.entries(cfg.filters).filter(([d,f])=>f&&DIMS[d]);
+  const filterCount=(d,f)=>f.mode==='in'?new Set(f.vals).size:f.mode==='notin'?DIMS[d].values.filter(v=>!f.vals.includes(v.k)).length:1;
+  const resetTableFilters=()=>{update(c=>{c.filters={};return c;},'Все фильтры сняты');setOverlay(null);};
   const fbar=html`<div class="fbar" aria-label="Применённые фильтры">
-    <span class="lbl">Фильтры</span>
-    <button class="fchip param" data-tip="Версия данных — меняется в параметрах отчёта" onClick=${()=>setPanel('params')}><${Icon} n="lock" s=${12}/><span class="v">Версия: <b>${(VERSIONS.find(v=>v.k===cfg.version)||VERSIONS[0]).t}</b></span></button>
-    ${activeF.map(([d,f])=>html`<span key=${d} class="fchip" role="button" tabindex="0" onClick=${e=>openFilter(d,e.currentTarget.getBoundingClientRect())}>
-      <span class="v"><b>${DIMS[d].name}:</b> ${fdesc(d,f)}</span>
-      <button class="x" aria-label=${'Снять фильтр '+DIMS[d].name} data-tip="Снять фильтр" onClick=${e=>{e.stopPropagation();applyFilter(d,null);}}><${Icon} n="x" s=${12} w=${2.2}/></button></span>`)}
-    ${activeF.length?html`<button class="linkbtn" onClick=${()=>update(c=>{c.filters={};return c;},'Все фильтры сняты')}><${Icon} n="x" s=${12}/>Сбросить фильтры</button>`:html`<span class="muted">не применены</span>`}
-    ${flagBelow?html`<span class="fchip" style=${{background:'var(--danger-soft)',borderColor:'rgba(196,32,47,.25)'}}><span class="v"><b>Подсветка:</b> оценка ниже 7,0</span><button class="x" data-tip="Убрать подсветку" onClick=${()=>setFlagBelow(false)}><${Icon} n="x" s=${12}/></button></span>`:null}
+    <button class="fchip param" aria-label="Версия данных" aria-haspopup="menu" data-tip=${'Версия: '+(VERSIONS.find(v=>v.k===cfg.version)||VERSIONS[0]).t} onClick=${e=>setOverlay({type:'menu',pos:placePop(e.currentTarget.getBoundingClientRect(),300,180),items:[{head:'Версия данных'},...VERSIONS.map(v=>({label:v.t,checked:cfg.version===v.k,on:()=>update(c=>{c.version=v.k;return c;},'Версия: '+v.t)}))]})}><${Icon} n="lock" s=${12}/><span class="v">Версия</span></button>
+    ${activeF.map(([d,f])=>{const count=filterCount(d,f);return html`<span key=${d} class="fchip" data-filter=${d}>
+      <button type="button" class="fchip-trigger" aria-label=${DIMS[d].name+(count>1?': выбрано '+count:'')} aria-haspopup="dialog" aria-expanded=${overlay?.type==='filter'&&overlay.dim===d?'true':'false'} onClick=${e=>openFilter(d,e.currentTarget.closest('.fchip').getBoundingClientRect(),true)}>
+        <span class="v">${DIMS[d].name}</span>${count>1?html`<span class="filter-count" aria-hidden="true">${count}</span>`:null}
+      </button><button type="button" class="x" aria-label=${'Снять фильтр '+DIMS[d].name} data-tip="Снять фильтр" onClick=${()=>applyFilter(d,null)}><${Icon} n="x" s=${12} w=${2.2}/></button></span>`;})}
+    ${activeF.length?html`<button type="button" class="filter-reset" onClick=${resetTableFilters}>Сбросить фильтры</button>`:null}
+    ${flagBelow?html`<span class="fchip" style=${{background:'var(--danger-soft)',color:'var(--danger)',paddingLeft:11}}><span class="v">Подсветка: оценка ниже 7,0</span><button class="x" aria-label="Убрать подсветку" data-tip="Убрать подсветку" onClick=${()=>setFlagBelow(false)}><${Icon} n="x" s=${12}/></button></span>`:null}
   </div>`;
 
   /* grid */
