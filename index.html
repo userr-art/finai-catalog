@@ -4197,7 +4197,7 @@ function App(){
   /* filter bar */
   const activeF=Object.entries(cfg.filters).filter(([d,f])=>f&&DIMS[d]);
   const filterCount=(d,f)=>f.mode==='in'?new Set(f.vals).size:f.mode==='notin'?DIMS[d].values.filter(v=>!f.vals.includes(v.k)).length:1;
-  const resetTableFilters=()=>{setCfg(defaultCfg(reportId),'Все фильтры сняты, открыт исходный вид отчёта');setActiveView(null);setFlagBelow(false);setPanel(null);setOverlay(null);toast('Фильтры сброшены. Открыт вид по умолчанию');};
+  const resetTableFilters=()=>{setCfg(defaultCfg(reportId),'Все фильтры сняты, таблица возвращена к настройкам по умолчанию');setFlagBelow(false);setPanel(null);setOverlay(null);toast(viewObj?'Фильтры сброшены. Изменения в текущем ракурсе не сохранены':'Фильтры сброшены. Таблица возвращена к виду по умолчанию');};
   const fbar=activeF.length||flagBelow||showInlineViewSave?html`<div class="fbar" aria-label="Применённые фильтры">
     ${activeF.map(([d,f])=>{const count=filterCount(d,f);return html`<span key=${d} class="fchip" data-filter=${d}>
       <button type="button" class="fchip-trigger" aria-label=${DIMS[d].name+(count>1?': выбрано '+count:'')} aria-haspopup="dialog" aria-expanded=${overlay?.type==='filter'&&overlay.dim===d?'true':'false'} onClick=${e=>openFilter(d,e.currentTarget.closest('.fchip').getBoundingClientRect(),true)}>
