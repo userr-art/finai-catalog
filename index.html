@@ -607,7 +607,7 @@ let DATA={
   A('Сводная модель',D('24.10','10:12'),[
     P('Сводная модель 2026',D('24.10','10:12'),[F('Модель',[R('Сводная модель','RPT_SUM_MDL_01'),R('Изменения модели','RPT_SUM_CHG_02'),R('Сценарии сводной модели','RPT_SUM_SCN_03')])])
   ]),
-  A('Аллокация и свод OPEX',D('20.10','14:30'),[
+  A('Аллокация и OPEX',D('20.10','14:30'),[
     P('OPEX 2026',D('20.10','14:30'),[
       F('Прямые затраты',[R('Прямая стоимость (OPEX и CAPEX)','RPT_OPX_DIR_01'),R('Свод по статьям OPEX','RPT_OPX_ST_04')]),
       F('Аллокация',[R('Аллокация (OPEX с аллокацией)','RPT_OPX_ALC_02'),R('Детальная аллокация (до продуктов)','RPT_OPX_DAL_03'),R('Аллокация по ЦФО','RPT_OPX_CFO_05')])
@@ -620,7 +620,7 @@ let DATA={
  ]},
  vitr:{loose:[R('Витрина: тестовая выгрузка','VTR_TMP_01')],areas:[
   A('Инициативы',D('26.10','16:46'),[P('Бюджет 2026',D('30.10','11:20'),[F('Витрины численности',[R('Витрина численности по трайбам','VTR_INI_HC_01'),R('Витрина подрядчиков','VTR_INI_BUD_02')])])]),
-  A('Аллокация и свод OPEX',D('20.10','14:30'),[P('OPEX 2026',D('20.10','14:30'),[F('Факт',[R('Витрина фактических затрат','VTR_OPX_FCT_01')])])])
+  A('Аллокация и OPEX',D('20.10','14:30'),[P('OPEX 2026',D('20.10','14:30'),[F('Факт',[R('Витрина фактических затрат','VTR_OPX_FCT_01')])])])
  ]}
 };
 const initiativeArea=DATA.reports.areas[0];
@@ -656,7 +656,7 @@ const adminCatalog={
   A('Сводная модель',D('24.10','10:12'),[
     P('Сводная модель 2026',D('24.10','10:12'),[F('Модель',[R('Сводная модель','RPT_SUM_MDL_01'),R('Изменения модели','RPT_SUM_CHG_02'),R('Сценарии сводной модели','RPT_SUM_SCN_03')])])
   ]),
-  A('Аллокация и свод OPEX',D('20.10','14:30'),[
+  A('Аллокация и OPEX',D('20.10','14:30'),[
     P('OPEX 2026',D('20.10','14:30'),[
       F('Прямые затраты',[R('Прямая стоимость (OPEX и CAPEX)','RPT_OPX_DIR_01'),R('Свод по статьям OPEX','RPT_OPX_ST_04')]),
       F('Аллокация',[R('Аллокация (OPEX с аллокацией)','RPT_OPX_ALC_02'),R('Детальная аллокация (до продуктов)','RPT_OPX_DAL_03'),R('Аллокация по ЦФО','RPT_OPX_CFO_05')])
@@ -669,7 +669,7 @@ const adminCatalog={
  ]},
  vitr:{loose:[R('Витрина: тестовая выгрузка','VTR_TMP_01')],areas:[
   A('Инициативы',D('26.10','16:46'),[P('Бюджет 2026',D('30.10','11:20'),[F('Витрины численности',[R('Витрина численности по трайбам','VTR_INI_HC_01'),R('Витрина подрядчиков','VTR_INI_BUD_02')])])]),
-  A('Аллокация и свод OPEX',D('20.10','14:30'),[P('OPEX 2026',D('20.10','14:30'),[F('Факт',[R('Витрина фактических затрат','VTR_OPX_FCT_01')])])])
+  A('Аллокация и OPEX',D('20.10','14:30'),[P('OPEX 2026',D('20.10','14:30'),[F('Факт',[R('Витрина фактических затрат','VTR_OPX_FCT_01')])])])
  ]}
 };
 for(const catalog of [adminCatalog.reports,adminCatalog.vitr]){
@@ -683,10 +683,10 @@ for(const catalog of [adminCatalog.reports,adminCatalog.vitr]){
   }
 }
 uid=Math.max(uid,300);
-const outsideCatalogRows=[["Аллокация и OPEX", "OPEX и CAPEX: прямая стоимость", "RPT_EXT_OPX_DIRECT"], ["Аллокация и OPEX", "OPEX с результатами аллокации", "RPT_EXT_OPX_ALLOC"], ["Аллокация и OPEX", "OPEX с аллокацией до СПК", "RPT_EXT_OPX_SPK"], ["Аллокация и OPEX", "Сбои расчётов результативности", "RPT_EXT_OPX_FAILURE"], ["Аллокация и OPEX", "Отчёт: расчёт мотивации по B2C", "RPT_EXT_OPX_B2C"], ["Управление активами ПО", "Отчёт: Импортозамещение (год)", "RPT_EXT_SOFT_YEAR"], ["Управление активами ПО", "Отчёт: Импортозамещение (квартал)", "RPT_EXT_SOFT_QUARTER"], ["Управление активами ПО", "Отчёт: Классы программного обеспечения", "RPT_EXT_SOFT_CLASS"], ["Управление активами ПО", "Отчёт: Радиоэлектронная продукция", "RPT_EXT_SOFT_RADIO"], ["Управление активами ПО", "Отчёт: Доля импортозамещения", "RPT_EXT_SOFT_SHARE"], ["Дашбординг в навигаторе", "Отчёт: Численность по подразделениям", "RPT_EXT_DASH_HC"], ["Строительство", "УПС строительства", "RPT_EXT_BUILD_UPS"]];
+const outsideCatalogRows=[["Аллокация и OPEX", "OPEX и CAPEX: прямая стоимость", "RPT_EXT_OPX_DIRECT"], ["Аллокация и OPEX", "OPEX с результатами аллокации", "RPT_EXT_OPX_ALLOC"], ["Аллокация и OPEX", "OPEX с аллокацией до СПК", "RPT_EXT_OPX_SPK"], ["Аллокация и OPEX", "Сбои расчётов результативности", "RPT_EXT_OPX_FAILURE"], ["Аллокация и OPEX", "Отчёт: расчёт мотивации по B2C", "RPT_EXT_OPX_B2C"], ["Статистическая отчетность", "Отчёт: Импортозамещение (год)", "RPT_EXT_SOFT_YEAR"], ["Статистическая отчетность", "Отчёт: Импортозамещение (квартал)", "RPT_EXT_SOFT_QUARTER"], ["Статистическая отчетность", "Отчёт: Классы программного обеспечения", "RPT_EXT_SOFT_CLASS"], ["Статистическая отчетность", "Отчёт: Радиоэлектронная продукция", "RPT_EXT_SOFT_RADIO"], ["Статистическая отчетность", "Отчёт: Доля импортозамещения", "RPT_EXT_SOFT_SHARE"], ["Аналитика и отчётность", "Отчёт: Численность по подразделениям", "RPT_EXT_DASH_HC"], ["Строительство", "УПС строительства", "RPT_EXT_BUILD_UPS"]];
 const outsideReports=outsideCatalogRows.filter(([section])=>section!=='Строительство').map(([catalogSection,name,code])=>({...R(name.replace(/^Отч[её]т[:\s]*/i,''),code),catalogSection}));
 businessCatalog.reports.loose=outsideReports.filter(n=>n.catalogSection!=='Аллокация и OPEX').map(n=>({...n}));
-businessCatalog.reports.areas.find(area=>area.name==='Аллокация и свод OPEX').loose.push(...outsideReports.filter(n=>n.catalogSection==='Аллокация и OPEX').map(n=>({...n,catalogSection:'Аллокация и свод OPEX'})));
+businessCatalog.reports.areas.find(area=>area.name==='Аллокация и OPEX').loose.push(...outsideReports.filter(n=>n.catalogSection==='Аллокация и OPEX').map(n=>({...n,catalogSection:'Аллокация и OPEX'})));
 for(const area of businessCatalog.reports.areas){(function clean(n){if(n.type==='report')n.name=n.name.replace(/^Отч[её]т[:\s]*/i,'');(n.children||[]).forEach(clean);(n.loose||[]).forEach(clean)})(area);}
 const FAV=new Set();
 
@@ -3167,7 +3167,7 @@ const USER_CATALOG=[
   {id:'g_sum',name:'Сводная модель',items:[
     {id:'r_sum',t:'Сводная модель',code:'RPT_SUM_MDL_01',m:['profit']},
     {id:'r_chg',t:'Изменения модели',code:'RPT_SUM_CHG_02',m:['profit']}]},
-  {id:'g_opx',name:'Аллокация и свод OPEX',items:[
+  {id:'g_opx',name:'Аллокация и OPEX',items:[
     {id:'r_dir',t:'Прямая стоимость (OPEX и CAPEX)',code:'RPT_OPX_DIR_01',m:['cost']},
     {id:'r_alc',t:'Аллокация (OPEX с аллокацией)',code:'RPT_OPX_ALC_02',m:['cost']},
     {id:'r_dalc',t:'Детальная аллокация (до продуктов)',code:'RPT_OPX_DAL_03',m:['cost']}]},
@@ -3180,7 +3180,7 @@ const CAT_S=[{id:'g_ini',name:'Инициативы',items:USER_CATALOG[0].items
 const CAT_L=[
   USER_CATALOG[0],
   {id:'g_sum',name:'Сводная модель',items:[...USER_CATALOG[1].items,R_('x_scn','Сценарии сводной модели','RPT_SUM_SCN_03','profit')]},
-  {id:'g_opx',name:'Аллокация и свод OPEX',items:[...USER_CATALOG[2].items,R_('x_opst','Свод по статьям OPEX','RPT_OPX_ST_04','cost'),R_('x_ocfo','Аллокация по ЦФО','RPT_OPX_CFO_05','cost')]},
+  {id:'g_opx',name:'Аллокация и OPEX',items:[...USER_CATALOG[2].items,R_('x_opst','Свод по статьям OPEX','RPT_OPX_ST_04','cost'),R_('x_ocfo','Аллокация по ЦФО','RPT_OPX_CFO_05','cost')]},
   {id:'g_fm',name:'Финансовые модели',items:[...USER_CATALOG[3].items,R_('x_sens','Чувствительность модели','RPT_FM_SNS_04','profit')]},
   {id:'g_hr',name:'HR аналитика',items:[R_('x_hcf','Штатная, фактическая и плановая численность','RPT_HR_HCF_01','hc'),R_('x_staff','Штатное расписание','RPT_HR_STF_02','hc'),R_('x_fot','Фонд оплаты труда','RPT_HR_FOT_03','pshe'),R_('x_turn','Текучесть персонала','RPT_HR_TRN_04','hc'),R_('x_vac','Вакансии и найм','RPT_HR_VAC_05','hc')]},
   {id:'g_run',name:'Бюджетирование RUN',items:[R_('x_runf','Факт расходов RUN','RPT_RUN_ACT_01','cost'),R_('x_runp','План RUN','RPT_RUN_PLN_02','cost'),R_('x_rund','Отклонения план-факт RUN','RPT_RUN_DEV_03','cost'),R_('x_cfo','Бюджет по ЦФО','RPT_RUN_CFO_04','cost')]},
