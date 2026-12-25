@@ -4197,7 +4197,7 @@ function App(){
   /* filter bar */
   const activeF=Object.entries(cfg.filters).filter(([d,f])=>f&&DIMS[d]);
   const filterCount=(d,f)=>f.mode==='in'?new Set(f.vals).size:f.mode==='notin'?DIMS[d].values.filter(v=>!f.vals.includes(v.k)).length:1;
-  const resetTableFilters=()=>{if(inlineViewSave)resetDefault();else update(c=>{c.filters={};return c;},'Все фильтры сняты');setOverlay(null);};
+  const resetTableFilters=()=>{setCfg(defaultCfg(reportId),'Все фильтры сняты, открыт исходный вид отчёта');setActiveView(null);setFlagBelow(false);setPanel(null);setOverlay(null);toast('Фильтры сброшены. Открыт вид по умолчанию');};
   const fbar=activeF.length||flagBelow||showInlineViewSave?html`<div class="fbar" aria-label="Применённые фильтры">
     ${activeF.map(([d,f])=>{const count=filterCount(d,f);return html`<span key=${d} class="fchip" data-filter=${d}>
       <button type="button" class="fchip-trigger" aria-label=${DIMS[d].name+(count>1?': выбрано '+count:'')} aria-haspopup="dialog" aria-expanded=${overlay?.type==='filter'&&overlay.dim===d?'true':'false'} onClick=${e=>openFilter(d,e.currentTarget.closest('.fchip').getBoundingClientRect(),true)}>
@@ -4302,7 +4302,7 @@ function App(){
     ${allCols.length?html`<table class=${'pv rh-'+(cfg.rowH||'s')} style=${{width:tableW}}>
       <colgroup>${allCols.map(c=>html`<col key=${c.id} data-col=${c.id} style=${{width:ew(c)}}/>`)}</colgroup>
       <thead>${headRows}</thead><tbody>${bodyRows}${fillerRows}</tbody></table>`:null}
-    ${pv.display.length===0?html`<div class="empty-hint">Под выбранные фильтры не попала ни одна строка. <button class="linkbtn" onClick=${()=>update(c=>{c.filters={};return c;},'Все фильтры сняты')}>Сбросить фильтры</button></div>`:null}
+    ${pv.display.length===0?html`<div class="empty-hint">Под выбранные фильтры не попала ни одна строка. <button class="linkbtn" onClick=${resetTableFilters}>Сбросить фильтры</button></div>`:null}
   </div>`;
   useEffect(()=>{const el=document.getElementById('hitcount');if(el)el.textContent=hits?`${hits} ${plural(hits,'совпадение','совпадения','совпадений')}`:'нет совпадений';});
 
