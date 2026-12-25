@@ -2316,6 +2316,9 @@ table.pv td.dim.mg{vertical-align:top;background:var(--head)}
 .fchip .x{width:20px;height:20px;padding:0;flex:none;border-radius:50%;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit}
 .fchip .x:hover{background:rgba(25,154,240,.15)}
 .filter-reset{min-height:28px;border:0;border-radius:999px;background:var(--chip);color:var(--ink);padding:0 12px;font:inherit;font-size:12px;cursor:pointer}
+.filter-save{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 12px;border:0;border-radius:999px;background:var(--ok-soft);color:#217254;font:inherit;font-size:12px;cursor:pointer}
+.filter-save:hover{background:#d6e8d7}
+.filter-save:focus-visible{outline:2px solid #217254;outline-offset:2px}
 .filter-reset:hover{background:var(--chip2)}
 .filter-reset:disabled{opacity:.5;cursor:default}
 
@@ -3711,8 +3714,8 @@ function App(){
   const [dv,setDv]=useState(0);
   const [dataAt,setDataAt]=useState(()=>new Date(Date.now()-12*60000));
   const [newData,setNewData]=useState(null);
-  const [hideViewChangeBanner,setHideViewChangeBanner]=useState(()=>readTableState('finai-hide-view-change-banner-v2')===true);
-  const dismissViewChangeBanner=()=>{setHideViewChangeBanner(true);writeTableState('finai-hide-view-change-banner-v2',true);};
+  const [hideViewChangeBanner,setHideViewChangeBanner]=useState(false);
+  const dismissViewChangeBanner=()=>setHideViewChangeBanner(true);
   const [dataArrivalSession,setDataArrivalSession]=useState(EMBED?0:1);
   const [autoRefresh,setAutoRefresh]=useState(false);
   const [savedAt,setSavedAt]=useState(()=>new Date(Date.now()-3*60000));
@@ -3800,6 +3803,8 @@ function App(){
   const signature=study?c=>JSON.stringify(c,(_key,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value):cfgSig;
   const tableChanged=signature(viewObj?.cfg||defaultCfg(reportId))!==signature(cfg);
   const dirty=!!viewObj&&tableChanged;
+  const inlineViewSave=reportId==='r_bud'&&!inputForm;
+  const showInlineViewSave=inlineViewSave&&tableChanged;
 
   // detect tasks from cfg changes
   const checkCfgTasks=(prev,next)=>{
@@ -4192,13 +4197,17 @@ function App(){
   /* filter bar */
   const activeF=Object.entries(cfg.filters).filter(([d,f])=>f&&DIMS[d]);
   const filterCount=(d,f)=>f.mode==='in'?new Set(f.vals).size:f.mode==='notin'?DIMS[d].values.filter(v=>!f.vals.includes(v.k)).length:1;
-  const resetTableFilters=()=>{update(c=>{c.filters={};return c;},'Все фильтры сняты');setOverlay(null);};
-  const fbar=activeF.length||flagBelow?html`<div class="fbar" aria-label="Применённые фильтры">
+  const resetTableFilters=()=>{if(inlineViewSave)resetDefault();else update(c=>{c.filters={};return c;},'Все фильтры сняты');setOverlay(null);};
+  const fbar=activeF.length||flagBelow||showInlineViewSave?html`<div class="fbar" aria-label="Применённые фильтры">
     ${activeF.map(([d,f])=>{const count=filterCount(d,f);return html`<span key=${d} class="fchip" data-filter=${d}>
       <button type="button" class="fchip-trigger" aria-label=${DIMS[d].name+(count>1?': выбрано '+count:'')} aria-haspopup="dialog" aria-expanded=${overlay?.type==='filter'&&overlay.dim===d?'true':'false'} onClick=${e=>openFilter(d,e.currentTarget.closest('.fchip').getBoundingClientRect(),true)}>
         <span class="v">${DIMS[d].name}</span>${count>1?html`<span class="filter-count" aria-hidden="true">${count}</span>`:null}
       </button><button type="button" class="x" aria-label=${'Снять фильтр '+DIMS[d].name} data-tip="Снять фильтр" onClick=${()=>applyFilter(d,null)}><${Icon} n="x" s=${12} w=${2.2}/></button></span>`;})}
-    ${activeF.length?html`<button type="button" class="filter-reset" onClick=${resetTableFilters}>Сбросить фильтры</button>`:null}
+    ${activeF.length||showInlineViewSave?html`<button type="button" class="filter-reset" onClick=${resetTableFilters}>Сбросить фильтры</button>`:null}
+    ${showInlineViewSave?html`
+      ${viewObj?.owner==='me'?html`<button type="button" class="filter-save" onClick=${()=>updateView(viewObj.id)}><${Icon} n="check" s=${14}/>Сохранить изменения</button>`:null}
+      <button type="button" class="filter-save" onClick=${askSave}><${Icon} n="bookmark" s=${14}/>${viewObj?(viewObj.certified?'Сохранить как свой ракурс':'Сохранить как новый ракурс'):'Сохранить ракурс'}</button>
+    `:null}
     ${flagBelow?html`<span class="fchip" style=${{background:'var(--danger-soft)',color:'var(--danger)',paddingLeft:11}}><span class="v">Подсветка: оценка ниже 7,0</span><button class="x" aria-label="Убрать подсветку" data-tip="Убрать подсветку" onClick=${()=>setFlagBelow(false)}><${Icon} n="x" s=${12}/></button></span>`:null}
   </div>`:null;
 
@@ -4335,7 +4344,7 @@ function App(){
   /* panels */
   let panelEl=null;
   if(panel==='study-views'&&study)panelEl=html`<${StudyViewPanel} key=${reportId+':'+studyRequest.serial} request=${studyRequest} report=${rep} views=${reportViewsForStudy} active=${activeView} dirty=${dirty}
-    changed=${tableChanged} onSave=${saveView} onPatch=${patchView}
+    inlineSave=${inlineViewSave} changed=${tableChanged} onSave=${saveView} onPatch=${patchView}
     onRequest=${requestStudyView} onUpdate=${updateView} onReset=${resetDefault} onDelete=${deleteView}
     onClose=${()=>setPanel(null)}/>`;
   if(panel==='builder'||panel==='filters'||panel==='params')panelEl=html`<${Builder} key=${panel} initTab=${panel==='params'?'params':'build'} initAdd=${panel==='filters'?'filters':null} cfg=${cfg} update=${update} toast=${toast} showGloss=${showGloss} onClose=${()=>setPanel(null)} openFilter=${openFilter} track=${track}/>`;
@@ -4345,13 +4354,13 @@ function App(){
 
   const banners=html`
     ${editMode?html`<div class="banner edit"><${Icon} n="pencil" s=${14}/><span class="grow">Режим редактирования: дважды щёлкните по ячейке, введите число и нажмите Enter. ${inputForm?'После ввода нажмите «Сохранить».':'Изменения сохраняются сразу.'}</span>${!inputForm&&accessRole==='admin'?html`<button class="btn sm line" onClick=${()=>setEditMode(false)}>Готово</button>`:null}</div>`:null}
-    ${!hideViewChangeBanner&&!inputForm&&panel!=='study-views'&&viewObj&&dirty?html`<div class="banner vdirty view-change-banner" role="status"><${Icon} n="bookmark" s=${14}/><span class="grow">${viewChangeMessage(viewObj)}</span>
+    ${!inlineViewSave&&!hideViewChangeBanner&&!inputForm&&panel!=='study-views'&&viewObj&&dirty?html`<div class="banner vdirty view-change-banner" role="status"><${Icon} n="bookmark" s=${14}/><span class="grow">${viewChangeMessage(viewObj)}</span>
       <div class="view-change-actions">
         ${viewObj.owner==='me'?html`<button class="btn sm primary" onClick=${()=>updateView(viewObj.id)}>Сохранить изменения</button>`:null}
         <button class=${'btn sm '+(viewObj.certified?'primary':'line')} onClick=${askSave}>${viewObj.certified?'Сохранить как свой ракурс':'Сохранить как новый ракурс'}</button>
         <button class="btn sm ghost" onClick=${resetDefault}>Вернуть как было</button>
       </div><button type="button" class="btn sm ghost dismiss-view-change-banner" onClick=${dismissViewChangeBanner}>Больше не показывать</button></div>`:null}
-    ${!hideViewChangeBanner&&!inputForm&&panel!=='study-views'&&!viewObj&&tableChanged?html`<div class="banner hintsave view-change-banner" role="status"><${Icon} n="bookmarkPlus" s=${14}/><span class="grow">${viewChangeMessage(null)}</span>
+    ${!inlineViewSave&&!hideViewChangeBanner&&!inputForm&&panel!=='study-views'&&!viewObj&&tableChanged?html`<div class="banner hintsave view-change-banner" role="status"><${Icon} n="bookmarkPlus" s=${14}/><span class="grow">${viewChangeMessage(null)}</span>
       <div class="view-change-actions">
         <button class="btn sm primary" onClick=${()=>{askSave();track('hintsave');}}>Сохранить как ракурс</button>
         <button class="btn sm ghost" onClick=${resetDefault}>Вернуть как было</button>
@@ -4642,7 +4651,7 @@ function studySnapshotValues(cfg){
   ];
 }
 function viewChangeMessage(view){return view?'Есть несохранённые изменения в ракурсе «'+view.name+'».':'Настройки таблицы изменены. Сохраните их как ракурс.';}
-function StudyViewPanel({request,report,views,active,dirty,changed,onSave,onPatch,onClose,onRequest,onUpdate,onReset,onDelete}){
+function StudyViewPanel({request,report,views,active,dirty,changed,inlineSave=false,onSave,onPatch,onClose,onRequest,onUpdate,onReset,onDelete}){
   const activeItem=views.find(v=>v.id===active);
   const editing=request.kind==='edit'?views.find(v=>v.id===request.id&&v.owner==='me'):null;
   const overview=request.kind==='overview';
@@ -4658,7 +4667,7 @@ function StudyViewPanel({request,report,views,active,dirty,changed,onSave,onPatc
     </div>
     <div class="rp-body study-view-body">
       ${overview?html`
-        ${hasChanges?html`<div class="study-view-notice" role="status">
+        ${hasChanges&&!inlineSave?html`<div class="study-view-notice" role="status">
           <div>${viewChangeMessage(activeItem)}</div>
           <div class="study-panel-actions">
             ${mine?html`<button type="button" class="btn sm" onClick=${()=>onUpdate(activeItem.id)}>Сохранить изменения</button>`:null}
