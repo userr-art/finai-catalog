@@ -2315,8 +2315,6 @@ table.pv td.dim.mg{vertical-align:top;background:var(--head)}
 .fchip .filter-count{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:600;line-height:1}
 .fchip .x{width:20px;height:20px;padding:0;flex:none;border-radius:50%;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit}
 .fchip .x:hover{background:rgba(25,154,240,.15)}
-.fchip.param{padding:0 11px;gap:5px;cursor:pointer;font:inherit;font-size:12px}
-.fchip.param:hover{background:#d1eafb}
 .filter-reset{min-height:28px;border:0;border-radius:999px;background:var(--chip);color:var(--ink);padding:0 12px;font:inherit;font-size:12px;cursor:pointer}
 .filter-reset:hover{background:var(--chip2)}
 .filter-reset:disabled{opacity:.5;cursor:default}
@@ -3713,8 +3711,8 @@ function App(){
   const [dv,setDv]=useState(0);
   const [dataAt,setDataAt]=useState(()=>new Date(Date.now()-12*60000));
   const [newData,setNewData]=useState(null);
-  const [hideViewChangeBanner,setHideViewChangeBanner]=useState(()=>readTableState('finai-hide-view-change-banner-v1')===true);
-  const dismissViewChangeBanner=()=>{setHideViewChangeBanner(true);writeTableState('finai-hide-view-change-banner-v1',true);};
+  const [hideViewChangeBanner,setHideViewChangeBanner]=useState(()=>readTableState('finai-hide-view-change-banner-v2')===true);
+  const dismissViewChangeBanner=()=>{setHideViewChangeBanner(true);writeTableState('finai-hide-view-change-banner-v2',true);};
   const [dataArrivalSession,setDataArrivalSession]=useState(EMBED?0:1);
   const [autoRefresh,setAutoRefresh]=useState(false);
   const [savedAt,setSavedAt]=useState(()=>new Date(Date.now()-3*60000));
@@ -4195,15 +4193,14 @@ function App(){
   const activeF=Object.entries(cfg.filters).filter(([d,f])=>f&&DIMS[d]);
   const filterCount=(d,f)=>f.mode==='in'?new Set(f.vals).size:f.mode==='notin'?DIMS[d].values.filter(v=>!f.vals.includes(v.k)).length:1;
   const resetTableFilters=()=>{update(c=>{c.filters={};return c;},'Все фильтры сняты');setOverlay(null);};
-  const fbar=html`<div class="fbar" aria-label="Применённые фильтры">
-    <button class="fchip param" aria-label="Версия данных" aria-haspopup="menu" data-tip=${'Версия: '+(VERSIONS.find(v=>v.k===cfg.version)||VERSIONS[0]).t} onClick=${e=>setOverlay({type:'menu',pos:placePop(e.currentTarget.getBoundingClientRect(),300,180),items:[{head:'Версия данных'},...VERSIONS.map(v=>({label:v.t,checked:cfg.version===v.k,on:()=>update(c=>{c.version=v.k;return c;},'Версия: '+v.t)}))]})}><${Icon} n="lock" s=${12}/><span class="v">Версия</span></button>
+  const fbar=activeF.length||flagBelow?html`<div class="fbar" aria-label="Применённые фильтры">
     ${activeF.map(([d,f])=>{const count=filterCount(d,f);return html`<span key=${d} class="fchip" data-filter=${d}>
       <button type="button" class="fchip-trigger" aria-label=${DIMS[d].name+(count>1?': выбрано '+count:'')} aria-haspopup="dialog" aria-expanded=${overlay?.type==='filter'&&overlay.dim===d?'true':'false'} onClick=${e=>openFilter(d,e.currentTarget.closest('.fchip').getBoundingClientRect(),true)}>
         <span class="v">${DIMS[d].name}</span>${count>1?html`<span class="filter-count" aria-hidden="true">${count}</span>`:null}
       </button><button type="button" class="x" aria-label=${'Снять фильтр '+DIMS[d].name} data-tip="Снять фильтр" onClick=${()=>applyFilter(d,null)}><${Icon} n="x" s=${12} w=${2.2}/></button></span>`;})}
     ${activeF.length?html`<button type="button" class="filter-reset" onClick=${resetTableFilters}>Сбросить фильтры</button>`:null}
     ${flagBelow?html`<span class="fchip" style=${{background:'var(--danger-soft)',color:'var(--danger)',paddingLeft:11}}><span class="v">Подсветка: оценка ниже 7,0</span><button class="x" aria-label="Убрать подсветку" data-tip="Убрать подсветку" onClick=${()=>setFlagBelow(false)}><${Icon} n="x" s=${12}/></button></span>`:null}
-  </div>`;
+  </div>`:null;
 
   /* grid */
   const nHeadRows=1+cfg.cols.length+1;
