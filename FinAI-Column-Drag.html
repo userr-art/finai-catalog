@@ -43,9 +43,7 @@ svg {display:block;flex:none}
 .preview-pointer {position:fixed;z-index:13;pointer-events:none;color:#23465d;filter:drop-shadow(0 1px 2px #152b4655)}
 .preview-header {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px}
 .preview-title {min-width:0;font-weight:650;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-.preview-parts {display:flex;border-top:1px solid #c9dce8;color:var(--muted);font-size:11px;line-height:1.35}
-.preview-parts span {min-width:0;padding:5px 7px;text-align:left;overflow-wrap:anywhere}
-.preview-parts span+span {border-left:1px solid #c9dce8}
+.preview-count {flex:none;margin-left:auto;padding:2px 6px;border-radius:4px;background:#dcecf8;color:#164863;font-size:11px;font-weight:650;white-space:nowrap}
 .toast {position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:16;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;width:max-content;max-width:calc(100vw - 24px);background:#fff;border-radius:9px;box-shadow:0 5px 20px #172d4629,0 0 0 1px #d9e5eb}
 .toast button {border:0;border-radius:6px;background:var(--head);color:#075f97;font-weight:650;padding:5px 8px}
 .example {padding:clamp(12px,2.1vw,22px)}
@@ -98,7 +96,6 @@ dd {margin:0}
 .axis-lock {color:var(--muted);font-size:11px;font-weight:500}
 #preview {display:none}
 #preview .preview-card {flex:0 1 200px}
-#preview .preview-parts span {flex:1}
 #ghost {display:none;left:0;top:0}
 .dragging .cell.source {opacity:.4}
 #ovl {position:absolute;inset:0;pointer-events:none;z-index:4}
@@ -162,6 +159,8 @@ dd {margin:0}
     <dl>
       <dt>Прозрачность колонок</dt>
       <dd>У взятой колонки и связанных с ней частей прозрачность <strong>60%</strong> (<code>opacity: 0.4</code>).</dd>
+      <dt>Превью</dt>
+      <dd>Видно название заголовка, за который тянем. Если переносится несколько колонок, рядом указано их общее количество.</dd>
       <dt>Место вставки</dt>
       <dd>Синяя линия <strong>2 px</strong>, цвет по токену <code>outline accent</code> (<code>#0B7ECB</code>). Между колонками она вертикальная, между уровнями шапки — горизонтальная. Для пустых «Столбцов» горизонтальная линия проходит по верхнему краю таблицы. Для пустых «Строк» линия проходит по левой границе заголовка первой метрики на высоту этого заголовка.</dd>
       <dt>Заблокированный заголовок</dt>
@@ -294,19 +293,17 @@ function canStartDrag(s, g) {
 }
 
 /* ---- планировщик одиночного переноса в слот «между» (модель раздела 7 olap-settings) ---- */
+function entriesForDrag(list, d) {
+  if (d.kind === 'analytic' || d.kind === 'group') return blockOf(list, d.id)?.entries ?? [];
+  return list.filter((e) => e.id === d.id);
+}
 function planner(s, d, place) {
   const ax = { rows: clone(s.rows), columns: clone(s.columns), metrics: clone(s.metrics) };
   const src = ax[d.axis];
-  const idx = src.findIndex((e) => e.id === d.id);
-  if (idx < 0) return null;
-  let moved;
-  if (d.kind === 'analytic' || d.kind === 'group') {
-    moved = blockOf(src, d.id).entries;
-    moved.forEach((e) => src.splice(src.indexOf(e), 1));
-  } else {
-    moved = [src.splice(idx, 1)[0]];
-    if (d.kind === 'da') moved[0].type = 'NAV'; // вне блока своей аналитики дисплейный атрибут становится навигационной записью
-  }
+  const moved = entriesForDrag(src, d);
+  if (!moved.length) return null;
+  moved.forEach((e) => src.splice(src.indexOf(e), 1));
+  if (d.kind === 'da') moved[0].type = 'NAV'; // вне блока своей аналитики дисплейный атрибут становится навигационной записью
   if (place.type === 'into') {
     const f = findEntry(ax, place.parentId);
     const tgt = ax[f.axis];
@@ -681,18 +678,16 @@ function log(kind, text) {
   (rt.events ||= []).push({kind,text});
 }
 function hidePreview() { $('#preview').style.display = 'none'; }
-function showPreview(x, y) {
+const columnPlural = new Intl.PluralRules('ru');
+const columnForms = { one: 'колонка', few: 'колонки', many: 'колонок', other: 'колонки' };
+function showPreview(x, y, title) {
   const d = Drag.drag;
-  const block = blockOf(state[d.axis], d.id);
-  const related = d.kind === 'group'
-    ? block.entries.filter((entry) => entry.id !== d.id).map((entry) => entry.name)
-    : d.kind === 'analytic'
-      ? [...displayParts(d.entry).map((part) => partLabels[part]), ...block.entries.filter((entry) => entry.type === 'DISPLAY').map((entry) => entry.name)]
-      : [];
+  const count = entriesForDrag(state[d.axis], d).reduce((total, entry) => total + (displayParts(entry).length || 1), 0);
+  const countLabel = count > 1
+    ? `<span class="preview-count">${count.toLocaleString('ru-RU')} ${columnForms[columnPlural.select(count)]}</span>`
+    : '';
   const preview = $('#preview');
-  preview.innerHTML = `<div class="preview-card"><div class="preview-header"><span class="preview-title">${esc(d.title)}</span>${EYE_OFF}</div>
-    ${related.length ? '<div class="preview-parts">' + related.map((name) => '<span>' + esc(name) + '</span>').join('') + '</div>' : ''}
-    </div>`;
+  preview.innerHTML = `<div class="preview-card"><div class="preview-header"><span class="preview-title">${esc(title)}</span>${countLabel}${EYE_OFF}</div></div>`;
   preview.style.display = 'flex';
   movePreview(x,y);
 }
@@ -836,7 +831,8 @@ const Drag = {
       log('warn', `pointerdown на «${title}»: canDragEntity → false (${chk.reason}). Нажатие обработано как обычный клик, превью не появилось`);
       checkScenario(); return;
     }
-    this.down = { g, x, y, rect: r };
+    const previewTitle = grabEl.querySelector('.grab-title')?.textContent || title;
+    this.down = { g, x, y, rect: r, previewTitle };
     this.phase = 'pressing';
     if (FAST) { this.timer = 0; tick(() => this.start()); } else this.timer = setTimeout(() => this.start(), START_DRAG_TIMEOUT);
     log('info', `pointerdown левой кнопкой на заголовке «${title}»: canDragEntity → true, таймер ${START_DRAG_TIMEOUT} мс`);
@@ -849,7 +845,7 @@ const Drag = {
     this.target = null;
     rt.dragsStarted++;
     renderStage();
-    showPreview(d.x, d.y);
+    showPreview(d.x, d.y, d.previewTitle);
     this.last = {x:d.x,y:d.y};
     if (!demoActive) scheduleAutoScroll();
     this.update(d.x, d.y);
@@ -1292,7 +1288,7 @@ const GROUPS = [
       given: 'OLAP. В «Строках» настроена группировка «Трайб» → «Команда», в «Столбцах» стоит «Год» без группировки.',
       when: 'Пользователь берёт заголовок «Команда» и отпускает его над нижней половиной уровня «Год».',
       then: 'В «Столбцах» стоят «Год» и группировка «Трайб» → «Команда» с прежней структурой, в «Строках» её нет.',
-      note: 'Взятый заголовок заменяется на корень цепочки: за «Команда» переносится всё дерево (D10).',
+      note: 'В превью видно «Команда» и общее количество колонок. Переносится вся группировка.',
       make: () => base({ rows: [A('tribe', 'Трайб', { group: 'g1' }), A('team', 'Команда', { group: 'g1', groupParent: 'tribe' })] }),
       steps: [{ drag: { from: 'a:team', to: { axis: 'columns', block: 'year', edge: 'after' } } }],
       expect: [AX('rows'), AX('columns', 'year', 'tribe', 'team'), has('team', (e) => e.group === 'g1' && e.groupParent === 'tribe', 'узел под «Трайб»'), reqs(1)] },
