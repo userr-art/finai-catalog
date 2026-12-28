@@ -2283,6 +2283,8 @@ table.pv td.dim.mg{vertical-align:top;background:var(--head)}
 .card{flex:1;min-width:0;min-height:0;background:var(--surface);border-radius:16px;display:flex;flex-direction:column;padding:8px;gap:0}
 .cardin{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .tb{flex:0 0 40px;display:flex;align-items:center;gap:6px;padding:0 6px;border-bottom:1px solid var(--line)}
+.tb.input-form-toolbar{flex:0 0 auto;min-height:40px;flex-wrap:wrap;padding:6px}
+.tb.input-form-toolbar .tsearch{flex:1 1 120px}
 .tbtn{height:28px;padding:0 10px;border-radius:8px;border:0;background:var(--chip);font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .tbtn:hover{background:var(--chip2)}
 .tbtn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink)}
@@ -4174,7 +4176,7 @@ function App(){
   </aside>`);
 
   /* toolbar */
-  const tb=html`<div class="tb">
+  const tb=html`<div class=${inputForm?'tb input-form-toolbar':'tb'}>
     ${inputForm?html`<button class="tbtn" onClick=${askSave}><${Icon} n="bookmarkPlus" s=${14}/>Сохранить ракурс</button><button class="tbtn" onClick=${()=>finishForm(false)}><${Icon} n="x" s=${14}/>Отменить</button><button class="tbtn" onClick=${()=>finishForm(true)}><${Icon} n="check" s=${14}/>Сохранить</button>`:accessRole==='admin'?html`<button class="tbtn" aria-pressed=${editMode?'true':'false'} onClick=${()=>{setEditMode(m=>!m);setEditing(null);}}><${Icon} n="pencil" s=${14}/>${editMode?'Готово':'Редактировать'}</button>`:null}
     <label class="tsearch"><${Icon} n="search" s=${14}/><input id="tq" placeholder="Поиск по таблице" value=${q} onInput=${e=>setQ(e.target.value)}/>${q?html`<span class="cnt" id="hitcount"></span><button class="ib" style=${{width:22,height:22}} data-tip="Очистить" onClick=${e=>{e.preventDefault();setQ('');}}><${Icon} n="x" s=${12}/></button>`:null}</label>
     ${editMode||accessRole==='admin'?html`<button class="tbtn" onClick=${()=>setModal('upload')}><${Icon} n="upload" s=${14}/>Загрузить</button>`:null}
